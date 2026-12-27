@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="theme-color" content="#10151a">
     <title>SAMURAI ARENA · Арена самураев</title>
-    <meta name="application-version" content="0.8.1">
+    <meta name="application-version" content="0.9.0">
     <meta name="description" content="Арена самураев — браузерная 3D-дуэль. Выбери самурая, освой технику клана и пройди три арены. Играй против ИИ или вдвоём за одной клавиатурой.">
     <meta property="og:type" content="website">
     <meta property="og:title" content="SAMURAI ARENA · Арена самураев">
     <meta property="og:locale" content="ru_RU">
-    <meta property="og:description" content="Двенадцать самураев, кампания с боссом, эстафета 2×2 и Хардкор с 1 HP. Сразись с ИИ, посмотри повтор и отправь вызов другу.">
+    <meta property="og:description" content="Фехтование с ранениями, 12 самураев, кампания с боссом, эстафета 2×2 и Хардкор. Сразись с ИИ, посмотри повтор и отправь вызов другу.">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%239c3021'/%3E%3Cpath d='M16 2a14 14 0 1 1-.01 0M5 8Q16 22 27 8Q24 15 16 16 8 15 5 8ZM9 18q7-3 14 0l3 5-6-2-4 5-4-5-6 2Z M11 17l-1 5m11-5 1 5M16 6l3 4-3 2-3-2z' stroke='%23ffe0a2' fill='none' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E">
     <style>html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#0b141a}
 #duel{--gold:#ffcc90;--paper:#fff6e8;--edge:clamp(20px,4vw,92px);--rim:1px solid #e8dfc34d;position:fixed;inset:0;pointer-events:none;user-select:none;isolation:isolate;color:var(--paper);font:14px/1.45 Arial,sans-serif;font-variant-numeric:tabular-nums}
@@ -935,6 +935,58 @@ select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 
 
 /* Campaign and last-man-standing controls */
+#duel .fencing .side :is(.frame,.spirit,.glyphs,.chain,.castLine){display:none}
+#duel .fencing .topname strong{color:#ffda99;letter-spacing:.045em;font-size:clamp(12px,1vw,18px)}
+#battle.fencing .side{padding:5px 5px 0;background:linear-gradient(90deg,#081019a6,#08101942);border-top:1px solid #e1c49082}
+#battle.fencing #p2{background:linear-gradient(-90deg,#081019a6,#08101942)}
+#battle.fencing .readout{position:relative;line-height:1.26;margin-top:5px;padding:6px 8px;letter-spacing:.025em;border-top:1px solid #eee5}
+#battle.fencing .readout small{display:block;color:#ffab85;white-space:nowrap}
+#battle.fencing .readout:after{content:'';position:absolute;inset:-1px 0 auto;height:3px;background:#ffca74;box-shadow:0 0 7px #ff9a42;transform:scaleX(var(--swing,0));transform-origin:left}
+#battle.fencing #p2 .readout:after{transform-origin:right}
+#duel .fencing .winding .topname strong{color:#fff3cb;text-shadow:0 0 9px #ff9e54}
+#duel #bladeCue{pointer-events:none;position:absolute;left:50%;top:calc(3.1vh + clamp(84px,7vw,118px));transform:translateX(-50%);white-space:pre;padding:5px 18px;font:600 clamp(12px,.94vw,16px)/1.2 Arial,sans-serif;letter-spacing:.027em;background:linear-gradient(90deg,transparent,#081521bb 16% 84%,transparent);color:#fff2de}
+#duel #bladeCue.near{color:#ffcf80}
+#duel .fencing .skill .label span{font-size:clamp(10px,.77vw,14px)}
+#duel :is(#draftRules [data-field=combat],#ruleCombat){color:#ffcf97;border-color:#ffc58c9c;font-weight:bold}
+#roster.bladeDraft #hardRule b{font-size:26px;color:#ffce93}
+#roster.bladeDraft .animal svg{display:none}
+#duel #battle.fencing.walking #skills .skill[data-key=X]{display:block}
+#duel .fencing .topname .wins{min-width:0}
+#duel .fencing .reserve{margin-top:4px}
+@media(max-width:680px){
+  #roster.relay #draftRules:has([data-field=difficulty]:not([hidden])) #shuffle{display:none}
+  #duel .fencing .topname .wins{gap:3px}
+  #duel .fencing .topname .wins i{width:5px;height:5px}
+}
+@media(max-width:400px){
+  #duel .fencing .topname .wins{position:absolute;top:-8px;left:2px}
+  #duel .fencing #p2 .topname .wins{left:auto;right:2px}
+}
+@media(max-height:634px) and (min-aspect-ratio:6/5){
+  #duel #roster.relay #draftRules:has([data-field=difficulty]:not([hidden])) #shuffle{display:none}
+}
+@media(max-height:680px) and (max-aspect-ratio:1/1){
+  #roster:has([data-field=combat]:not([hidden])) #faces button{aspect-ratio:1.19}
+  #roster:has([data-field=combat]:not([hidden])) #faces .portrait{top:-8%;bottom:-10%}
+}
+@media(max-width:680px){
+  #roster #draftRules:has([data-field=combat]:not([hidden])){display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  #roster #draftRules:has([data-field=combat]:not([hidden]))>*{width:100%;height:32px}
+  #roster #draftRules:has([data-field=combat]:not([hidden])) #shuffle{display:flex;justify-content:center}
+  #battle.fencing .side{padding:4px 1px 0}
+  #duel .fencing .topname strong{letter-spacing:0;font-size:10px}
+  #duel .fencing .topname{gap:2px;white-space:nowrap}
+  #duel .fencing .topname b{font-size:11px;letter-spacing:0}
+  #battle.fencing .readout,#battle.fencing .readout small{font-size:10px;letter-spacing:0}
+  #battle.fencing .readout{padding:4px 3px;gap:3px}
+  #duel #bladeCue{top:calc(3.1vh + 65px);font-size:11px}
+}
+@media(max-height:634px) and (min-aspect-ratio:6/5){
+  #roster #draftRules:has([data-field=combat]:not([hidden])) [data-field=stage]{grid-column:auto}
+  #roster #draftRules:has([data-field=combat]:not([hidden])) #shuffle{display:flex;justify-content:center}
+  #duel #bladeCue{top:calc(1.6vh + 62px);padding:3px 12px;font-size:11px}
+  #battle.fencing .readout{margin:2px 0 0;padding:3px 8px}
+}
 #routes{display:grid;grid-template-columns:1fr 1.1fr;width:min(100%,305px);gap:8px;margin-top:9px}
 #routes button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;white-space:nowrap;font-size:14px;font-weight:600;letter-spacing:.015em;border:1px solid #e8c79789;background:linear-gradient(112deg,#302c22d9,#131d25d4);color:#ffe5bd;text-shadow:0 2px 6px #030607}
 #routes:not(.ordinary) #hardcore{background:linear-gradient(112deg,#7e251ed6,#311519d9);border-color:#f18a689c;color:#ffe1ce}
@@ -55096,7 +55148,7 @@ const HOLD_GAP=.36
 const SPRINT=1.5
 const AIR_COST=8
 const MAX_LIFE=240
-const DEFAULTS={type:'duel',stage:'garden',hero:'kael',difficulty:'normal',wins:2,duration:75,rival:'auto'}
+const DEFAULTS={type:'duel',combat:'blade',stage:'garden',hero:'kael',difficulty:'normal',wins:2,duration:75,rival:'auto'}
 const cd={Z:1.05,X:3.9,F:7.5}
 const {sin,cos,hypot,abs,min,max,atan2,round,exp}=Math
 const TAU=2*Math.PI
@@ -55181,7 +55233,7 @@ function entrance(arena,p,round){
 }
 const STATIONS=[18,42,68,94,122]
 const routeZone=distance=>distance<52?'Кедровый тракт':distance<104?'Мост духов':'Храм рассвета'
-const routeKey=options=>'samurai-road-v1-'+options.hero+'-'+options.difficulty
+const routeKey=options=>(options.combat==='classic'?'samurai-road-v1-':'samurai-road-blade-v1-')+options.hero+'-'+options.difficulty
 const checkpoints=new Map()
 function readCheckpoint(options){
   const key=routeKey(options)
@@ -55201,7 +55253,364 @@ function fresh(options) {
   return {mode:'menu',time:0,totalTime:0,remaining:options.duration||Infinity,round:1,wins:[0,0],target:teams?2:options.wins,teams,
     options:{...options},player,enemy,walls:[],projectiles:[],telegraphs:[],hits:0,damage:0,longest:0,rivalHits:0,rivalDamage:0,rivalLongest:0,roundEnd:null,
     freeze:0,roundTime:0,duelId:0,practice:options.type==='practice',dummy:'still',slow:false,inspect:false,lesson:null,intro:0,finishReason:'',pendingEnd:null,path:null,
-    ladder:null,incoming:null,fallen:null,route:null}
+    ladder:null,incoming:null,fallen:null,route:null,practiceReset:0}
+}
+// Fencing uses the regular ground, jump, input and replay systems. All contact
+// tests on a tick use the same poses, including two simultaneous killing blows.
+const bladeHeight={high:1.66,mid:1.11,low:.41}
+const bladeReach=id=>modules["brawl.js"].STEEL[id].reach+.33
+const bladeNext={mid:'high',high:'low',low:'mid'}
+function bladeReady(f){
+  f.hp=f.maxHp=1
+  f.blade={stance:f.blade?.stance||'mid',reach:bladeReach(f.id),arm:false,leg:false,pressure:0,feint:0,riposte:0}
+  // Follow through visually without delaying movement or the next input.
+  if(f.action?.done)f.action.finisher=true
+  f.close=true;f.readySteel=1
+  f.guardLock=0
+}
+function bladeResetPractice(duel,dt){
+  const s=duel.state
+  for(const f of [s.player,s.enemy])duel.settleFighter(f,dt)
+  s.time+=dt;s.totalTime+=dt;s.practiceReset=down(s.practiceReset,dt)
+  if(s.practiceReset)return
+  for(const [f,d] of [[s.player,-1],[s.enemy,1]]){
+    const spot=s.lesson?.spawn[f.owner]||{x:d*1.07,y:0,z:0,yaw:-d*Math.PI*.5,stance:'mid'}
+    Object.assign(f,fighter(f.owner,f.id),{blade:null,x:spot.x,y:spot.y,z:spot.z,yaw:spot.yaw,
+      ground:spot.y,winner:false,recoil:'',sideHit:0})
+    bladeReady(f)
+    f.blade.stance=spot.stance
+  }
+  if(s.lesson){
+    s.lesson.nextAttack=s.time+1.25
+    s.lesson.until=0
+  }
+}
+function bladeDummy(duel,f,o,dt){
+  const {dummy,time}=duel.state,ai=f.ai
+  if(dummy==='still')return {}
+  if(dummy==='guard')return {held:{C:true}}
+  ai.attackIn=down(ai.attackIn,dt)
+  const gap=dist(f,o),angle=bearing(f,o)
+  if(dummy==='fire'){
+    if(gap>f.blade.reach&&!f.action)return bladePursue(duel.arena,f,o,dt,{cast:[],held:{}})
+    if(!ai.attackIn&&!f.action&&!f.stun){
+      ai.attackIn=1.77
+      return {cast:['Q']}
+    }
+    return {}
+  }
+  const evade=dummy==='avoid'
+  if(evade&&!o.action)return {}
+  const dash=dummy==='dash'||evade
+  const side=sin(time*1.75)>=0?1:-1
+  const direction=angle+side*1.57
+  const input={moveX:sin(direction)*.75,moveZ:cos(direction)*.75}
+  if(dash&&!f.cooldowns.Z&&!ai.attackIn){
+    input.cast=['Z'];ai.attackIn=.91
+  }
+  return input
+}
+function bladeStrike(f,key){
+  const {stance,arm,leg}=f.blade
+  const wind=({Q:.29,E:.34,R:.38}[key]+(stance==='high'?.07:stance==='low'?-.04:0))*f.spec.tempo*(arm?1.38:1)
+  const active=key==='R'?.099:.125
+  const recovery=({Q:.285,E:.32,R:.385}[key]+(stance==='high'?.05:0))*f.spec.tempo*(arm?1.26:1)
+  f.guarding=false;f.parry=0
+  f.action={kind:'blade',weapon:true,key,stance,t:0,wind,active,total:wind+active+recovery,
+    stage:key==='E'?2:1,hand:key==='E'?1:-1,heavy:stance==='high',done:false,
+    reach:f.blade.reach+(key==='R'?.22:key==='E'?-.05:0),
+    step:({Q:.32,E:.22,R:.64}[key])*(leg?.48:1)}
+}
+function bladeInput(duel,f,o,input,x,z,size,disabled,dt){
+  const b=f.blade,held=input.held||{}
+  b.pressure=down(b.pressure,dt);b.feint=down(b.feint,dt);b.riposte=down(b.riposte,dt)
+  if(!b.feint)b.feintFrom=null
+  const guard=held.C||f.guardTap>0
+  if(!guard||disabled||f.guardLock||f.dash||f.action||f.lock)f.guarding=false
+  if(disabled)return
+  if(f.action?.finisher&&(f.jumpBuffer||f.buffer.length||guard))f.action=null
+  // A feint must interrupt the wind-up, never a miss or the recovery.
+  const cancel=f.buffer.findIndex(item=>item.key==='F')
+  if(cancel>=0){
+    f.buffer.splice(cancel,1)
+    if(f.action&&f.action.t<f.action.wind*.85&&!f.cooldowns.F){
+      b.feintFrom={...f.action}
+      f.action=null;b.feint=.22;f.cooldowns.F=.72;f.lock=.075
+      duel.emit('recover',f,{text:'Финт'})
+    }
+  }
+  while(f.buffer.length&&!f.action&&!f.dash&&!f.lock){
+    const key=f.buffer[0].key
+    if(key==='X'&&f.cooldowns.X)break
+    f.buffer.shift()
+    if(key==='X'){
+      b.stance=bladeNext[b.stance];f.cooldowns.X=.13
+      continue
+    }
+    if(key==='C'){
+      if(!f.guardLock&&!f.cooldowns.C){
+        f.parry=.16;f.cooldowns.C=.49
+      }
+      continue
+    }
+    if(key==='Z'){
+      if(!f.grounded||f.cooldowns.Z)continue
+      const a=size>.12?atan2(x,z):bearing(o,f)
+      const speed=(b.leg?7.4:14.5)*f.spec.surge/26
+      f.dash=.166;f.dashLock=false;f.dashX=sin(a)*speed;f.dashZ=cos(a)*speed
+      f.guarding=false;f.parry=0;f.cooldowns.Z=b.leg?1.15:.72
+      duel.emit('dash',f,{yaw:a,tier:0})
+      continue
+    }
+    if(SPELLS.includes(key))bladeStrike(f,key)
+  }
+  if(f.action||f.dash||f.lock)return
+  f.guarding=!!guard&&!f.guardLock
+  if(f.jumpBuffer&&f.grounded){
+    f.jumpBuffer=0;f.jumpTime=0;f.vy=f.spec.leap*(b.leg?.61:1)
+    f.grounded=false;f.pressedJump=true
+    const angle=size>.12?atan2(x,z):f.yaw
+    f.flipTime=0;f.flipX=sin(angle);f.flipZ=cos(angle)
+    duel.emit('jump',f,{y:f.y+.04,tier:0})
+  }
+}
+function bladeAdvance(duel,f,dt){
+  const a=f.action
+  if(!a)return
+  const start=a.t
+  a.t+=dt
+  if(a.t>=a.total){f.action=null;return}
+  if(start<a.wind&&a.t>=a.wind)duel.emit('swing',f,{kind:a.key,heavy:a.heavy})
+}
+// Heights are in world coordinates. Jumping over a sweep and striking from
+// higher ground both change which part of the body the weapon can reach.
+function bladeContact(duel,from,to,gap){
+  const a=from.action
+  if(!a||a.done||a.t<a.wind||a.t>a.wind+a.active||gap>a.reach)return null
+  const angle=bearing(from,to),d=angle-from.yaw
+  const offset=atan2(sin(d),cos(d))
+  const side=offset*(a.key==='Q'?1:-1)
+  if(a.key==='R'?abs(offset)>atan2(.42,gap):side<-.68||side>(a.key==='E'?1.39:1.04))return null
+  const y=from.y+bladeHeight[a.stance],h=y-to.y
+  if(h<.08||h>1.99||!lineClear(duel.arena,from,to,min(h,bladeHeight[a.stance])))return null
+  const zone=h<.76?'leg':h>1.48?'head':
+    (gap>a.reach-.34||abs(offset)>.69)?'arm':'body'
+  const facing=cos(bearing(to,from)-to.yaw)
+  const level=zone==='leg'?'low':zone==='head'?'high':'mid'
+  const defense=to.guarding&&facing>.24?(to.parry?'parry':to.blade.stance===level?'block':''):''
+  return {a,from,to,angle,zone,y,defense}
+}
+function bladeRecoil(f,angle,power,delay){
+  f.knockX=sin(angle)*power;f.knockZ=cos(angle)*power
+  f.stun=delay;f.action=null;f.guarding=false;f.guardTap=f.parry=f.dash=0
+  f.buffer.length=0;f.sprinting=false;f.moving=false
+}
+function bladeImpact(duel,h){
+  const {a,from,to,angle,zone,y,defense}=h,b=to.blade
+  a.done=true
+  const at={x:to.x-.54*sin(angle),y,z:to.z-.54*cos(angle),melee:true,blade:true}
+  if(defense==='parry'){
+    bladeRecoil(from,angle+Math.PI,3.8,.49)
+    to.parry=b.pressure=0;b.riposte=.26
+    duel.emit('parry',to,{...at,text:'Отбив',color:0x9fe5ff})
+    return
+  }
+  if(defense==='block'){
+    if(b.pressure){
+      bladeRecoil(to,angle,3.3,.31);to.guardLock=.5;b.pressure=0
+      duel.emit('break',to,{...at,text:'Пробой',color:0xff9358})
+    }else{
+      b.pressure=1.3
+      to.knockX=sin(angle)*2;to.knockZ=cos(angle)*2
+      duel.emit('block',to,{...at,text:'Блок',color:0xffda92})
+    }
+    return
+  }
+  const fatal=zone==='body'||zone==='head'
+  const repeat=!fatal&&b[zone]
+  to.recoil=zone;to.sideHit=a.hand;to.hitFlash=.16
+  bladeRecoil(to,angle,fatal?6.6:2.55,fatal?.25:repeat?.43:.24)
+  if(fatal){
+    to.hp=0;to.vy=2.4;to.grounded=false;to.launch=true
+    to.flipTime=to.flipX=to.flipZ=0
+  }else b[zone]=true
+  const s=duel.state
+  from.hits++;from.damage+=Number(fatal)
+  if(from===s.player){s.hits++;s.damage+=Number(fatal)}
+  else{s.rivalHits++;s.rivalDamage+=Number(fatal)}
+  const text=({head:'В голову',body:'В корпус',leg:'Ранена нога',arm:'Ранена рука'})[zone]
+  duel.emit('damage',to,{kind:a.key,weapon:from.id,melee:true,yaw:angle,y,zone,text,amount:Number(fatal),color:fatal?0xffba70:0xffdc9e})
+}
+function bladeResolve(duel,p,e,dt,arriving){
+  bladeAdvance(duel,p,dt)
+  if(arriving)return
+  bladeAdvance(duel,e,dt)
+  const gap=dist(p,e),a=p.action,b=e.action
+  // Opposing steel can meet just before the cutting edges reach either body.
+  if(a&&b&&!a.done&&!b.done&&a.t>=a.wind-.055&&b.t>=b.wind-.055&&
+      a.t<=a.wind+a.active&&b.t<=b.wind+b.active&&gap<(a.reach+b.reach)*.73&&
+      abs(p.y+bladeHeight[a.stance]-e.y-bladeHeight[b.stance])<.47&&
+      cos(bearing(p,e)-p.yaw)>.67&&cos(bearing(e,p)-e.yaw)>.67&&lineClear(duel.arena,p,e)){
+    const angle=bearing(p,e)
+    bladeRecoil(p,angle+Math.PI,3.5,.205);bladeRecoil(e,angle,3.5,.205)
+    duel.emit('clash',p,{text:'Скрестили клинки',x:(p.x+e.x)/2,z:(p.z+e.z)/2,y:p.y+bladeHeight[a.stance],color:0xffe6aa})
+    return
+  }
+  const outgoing=bladeContact(duel,p,e,gap),incoming=bladeContact(duel,e,p,gap)
+  if(outgoing)bladeImpact(duel,outgoing)
+  if(incoming)bladeImpact(duel,incoming)
+}
+// Decide once per exchange. A feint can draw the same response as a real cut.
+const bladeTactics={
+  calm:  {reaction:.255,defend:.32,pause:.82,feint:0,   risk:.20},
+  normal:{reaction:.185,defend:.57,pause:.47,feint:.12,risk:.52},
+  expert:{reaction:.125,defend:.76,pause:.24,feint:.21,risk:.82}
+}
+// A sidestep needs real floor all the way to its endpoint. Try the other
+// side before falling back to a stationary guard at walls and drop-offs.
+function bladeEscape(arena,f,a,side){
+  for(const angle of [a+side*1.81,a-side*1.81,a+Math.PI]){
+    const p={x:f.x,z:f.z,y:f.y,grounded:true},step=dir(angle,.2)
+    for(let i=0;i<12&&p.grounded;i++)translate(arena,p,step.x,step.z)
+    if(p.grounded&&dist(f,p)>2.24)return dir(angle)
+  }
+}
+
+function bladePursue(arena,f,o,dt,input){
+  const b=f.ai
+  // Pillar tops have no walkable route. Approach their near side, then
+  // jump onto them instead of requesting a path to the top indefinitely.
+  const atStone=o.ground&&arena.covers.find(p=>dist(p,o)<=p.r)
+  let goal=o
+  if(atStone){
+    const side=dir(bearing(atStone,f),atStone.r+.74)
+    goal={x:atStone.x+side.x,z:atStone.z+side.z}
+    if(dist(f,atStone)<atStone.r+.93){
+      b.route=null
+      if(f.grounded&&!b.jumpIn){input.jumpPressed=input.held.Space=true;b.jumpIn=1.2}
+      goal=o
+    }
+  }
+  const target=goal===o&&atStone?o:approachRamp(arena,f,goal,dt)||o
+  const aim=bearing(f,target)
+  // A corner can cut off the final approach to a waypoint. Detect actual
+  // lost travel, including when a moving opponent invalidates the path.
+  if(!b.walkCheck){
+    if(b.walkFrom&&dist(b.walkFrom,f)<.36&&f.grounded){
+      b.route=null;b.routeIn=0
+      if(!b.jumpIn){input.jumpPressed=input.held.Space=true;b.jumpIn=1.2}
+      else {b.detour=.26;b.side*=-1}
+    }
+    b.walkCheck=.35;b.walkFrom={x:f.x,z:f.z}
+  }
+  const move=dir(aim+(b.detour?b.side*1.18:0))
+  input.moveX=move.x;input.moveZ=move.z
+  input.held.Shift=dist(f,target)>4.9&&!b.detour
+  return input
+}
+
+function bladeBrain(duel,f,o,dt){
+  const b=f.ai,arena=duel.arena
+  const style=f.boss?(duel.options.difficulty==='calm'?bladeTactics.normal:bladeTactics.expert):
+    bladeTactics[duel.options.difficulty]||bladeTactics.normal
+  const input={moveX:0,moveZ:0,held:{C:false,Shift:false},cast:[],jumpPressed:false}
+  const d=dist(f,o),a=bearing(f,o),reach=f.blade.reach||f.spec.reach
+  const strike=o.action?.kind==='blade'&&!o.action.done&&o.action.t<=o.action.wind+o.action.active?o.action:null
+  const threat=(o.blade.reach||o.spec.reach)+(strike?.key==='R'?1.15:.79)
+  const free=!f.action&&!f.lock&&!f.dash&&f.grounded
+  for(const k of ['attackIn','guardIn','guardTime','turnIn','jumpIn','walkCheck','detour','evadeIn','switchIn','fakeIn'])
+    b[k]=down(b[k],dt)
+  input.held.Space=b.jumpIn>.66
+  if(!b.turnIn){b.side*=-1;b.turnIn=1.35+Math.random()}
+  if(f.down||f.stun||f.launch){
+    b.guardTime=0;b.walkFrom=null
+    return input
+  }
+  if(f.action?.kind==='blade'){
+    const cut=f.action
+    if(b.fake&&!cut.done&&cut.t>=cut.wind*.43&&!f.cooldowns.F){
+      input.cast.push('F')
+      b.fake=false;b.fakeIn=3.3;b.attackIn=.23
+      b.aimGuard=bladeNext[f.blade.stance]
+      b.cut=cut.key==='Q'?'E':'Q'
+    }
+    return input
+  }
+  if(b.guardTime&&o.stun&&style.risk>.45){
+    b.guardTime=0;b.attackIn=.05;b.fake=false
+    b.cut='Q';b.aimGuard=f.blade.stance
+  }
+  if(b.guardTime&&!f.guardLock){
+    input.held.C=true
+    return input
+  }
+  const open=f.grounded&&abs(o.y-f.y)<.82&&lineClear(arena,f,o,.49)
+  if(!open||d>reach+2.35){
+    b.seenCut=null
+    return bladePursue(arena,f,o,dt,input)
+  }
+  b.route=null;b.walkFrom=null;b.walkCheck=b.routeIn=0
+
+  // Only react to an observable swing, never to the other player's controls.
+  // A late read, committed attack or missed opportunity cannot be retried.
+  if(strike!==b.seenCut){
+    b.seenCut=strike
+    b.readIn=style.reaction+Math.random()*.14
+    b.respond=Math.random()<style.defend
+  }
+  b.readIn=down(b.readIn,dt)
+  if(strike&&b.respond&&!b.readIn&&d<threat){
+    b.respond=false
+    if(free){
+      if(!f.blade.leg&&!b.evadeIn&&!f.cooldowns.Z&&
+        (b.guardIn||f.guardLock||Math.random()<(strike.key==='R'?.52:.2))){
+        const step=bladeEscape(arena,f,a,b.side)
+        if(step){
+          input.moveX=step.x;input.moveZ=step.z;input.cast.push('Z')
+          b.evadeIn=2.3+Math.random();b.attackIn=.32
+          return input
+        }
+      }
+      if(!b.guardIn&&!f.guardLock&&!f.cooldowns.C){
+        input.cast.push('C');input.held.C=true
+        b.guardTime=.29+Math.random()*.12
+        b.guardIn=1.38+Math.random()*.76
+        b.attackIn=b.guardTime+style.pause*.42
+        return input
+      }
+    }
+  }
+
+  // Choose a line and commit to it before the windup. Long weapons favour
+  // thrusts. A visible held block can be baited or attacked in a new line.
+  if(!b.cut){
+    const roll=Math.random()
+    b.cut=roll<(reach>2.44?.44:.21)?'R':roll<.65?'Q':'E'
+    b.aimGuard=['mid','high','low'][Math.floor(Math.random()*3)]
+    if(o.blade.leg&&b.aimGuard==='low')b.aimGuard='mid'
+    if(o.guarding&&b.aimGuard===o.blade.stance&&Math.random()<style.risk)
+      b.aimGuard=bladeNext[b.aimGuard]
+    if(o.y-f.y>.32)b.aimGuard='high'
+    if(f.y-o.y>.32)b.aimGuard='mid'
+    b.fake=d>=reach-.15&&!b.fakeIn&&!f.cooldowns.F&&Math.random()<style.feint
+    b.attackIn=max(b.attackIn,style.pause*(.38+Math.random()*.52))
+  }
+  if(free&&!b.switchIn&&!f.cooldowns.X&&f.blade.stance!==b.aimGuard){
+    input.cast.push('X');b.switchIn=.17
+  }
+  const at=reach+(b.cut==='R'?.37:b.cut==='Q'?-.08:-.21)-((o.blade.arm||f.blade.leg)?.31:0)
+  const reading=strike&&strike.t>.1&&b.respond&&b.readIn&&style.risk>.45&&d<threat+.53
+  const ready=!reading&&!b.attackIn&&!b.switchIn&&f.blade.stance===b.aimGuard
+  if(free&&ready&&d<=at&&cos(a-f.yaw)>.91){
+    input.cast.push(b.cut)
+    b.cut=null;b.attackIn=.54+style.pause*(.68+Math.random()*.56)
+    return input
+  }
+  const forward=ready?clamp((d-at+.24)*1.36,0,1):clamp((d-at-.09)*.89,-.48*style.risk,.78)
+  const side=b.side*(ready?.035:.12+style.risk*.28)
+  input.moveX=sin(a)*forward+cos(a)*side
+  input.moveZ=cos(a)*forward-sin(a)*side
+  return input
 }
 class Duel {
   constructor(options={}) {
@@ -55244,6 +55653,9 @@ class Duel {
     r.walking=true;r.boss=i===STATIONS.length-1;r.station=STATIONS[i];r.enraged=false
     const e=s.enemy=fighter('enemy',r.roster[i])
     e.maxHp=e.hp=[115,150,185,215,360][i]
+    if(s.options.combat==='blade'){
+      bladeReady(p);bladeReady(e)
+    }
     e.x=i%2?-1.35:1.35;e.z=-r.station;e.yaw=bearing(e,p)
     if(r.boss){e.x=0;e.boss=true}
     e.ai.side=i%2?-1:1
@@ -55259,7 +55671,7 @@ class Duel {
     this.timers(p,dt)
     const x=input.moveX||0,z=input.moveZ||0
     if(hypot(x,z)>.05)p.yaw=turn(p.yaw,atan2(x,z),dt*12)
-    if(first)this.capture(p,{jumpPressed:input.jumpPressed,cast:(input.cast||[]).filter(k=>k==='Z')},true)
+    if(first)this.capture(p,{jumpPressed:input.jumpPressed,cast:(input.cast||[]).filter(k=>k==='Z'||k==='X'&&p.blade)},true)
     this.drive(p,e,{moveX:x,moveZ:z,held:{Space:input.held?.Space,Shift:input.held?.Shift}},dt)
     e.yaw=bearing(e,p)
     if(p.z>9.5-r.station)return
@@ -55296,6 +55708,9 @@ class Duel {
     p.venom=p.tickIn=p.chill=p.rooted=0
     p.close=false
     const e=s.enemy=suddenFighter('enemy',s.ladder[s.round-1])
+    if(s.options.combat==='blade'){
+      bladeReady(p);bladeReady(e)
+    }
     e.ai.side=s.round%2?1:-1
     if(s.options.difficulty==='expert')e.ai.guardIn=.72
     const entry=s.incoming=entrance(this.arena,p,s.round)
@@ -55336,7 +55751,13 @@ class Duel {
     s.player.ai.side=a%2?1:-1
     s.enemy.ai.side=s.round%2?1:-1
     if(s.options.difficulty==='expert')s.enemy.ai.guardIn=.72
-    for(const f of [s.player,s.enemy])f.y=f.ground=ground(this.arena,f.x,f.z)
+    for(const [f,d] of [[s.player,-1],[s.enemy,1]]){
+      if(s.options.combat==='blade'){
+        bladeReady(f)
+        if(s.practice)Object.assign(f,{x:d*1.07,z:0,yaw:-d*Math.PI*.5})
+      }
+      f.y=f.ground=ground(this.arena,f.x,f.z)
+    }
     this.emit('round',s.player,{text:s.practice?'Тренировка':'Раунд '+s.round})
   }
   menu(){
@@ -55411,7 +55832,7 @@ class Duel {
     const index=s.ladder||s.route?(!a?1:0):a===b?-1:a>b?0:1
     if(index>=0)s.wins[index]++
     else {s.wins[0]++;s.wins[1]++}
-    s.finishReason=a&&b?'Время вышло':!a&&!b?'Двойной нокаут':'Нокаут'
+    s.finishReason=a&&b?'Время вышло':!a&&!b?'Двойной нокаут':s.player.blade?((a?s.enemy:s.player).recoil==='head'?'Удар в голову':'Удар в корпус'):'Нокаут'
     s.roundEnd=index
     const [one,two]=s.wins.map(v=>v>=s.target)
     s.pendingEnd=s.ladder||s.route?(!a?'defeat':one?'victory':null):one&&two?'draw':one?'victory':two?'defeat':null
@@ -55468,6 +55889,10 @@ class Duel {
   }
   step(dt,input,second,first) {
     const s=this.state,p=s.player,e=s.enemy
+    if(s.practiceReset){
+      bladeResetPractice(this,dt)
+      return
+    }
     if(s.route?.walking){this.travel(dt,input,first);return}
     const frozen=s.freeze>0,arriving=!!s.incoming
     const control=this.human2()?second:frozen||arriving?{}:this.brain(e,p,dt)
@@ -55475,14 +55900,14 @@ class Duel {
     this.capture(e,control,this.human2()?first:true)
     if(frozen){s.freeze=down(s.freeze,dt);return}
     if(arriving)this.arrive(dt)
-    if(s.route?.boss)this.bossBeat(dt)
+    if(s.route?.boss&&!p.blade)this.bossBeat(dt)
     s.intro=down(s.intro,dt)
     s.time+=dt;s.totalTime+=dt
     s.remaining=s.practice||!s.options.duration?Infinity:max(0,s.options.duration-s.time)
     for(const [f,o] of [[p,e],[e,p]]) {
       this.timers(f,dt)
       // A raised guard commits to a facing. A fast flank can get round it.
-      const speed=f.down||f.launch?0:f.guarding?1.58:f.stun?.8:f.action?3.6:18
+      const speed=f.down||f.launch?0:f.guarding?1.58:f.stun?.8:f.action?.finisher?9:f.action?.kind==='blade'?(f.action.t<f.action.wind*.56?4.8:0):f.action?3.6:18
       f.yaw=turn(f.yaw,bearing(f,o),speed*dt)
       this.distanceMode(f,o)
     }
@@ -55494,6 +55919,13 @@ class Duel {
       const push=dir(bearing(p,e),(separation-gap)*.51)
       translate(this.arena,p,-push.x,-push.z)
       translate(this.arena,e,push.x,push.z)
+    }
+    if(p.blade){
+      bladeResolve(this,p,e,dt,arriving)
+      if(s.practice){
+        if(!p.hp||!e.hp)s.practiceReset=.83
+      }else if(!p.hp||!e.hp||s.remaining<=0)this.finish()
+      return
     }
     for(const [f,o] of [[p,e],[e,p]]){
       if(f.action?.kind==='R'||f.dashLock)f.yaw=bearing(f,o)
@@ -55528,6 +55960,7 @@ class Duel {
     }
   }
   distanceMode(f,o){
+    if(f.blade){f.close=true;return}
     f.close=rangeFor(f,o,this.arena)
     if(!f.close||f.driveTime)return
     const charge=f.charge?.seq
@@ -55587,7 +56020,8 @@ class Duel {
     if(!guarding||disabled||f.guardLock||f.dash||f.action){
       f.guarding=false;f.barrier=0
     }
-    if(!disabled){
+    if(f.blade)bladeInput(this,f,o,input,x,z,size,disabled,dt)
+    else if(!disabled){
       // Buffer the next weapon input through the last part of the current swing.
       while(f.buffer.length){
         const {key}=f.buffer[0]
@@ -55657,10 +56091,11 @@ class Duel {
           (q.seq.length===3&&q.age>=.16)))this.release(f,o)
       }
     }
-    f.sprinting=!!(held.Shift&&size>.12&&!disabled&&!f.guarding&&!f.dash&&!f.action)
+    f.sprinting=!!(held.Shift&&size>.12&&!disabled&&!f.guarding&&!f.dash&&(!f.action||f.action.finisher))
     let speed=f.spec.speed*(f.haste?1.30:1)*(f.chill?.56:1)*(f.charge?.69:1)*(f.guarding?.38:1)*(f.sprinting?SPRINT:1)
+    if(f.blade)speed*=f.blade.leg?.41:.75
     if(disabled||f.rooted||f.driveTime)speed=0
-    if(f.action)speed*=f.action.kind==='Q'?.40:.22
+    if(f.action&&!f.action.finisher)speed*=f.action.kind==='Q'?.40:.22
     const v=f.grounded?1-exp(-38*dt):1-exp(-14*dt)
     f.vx=mix(f.vx,x*speed,v);f.vz=mix(f.vz,z*speed,v)
     let vx=f.vx+f.knockX,vz=f.vz+f.knockZ
@@ -55673,6 +56108,11 @@ class Duel {
         f.dash=0;vx=0;vz=0
       }
       else {vx=f.dashX;vz=f.dashZ}
+    }else if(a?.kind==='blade'){
+      // Commit the feet to the line of attack. A sidestep can evade the point.
+      const span=a.wind*.54,progress=t=>clamp((t-a.wind*.46)/span,0,1)
+      const lunge=a.step*(progress(a.t+dt)-progress(a.t))/dt
+      vx+=sin(f.yaw)*lunge;vz+=cos(f.yaw)*lunge
     }else if(a&&a.t<a.wind&&a.kind==='R'){
       const progress=min(1,(a.t+dt)/a.wind)
       const angle=a.startYaw+a.arc*progress*(2-progress)
@@ -56045,6 +56485,11 @@ class Duel {
     })
   }
   brain(f,o,dt){
+    if(f.blade&&this.state.practice){
+      if(this.state.lesson?.blade)return this.state.lesson.drillInput(this.state,dt)
+      if(this.state.dummy!=='spar')return bladeDummy(this,f,o,dt)
+    }
+    if(f.blade)return bladeBrain(this,f,o,dt)
     const s=this.state, bot=f.ai
     const input={moveX:0,moveZ:0,cast:[],held:{}}
     if(s.practice&&s.dummy==='still')return input
@@ -56263,13 +56708,13 @@ class Duel {
   }
 }
 
-return {FIGHTERS,SKILLS,SKILL,SPELLS,BEATS,ROUND_LENGTH,COSTS,CAST_GAP,HOLD_GAP,SPRINT,AIR_COST,MAX_LIFE,DEFAULTS,available,rangeFor,spellName,teamsFor,localDuel,Duel,routeZone,readCheckpoint}
+return {FIGHTERS,SKILLS,SKILL,SPELLS,BEATS,ROUND_LENGTH,COSTS,CAST_GAP,HOLD_GAP,SPRINT,AIR_COST,MAX_LIFE,DEFAULTS,available,rangeFor,spellName,teamsFor,localDuel,Duel,routeZone,readCheckpoint,bladeReach}
 })();
 
 // ── journey.js
 modules["journey.js"]=(()=>{
-const {FIGHTERS,MAX_LIFE}=modules["simulation.js"];
-const {ARENAS}=modules["terrain.js"];
+const {FIGHTERS,MAX_LIFE,DEFAULTS}=modules["simulation.js"];
+const {ARENAS,ground}=modules["terrain.js"];
 const keys=Object.keys(FIGHTERS)
 function rivals(hero){
   const start=keys.indexOf(hero)
@@ -56280,33 +56725,55 @@ const chapters=[
   {name:'Клятва',text:'Вторая дуэль решит, кто представит долину на турнире.'},
   {name:'Рассвет',text:'Мастер меча ждёт тебя на рассвете. Выиграй последний поединок.'}
 ]
+const fencing=[
+  'Победи стража. Чистый удар в голову или корпус решает дуэль.',
+  'Выиграй вторую дуэль. После ранения руки замах дольше, после ранения ноги шаг короче.',
+  'Победи мастера меча. Для рекорда важна сумма времени всех трёх поединков.'
+]
 // The player chooses spacing. Both sides start every encounter fully restored.
 class Journey{
   constructor(options){
     const stages=ARENAS.map(a=>a.id)
-    const n=stages.indexOf(options.stage)
-    this.bracket=rivals(options.hero)
-    this.places=[0,1,2].map(i=>stages[(n+i)%stages.length])
-    this.hero=options.hero
-    this.difficulty=options.difficulty
+    const n=Math.max(0,stages.indexOf(options.stage))
+    this.hero=options.hero||DEFAULTS.hero
+    this.bracket=rivals(this.hero)
+    this.places=this.bracket.map((_,i)=>stages[(n+i)%stages.length])
+    this.difficulty=options.difficulty||DEFAULTS.difficulty
+    this.combat=options.combat==='classic'?'classic':'blade'
     this.max=this.bracket.length
-    this.index=0;this.health=MAX_LIFE
+    this.index=0;this.cleared=0;this.health=this.combat==='blade'?1:MAX_LIFE
     this.time=0;this.hits=0;this.record=null
-    this.key='samurai-journey-fair-'+this.difficulty
-    try{this.record=Number(localStorage.getItem(this.key))||null}catch{}
+    // Keep existing classic best times under the original key.
+    this.key=(this.combat==='blade'?'samurai-journey-blade-v1-':'samurai-journey-fair-')+this.difficulty
+    try{
+      const best=Number(localStorage.getItem(this.key))
+      if(best>0&&Number.isFinite(best))this.record=best
+    }catch{}
   }
   begin(duel,boon){
-    if(boon&&this.index<this.max-1)this.index++
-    const rival=this.bracket[this.index],stage=this.places[this.index]
-    const difficulty=this.difficulty
-    duel.start({type:'trial',challenge:null,hero:this.hero,rival,stage,wins:1,duration:90,difficulty})
-    const s=duel.state
-    if(boon==='near')for(const [f,sign] of [[s.player,-1],[s.enemy,1]]){
-      f.x=sign*1.16;f.z=0;f.y=f.ground=0;f.yaw=-sign*Math.PI*.5;f.close=true;f.readySteel=1
+    if(boon){
+      if(this.cleared!==this.index+1||this.cleared===this.max)return
+      this.index=this.cleared
     }
-    s.path={...chapters[this.index],level:this.index+1,max:this.max,
+    const rival=this.bracket[this.index],stage=this.places[this.index]
+    const {difficulty,combat}=this,blade=combat==='blade'
+    duel.start({type:'trial',combat,challenge:null,hero:this.hero,rival,stage,wins:1,duration:blade?0:90,difficulty})
+    const s=duel.state
+    // At 1.5 m even the shortest weapon can reach the torso. At 6 m both
+    // fighters need a deliberate approach before a thrust can connect.
+    const gap=blade?(boon==='near'?1.5:6):boon==='near'?2.32:0
+    if(gap)for(const [f,sign] of [[s.player,-1],[s.enemy,1]]){
+      f.x=sign*gap*.5;f.z=0;f.y=f.ground=ground(duel.arena,f.x,0)
+      f.yaw=-sign*Math.PI*.5;f.close=true;f.readySteel=1
+    }
+    const chapter=chapters[this.index],next=FIGHTERS[this.bracket[this.index+1]]?.name
+    s.path={name:chapter.name,text:blade?fencing[this.index]:chapter.text,
+      combat,level:this.index+1,max:this.max,cleared:this.cleared,
       last:this.index===this.max-1,done:false,time:this.time,
-      next:FIGHTERS[this.bracket[this.index+1]]?.name,record:this.record}
+      next,record:this.record,
+      prompt:next?'Далее — '+next+'. '+(blade?'Оба без ранений.':'У обоих 240 HP.')+' Выбери дистанцию.':'',
+      farHint:blade?'6 м · есть время для манёвра':'Старт на дистанции',
+      nearHint:blade?'1,5 м · можно сразу ударить':'Старт с оружием вблизи'}
     s.intro=1.86
   }
   finish(s){
@@ -56314,7 +56781,9 @@ class Journey{
     s.path.done=true
     this.health=Math.ceil(s.player.hp);this.time+=s.totalTime;this.hits+=s.hits
     s.path.time=this.time;s.path.hits=this.hits
-    if(s.mode==='victory'&&s.path.last&&(!this.record||this.time<this.record)){
+    if(s.mode==='victory'&&s.path.level===this.cleared+1)this.cleared++
+    s.path.cleared=this.cleared
+    if(s.mode==='victory'&&this.cleared===this.max&&s.path.last&&(!this.record||this.time<this.record)){
       this.record=this.time;s.path.record=this.time;s.path.newBest=true
       try{localStorage.setItem(this.key,String(this.time))}catch{}
     }
@@ -56342,8 +56811,145 @@ const LESSONS=[
   {id:'breach',title:'Разрушение укрытий',hint:'Перед тобой колонна. Нажми X, чтобы разбить её и открыть проход.',tip:'Подойди к колонне на 3 м и нажми X. В упор к врагу X становится ударом оружием.',goal:'Путь открыт. Попробуй пройти по обломкам.'},
   {id:'terrace',title:'Обрушение террасы',hint:'Нажми X у основания лестницы. После восстановления X повтори удар, если ступени уцелели.',tip:'Оставайся у лестницы. Чтобы повторить упражнение, нажми «Сброс».',goal:'Терраса обрушилась. До противника можно добежать по обломкам.'}
 ]
+// Distances are tuned to the equipped weapon. A lesson is passed by a
+// contact, a successful defensive action or a cancelled windup in the duel.
+const BLADE_LESSONS=[
+  {id:'cut',title:'Удар в корпус',key:'Q',stance:'mid',zone:'body',
+    hint:'Останься в средней стойке и нажми Q. Целься в корпус.',
+    goal:'Попадание в корпус. Таким ударом можно выиграть раунд.'},
+  {id:'overhead',title:'Верхняя стойка',key:'E',stance:'high',zone:'head',
+    hint:'Нажми X для верхней стойки, затем E для обратного удара.',
+    goal:'Обратный удар прошёл в голову.'},
+  {id:'sweep',title:'Ранение ноги',key:'Q',stance:'low',zone:'leg',
+    hint:'Дважды нажми X для нижней стойки. Затем ударь по ногам кнопкой Q.',
+    goal:'Раненая нога замедляет бег и мешает прыгать.'},
+  {id:'wrist',title:'Ранение руки',key:'Q',stance:'mid',zone:'arm',
+    hint:'Не подходи ближе. Нажми Q, чтобы зацепить руку концом оружия.',
+    goal:'Рука ранена. Теперь соперник замахивается медленнее.'},
+  {id:'thrust',title:'Выпад',key:'R',stance:'mid',zone:'body',
+    hint:'С этой дистанции рубка не достанет. Нажми R для выпада с шагом.',
+    goal:'Остриё достало цель благодаря шагу вперёд.'},
+  {id:'feint',title:'Финт',slow:true,
+    hint:'Начни замах кнопкой E и сразу нажми F, чтобы отменить удар.',
+    goal:'Ты прервал замах. Теперь можно сменить стойку и атаковать иначе.'},
+  {id:'block',title:'Блок в стойке',attack:'Q',
+    hint:'Сразу зажми C. Оба бойца в средней стойке. Держи блок до удара.',
+    goal:'Стойки совпали, и блок остановил удар.'},
+  {id:'parry',title:'Отбив',attack:'E',slow:true,
+    hint:'Соперник ударит сверху. Нажми C один раз, когда кнопка подсветится.',
+    goal:'Точный отбив остановил верхний удар из средней стойки.'},
+  {id:'retreat',title:'Уход от выпада',attack:'R',slow:true,
+    hint:'Отпусти движение. Когда соперник начнёт выпад, нажми Shift для шага назад.',
+    goal:'Ты вышел из зоны удара до касания.'},
+  {id:'riposte',title:'Ответный удар',attack:'E',slow:true,
+    hint:'Когда подсветится C, быстро нажми и отпусти кнопку. Сразу ответь ударом Q.',
+    goal:'Ты отбил удар и попал в корпус, пока соперник был открыт.'}
+]
+const lessonsFor=combat=>combat==='blade'?BLADE_LESSONS:LESSONS
+const stanceName={mid:'среднюю',high:'верхнюю',low:'нижнюю'}
+function stanceHint(from,to){
+  const twice=({mid:'low',low:'high',high:'mid'})[from]===to
+  return (twice?'Дважды нажми X':'Нажми X')+', чтобы перейти в '+stanceName[to]+' стойку.'
+}
+function drillInput(s){
+  const t=s.lesson,p=s.player,e=s.enemy
+  if(!t?.attack||t.complete||!p.hp||!e.hp||e.action||e.stun||e.down||!e.grounded)return {}
+  const dx=p.x-e.x,dz=p.z-e.z,d=Math.hypot(dx,dz)
+  // Return to striking distance after a missed thrust or knockback.
+  if(d>t.gap+.14){
+    t.nextAttack=Math.max(t.nextAttack,s.time+.36)
+    return {moveX:dx/d*.58,moveZ:dz/d*.58}
+  }
+  if(s.time<t.nextAttack||!p.grounded||p.stun||p.down||p.launch)return {}
+  t.nextAttack=s.time+1.94
+  return {cast:[t.attack]}
+}
+function beginBladeLesson(duel,index){
+  const s=duel.state,unit=BLADE_LESSONS[index],p=s.player,e=s.enemy
+  if(!unit||!p.blade||!e.blade)return
+  duel.setDummy(unit.attack?'fire':'still')
+  s.slow=!!unit.slow
+  // A cut steps .32 m into contact. Its last .34 m catches the wrist.
+  // Keep the thrust outside a cut's reach but within a full step and thrust.
+  const gap=unit.id==='wrist'?p.blade.reach+.15:unit.id==='thrust'?p.blade.reach+.42:
+    unit.id==='retreat'?e.blade.reach+.08:1.5
+  const t=s.lesson={...unit,blade:true,index,count:BLADE_LESSONS.length,gap,complete:false,
+    feedback:'',cue:'',spawn:{},nextAttack:s.time+(unit.slow?.72:1.5)}
+  Object.defineProperty(t,'drillInput',{value:drillInput})
+  for(const [f,sign] of [[p,-1],[e,1]]){
+    const stance=sign===1&&unit.attack==='E'?'high':'mid'
+    const point={x:sign*gap*.5,y:0,z:0,yaw:-sign*Math.PI*.5}
+    Object.assign(f,point,{ground:0,grounded:true,vx:0,vy:0,vz:0,close:true,readySteel:1})
+    f.blade.stance=stance
+    t.spawn[f.owner]={...point,stance}
+  }
+  reviewBladeLesson(s,[])
+}
+function reviewBladeLesson(s,events){
+  const t=s.lesson,p=s.player,e=s.enemy,a=e.action
+  const complete=()=>{t.complete=true;t.cue='';t.feedback=t.goal}
+  t.cue=''
+  for(const event of events){
+    const mine=event.owner==='player'
+    if(event.type==='damage'){
+      if(mine){
+        t.until=0;t.evadeAgainst=null
+        t.retry=t.id==='block'?'Зажми C заранее и не отпускай.':
+          t.id==='retreat'?'Отпусти движение и нажми Shift в начале выпада.':'Нажми C ближе к концу замаха.'
+      }else if(event.owner==='enemy'&&event.melee){
+        if(t.zone&&event.zone===t.zone&&event.kind===t.key)return complete()
+        if(t.id==='riposte'&&t.until>=s.time&&event.zone==='body'&&event.kind==='Q')return complete()
+        t.retry='Попробуй ещё раз. «Сброс» вернёт исходную дистанцию.'
+      }
+    }
+    if(!mine)continue
+    if(t.id==='feint'&&event.type==='recover'&&p.blade.feintFrom?.key==='E'&&p.blade.feint)return complete()
+    if(event.type==='block'){
+      if(t.id==='block')return complete()
+      t.retry='Это был блок. Отпусти C и нажми перед самым ударом.'
+    }
+    if(event.type==='parry'){
+      if(t.id==='parry')return complete()
+      if(t.id==='riposte'){t.until=s.time+.73;t.retry=''}
+      if(t.id==='block')t.retry='Ты сделал отбив. Для блока зажми C заранее.'
+    }
+    if(t.id==='retreat'&&event.type==='dash'&&a?.key==='R'&&a.t<a.wind)t.evadeAgainst=a
+  }
+  if(t.id==='retreat'&&a&&t.evadeAgainst===a&&a.t>a.wind+a.active&&!a.done&&
+      Math.hypot(e.x-p.x,e.z-p.z)>a.reach)return complete()
+  if(!p.hp||!e.hp){t.feedback=t.retry||'Дождись восстановления.';return}
+  t.feedback=t.retry||''
+  if(t.zone){
+    if(p.blade.stance!==t.stance){
+      t.cue='X'
+      t.feedback=t.id==='sweep'&&p.blade.stance==='mid'?t.hint:stanceHint(p.blade.stance,t.stance)
+    }else if(!p.action){
+      t.cue=t.key
+      if(t.id==='overhead')t.feedback='Верхняя стойка. Теперь нажми E.'
+      if(t.id==='sweep')t.feedback='Нижняя стойка. Теперь нажми Q.'
+    }
+  }else if(t.id==='feint'){
+    const ready=p.action?.key==='E'&&p.action.t<p.action.wind*.85
+    if(ready){t.cue='F';t.feedback='Сейчас нажми F!'}
+    else if(!p.action&&!p.cooldowns.F)t.cue='E'
+  }else if(t.id==='block'){
+    t.cue=p.blade.stance==='mid'?'C':'X'
+    if(t.cue==='X')t.feedback=stanceHint(p.blade.stance,'mid')
+  }else if(t.id==='retreat'){
+    if(a?.key==='R'&&a.t<a.wind&&!p.dash&&!p.cooldowns.Z){
+      t.cue='Z';t.feedback='Сейчас нажми Shift без направления!'
+    }
+  }else if(t.until>s.time){
+    if(!p.action){t.cue='Q';t.feedback='Отпусти C и сразу нажми Q!'}
+  }else if(a&&!a.done&&a.t<a.wind&&a.wind-a.t<.15&&!p.cooldowns.C){
+    t.cue='C';t.feedback='Сейчас! Коротко нажми C.'
+  }else if(t.until){
+    t.until=0;t.retry=t.feedback='Ещё раз. Сразу после отбива нажми Q.'
+  }
+}
 function beginLesson(duel,index){
   const s=duel.state
+  if(s.practice&&s.options.combat==='blade')return beginBladeLesson(duel,index)
   if(!s.practice||!LESSONS[index])return
   const unit=LESSONS[index]
   duel.setDummy(unit.dummy||'still')
@@ -56387,6 +56993,7 @@ function beginLesson(duel,index){
 function reviewLesson(s,events){
   const t=s.lesson
   if(!t||t.complete||!s.practice)return
+  if(t.blade)return reviewBladeLesson(s,events)
   const p=s.player
   t.cue=t.id==='steel'?'Q':['breach','terrace'].includes(t.id)&&!p.cooldowns.X?'X':''
   if(t.id==='counter'){
@@ -56491,7 +57098,7 @@ function reviewLesson(s,events){
   }
 }
 
-return {LESSONS,beginLesson,reviewLesson}
+return {LESSONS,BLADE_LESSONS,lessonsFor,beginLesson,reviewLesson}
 })();
 
 // ── bindings.js
@@ -56662,11 +57269,29 @@ return {personalIcon,schoolIcon}
 
 // ── roster.js
 modules["roster.js"]=(()=>{
-const {FIGHTERS,teamsFor,localDuel,readCheckpoint}=modules["simulation.js"];
+const {FIGHTERS,teamsFor,localDuel,readCheckpoint,bladeReach}=modules["simulation.js"];
 const {SCHOOLS}=modules["techniques.js"];
 const {schoolIcon,personalIcon}=modules["symbols.js"];
 const {roleTitle}=modules["arts.js"];
 const {ARENAS}=modules["terrain.js"];
+const {STEEL}=modules["brawl.js"];
+
+const combatTypes={blade:'Фехтование',classic:'Классика'}
+const bladeMoves={
+  Q:['Рубка','Быстрый прямой удар. Цель зависит от стойки.','M4 3l7 3 14 17-2 2L6 10ZM17 26l10-10M24 24l5 5M15 4q12 2 14 13'],
+  E:['Обратный','Удар с другой стороны. Широкая дуга ловит шаг вбок.','M28 3l-7 3L7 23l2 2 17-15ZM15 26 5 16M8 24l-5 5M17 4Q5 6 3 17'],
+  R:['Выпад','Длинный укол с шагом вперёд. Если соперник уйдёт с линии, ты откроешься.','M3 16h26l-9-4v8l9-4M7 10v12M10 6h9M10 26h9'],
+  X:['Стойка','Средняя — корпус, верхняя — голова, нижняя — ноги. Каждое нажатие меняет стойку.','M6 10l10-6 10 6M6 16h20M6 22l10 6 10-6'],
+  F:['Финт','Нажми в начале замаха, чтобы отменить удар. Смени стойку или поймай соперника на ответе.','M4 27 23 8M16 8h7v7M4 18l6-6M6 6h8M28 17l-2 5-7 5M20 21l-1 6 7 1'],
+  C:['Защита','Держи блок в стойке соперника. Нажми перед касанием, чтобы отбить удар на любой высоте.'],
+  Z:['Шаг','Укажи направление движения или отпусти его, чтобы отступить назад.']
+}
+const bladeLessons=[
+  ['Работа ног','Следи за дистанцией. Двигайся вбок против выпада. Перепрыгни низкий удар или отступи за пределы досягаемости.'],
+  ['Ранения','Касание руки на предельной дистанции замедляет удары. Ранение ноги мешает бежать и прыгать. Чистое попадание в голову или корпус завершает поединок.'],
+  ['Звон стали','Встречные удары на одной высоте сталкиваются. Два быстрых удара по блоку пробивают защиту. После отбива сразу контратакуй.'],
+  ['Хардкор','Победи 11 бойцов подряд. После победы ранения проходят, а следующий противник сразу прыгает на дальний край арены.']
+]
 
 const formats={duel:'Против ИИ',campaign:'Кампания',hardcore:'Хардкор',versus:'Вдвоём',relay:'Эстафета 2×2',trial:'Путь меча'}
 const slots=['hero','mate','rival','other']
@@ -56724,6 +57349,7 @@ class Roster {
       </div>
     </div>
     <div id="draftRules">
+      <select aria-label="Стиль боя" data-field="combat">${selectOptions(combatTypes)}</select>
       <select aria-label="Выбрать арену" data-field="stage">${selectOptions(Object.fromEntries(ARENAS.map(a=>[a.id,a.title])))}</select>
       <select aria-label="Противник в эстафете" data-field="opponent">${selectOptions({cpu:'Против ИИ',local:'Вдвоём'})}</select>
       <select aria-label="Сложность ИИ" data-field="difficulty">${selectOptions(titles)}</select>
@@ -56741,6 +57367,16 @@ class Roster {
     box.querySelector('#specials').onclick=()=>{
       const f=FIGHTERS[this.temp[this.slot]]
       details.style.setProperty('--accent',f.accent)
+      if(this.temp.combat==='blade'){
+        nameBy(details,'small','Фехтование · '+STEEL[f.id].weapon)
+        nameBy(details,'h3',f.name+' · '+f.title)
+        details.querySelector('#basics').innerHTML=['X','Q','E','R','C','F','Z'].map(k=>'<div><b>'+k+'   '+bladeMoves[k][0]+'</b><p>'+bladeMoves[k][1]+'</p></div>').join('')
+        for(const [key,[title,text]] of [['X',bladeLessons[1]],['F',bladeLessons[2]]]){
+          nameBy(details,'.art-'+key+' b',title)
+          nameBy(details,'.art-'+key+' p',text)
+        }
+        details.showModal();details.scrollTop=0;return
+      }
       nameBy(details,'small',roleTitle(f))
       nameBy(details,'h3',f.name+' · '+f.title)
       details.querySelector('#basics').innerHTML=Object.entries(SCHOOLS[f.id]).map(([k,t])=>'<div><b style="color:#'+t.color.toString(16).padStart(6,'0')+'">'+k+'   '+t.name+'   ·   вблизи '+t.close.toLowerCase()+'</b><p>'+t.note+'</p></div>').join('')
@@ -56826,6 +57462,12 @@ class Roster {
   show(){
     const t=this.temp,$=this.$,relay=t.type==='relay',trial=t.type==='trial',practice=t.type==='practice',local=localDuel(t)
     const hard=t.type==='hardcore',road=t.type==='campaign',saved=road?readCheckpoint(t):0
+    const blade=t.combat==='blade'
+    this.box.classList.toggle('bladeDraft',blade)
+    if(hard){
+      nameBy(this.box,'#hardRule b',blade?'11':'1 HP')
+      $('#hardRule span').innerHTML=blade?'соперников подряд<small>Оружие и стойки · без магии</small>':'11 соперников подряд<small>Одна арена. Без возрождений.</small>'
+    }
     this.visible=relay?slots:trial||hard||road?['hero']:['hero','rival']
     $('#hardRule').hidden=!hard
     $('#roadRule').hidden=!road
@@ -56861,29 +57503,49 @@ class Roster {
     const profile=$('.profile')
     picture(profile,p.id)
     nameBy(profile,'h4',p.name)
-    nameBy(profile,'.armament',p.style)
-    nameBy(profile,'small',roleTitle(p))
+    nameBy(profile,'.armament',blade?STEEL[p.id].weapon+' · '+bladeReach(p.id).toFixed(2).replace('.',',')+' м':p.style)
+    nameBy(profile,'small',blade?'Фехтование':roleTitle(p))
     for(const node of profile.querySelectorAll('[data-art]')){
       const k=node.dataset.art,tech=SCHOOLS[p.id][k]
+      if(blade){
+        node.title=k+' · '+bladeMoves[k][0]
+        node.style.color='QER'.includes(k)?'#ffcf94':p.accent
+        node.querySelector('path').setAttribute('d',bladeMoves[k][2])
+        continue
+      }
       node.title=k+' · '+(tech?.name||(k==='X'?p.x:p.f))
       node.style.color=tech?'#'+tech.color.toString(16).padStart(6,'0'):p.accent
       node.querySelector('path').setAttribute('d',tech?schoolIcon(tech,k):personalIcon(p.id,k==='X'))
     }
-    nameBy(profile,'.animal span',p.spirit)
+    nameBy(profile,'.animal span',blade?'X · смена стойки':p.spirit)
+    label($('#specials'),blade?'Приёмы фехтования':'Особые приёмы бойца')
     for(const [i,el] of [...profile.querySelectorAll('.traits em')].entries()){
-      const k=stats[i][0],[lo,hi]=ranges[i]
-      const ratio=(p[k]-lo)/(hi-lo)
+      const k=blade?['speed','tempo','reach','leap'][i]:stats[i][0]
+      el.parentElement.previousElementSibling.textContent=blade?['Бег','Темп','Длина','Прыжок'][i]:stats[i][1]
+      const measure=id=>k==='reach'?bladeReach(id):FIGHTERS[id][k]
+      const values=ids.map(measure)
+      const [lo,hi]=blade?[Math.min(...values),Math.max(...values)]:ranges[i]
+      const ratio=(k==='tempo'?hi-measure(p.id):measure(p.id)-lo)/(hi-lo)
       el.style.transform='scaleX('+(.23+.77*ratio)+')'
-      el.parentElement.title=String(p[k]).replace('.',',')
+      el.parentElement.title=String(+measure(p.id).toFixed(3)).replace('.',',')
     }
     nameBy(this.box,'#readyLine p',trial?'Три дуэли. У обоих 240 HP. После победы выбери дистанцию.':relay?'По два бойца в команде. Победитель сохраняет здоровье.':practice?(p.role==='melee'?'Начни с рывка к цели. Попробуй серию Q → Q → E.':'Нажми Q три раза для сильного выстрела.'):local?'Вдвоём за одной клавиатурой. Игрок 2 двигается стрелками.':'У обоих 240 HP и 100 энергии. Сложность меняет только тактику ИИ.')
-    if(hard)nameBy(this.box,'#readyLine p','Первое попадание с уроном убивает. Выживи во всех 11 боях.')
+    if(hard)nameBy(this.box,'#readyLine p',blade?'Ранения рук и ног ослабляют бойца. Удар в голову или корпус решает бой. Правила — в меню «?».':'Первое попадание с уроном убивает. Выживи во всех 11 боях.')
     if(road)nameBy(this.box,'#readyLine p',saved?'Пройдено боёв — '+saved+' из 5. Продолжи от последних ворот.':'Пройди кедровый лес и мост. Победи хранителя храма. После боя здоровье восстановится.')
+    if(blade&&!hard){
+      const tip=road?saved?'Пройдено боёв — '+saved+' из 5. Продолжи от последних ворот.':'Пять поединков до храма. За воротами ранения проходят.':
+        trial?'Три дуэли. Выбери дистанцию перед следующим боем.':
+        relay?'По два бойца в команде. Победитель продолжит бой с новым противником.':
+        practice?'Начни с уроков фехтования или выбери спарринг. После решающего удара бойцы возвращаются на исходные позиции.':
+        local?'Игрок 2 двигается стрелками. U I O — удары, L — стойка, K — защита, M — финт.':
+        'X меняет стойку. Q и E наносят удары, R — выпад. Чистый удар в голову или корпус решает бой.'
+      nameBy(this.box,'#readyLine p',tip)
+    }
     nameBy(this.box,'#enterRing span',road?saved?'Продолжить':'В путь':trial?'В путь':practice?'Начать':'В бой')
   }
 }
 
-return {formats,drafted,swapFighter,Roster}
+return {formats,drafted,swapFighter,Roster,combatTypes,bladeMoves,bladeLessons}
 })();
 
 // ── challenge.js
@@ -56899,6 +57561,7 @@ const levels={L:'calm',N:'normal',X:'expert'}
 const clocks={A:60,B:75,C:120,F:0}
 const keyFor=(dict,value)=>Object.keys(dict).find(k=>dict[k]===value)
 const difficulties={calm:'Лёгкий',normal:'Обычный',expert:'Сложный'}
+const combatTitle=combat=>combat==='classic'?'Классика':'Фехтование'
 const timeScore=tenths=>Math.floor(tenths/600)+':'+String(Math.floor(tenths/10)%60).padStart(2,'0')+','+tenths%10
 
 function getCode(input){
@@ -56911,24 +57574,29 @@ function getCode(input){
 }
 function readChallenge(input){
   const code=getCode(input)
-  const m=/^SA1-([KRSOTMBAIVZN])([KRSOTMBAIVZN])([GTP])([LNX])([123])([ABCF])(?:-([012])-([1-9A-Z][0-9A-Z]{0,4}))?$/.exec(code)
-  if(!m||m[1]===m[2])return null
-  const hero=fighter[m[1]],rival=fighter[m[2]],stage=arenas[m[3]],difficulty=levels[m[4]],wins=+m[5],duration=clocks[m[6]]
+  // SA1 predates the choice of combat rules. Its scores belong to classic duels.
+  const m=/^(SA1-|SA2-[BC])([KRSOTMBAIVZN])([KRSOTMBAIVZN])([GTP])([LNX])([123])([ABCF])(?:-([012])-([1-9A-Z][0-9A-Z]{0,4}))?$/.exec(code)
+  if(!m)return null
+  const [,prefix,left,right,map,level,target,clock,losses,ticks]=m
+  if(left===right)return null
+  const combat=prefix==='SA2-B'?'blade':'classic'
+  const hero=fighter[left],rival=fighter[right],stage=arenas[map],difficulty=levels[level],wins=+target,duration=clocks[clock]
   if(!FIGHTERS[hero]||!FIGHTERS[rival]||!ARENAS.some(a=>a.id===stage))return null
   let goal=null
-  if(m[7]!==undefined){
-    const against=+m[7],time=parseInt(m[8],36)
+  if(losses!==undefined){
+    const against=+losses,time=parseInt(ticks,36)
     const maxTime=duration?(wins+against)*duration*10+1:36**5-1
     if(against>=wins||!time||time>maxTime)return null
     goal={against,time}
   }
-  return {code,rules:{type:'duel',stage,hero,rival,difficulty,wins,duration},goal}
+  return {code,rules:{type:'duel',combat,stage,hero,rival,difficulty,wins,duration},goal}
 }
 
 function inviteFor(options,score=null){
   const {hero,stage,difficulty,wins,duration}=options
   const rival=options.rival==='auto'?(hero==='kael'?'reigar':'kael'):options.rival
-  let code='SA1-'+keyFor(fighter,hero)+keyFor(fighter,rival)+keyFor(arenas,stage)+keyFor(levels,difficulty)+wins+keyFor(clocks,duration)
+  const prefix=options.combat==='classic'?'SA2-C':'SA2-B'
+  let code=prefix+keyFor(fighter,hero)+keyFor(fighter,rival)+keyFor(arenas,stage)+keyFor(levels,difficulty)+wins+keyFor(clocks,duration)
   if(score)code+='-'+score.against+'-'+score.time.toString(36).toUpperCase()
   return readChallenge(code)
 }
@@ -56965,10 +57633,10 @@ function challengeSummary(s){
   const result=matchResult(s),rating=compareGoal(challenge.goal,result)
   const note=({lost:'Ещё одна попытка?',won:'Вызов пройден',level:'Результаты равны',behind:'Друг пока впереди',faster:'Твой результат лучше'})[rating]
   const yours='Твой счёт '+s.wins.join(' : ')+'  ·  '+timeScore(Math.round(s.totalTime*10))
-  return note+'\n'+yours+(challenge.goal?'\nЦель '+goalSummary(challenge):'')
+  return combatTitle(challenge.rules.combat)+' · '+note+'\n'+yours+(challenge.goal?'\nЦель '+goalSummary(challenge):'')
 }
 
-return {difficulties,timeScore,readChallenge,inviteFor,matchResult,compareGoal,inviteText,goalSummary,challengeSummary}
+return {difficulties,combatTitle,timeScore,readChallenge,inviteFor,matchResult,compareGoal,inviteText,goalSummary,challengeSummary}
 })();
 
 // ── ui.js
@@ -56980,8 +57648,8 @@ const {personalIcon,schoolIcon}=modules["symbols.js"];
 const {CUTS,STEEL}=modules["brawl.js"];
 const {SCHOOLS,titleFor}=modules["techniques.js"];
 const {roleTitle,atRange}=modules["arts.js"];
-const {Roster,formats,swapFighter}=modules["roster.js"];
-const {LESSONS}=modules["lessons.js"];
+const {Roster,formats,swapFighter,combatTypes,bladeMoves,bladeLessons}=modules["roster.js"];
+const {LESSONS,lessonsFor}=modules["lessons.js"];
 const {challengeSummary,goalSummary}=modules["challenge.js"];
 const touchDevice=matchMedia('(pointer:coarse),(any-pointer:coarse),(max-width:560px)')
 const touchFor=c=>c.controls==='touch'||c.controls!=='keyboard'&&(touchDevice.matches||navigator.maxTouchPoints>0)
@@ -57034,7 +57702,7 @@ const spells=SKILLS.map(k=>'<button class="skill" data-key="'+k.key+'" style="--
   '<div class="hint">'+k.description+'</div></button>').join('')
 const descriptions=()=>[
   ['Кампания','Иди вперёд по дороге до противника. Выиграй бой, чтобы открыть ворота и восстановить здоровье. Прогресс хранится отдельно для каждого героя и уровня сложности. В храме уклоняйся от трёх ударов хранителя.'],
-  ['Хардкор','У всех 1 HP. Победи 11 бойцов подряд. После нокаута продолжай двигаться — следующий соперник сразу запрыгнет на дальний край арены. Первый прошедший урон смертелен даже через неполный блок. Взаимный нокаут означает поражение.'],
+  ['Хардкор','Победи 11 бойцов подряд. В «Фехтовании» важны стойки и ранения, в «Классике» есть магия и 1 HP. После нокаута продолжай двигаться — следующий соперник сразу запрыгнет на дальний край арены.'],
   ['Вдали', 'Q → Q → Q усиливает личную атаку бойца. Между нажатиями оставляй меньше 0,43 с. То же работает с E и R. Можно и зажать одну кнопку. Смешай Q, E и R для слияния.'],
   ['Сложность', 'В дуэли оба начинают с 240 HP. Правила затрат, заряда, урона и восстановления одинаковы. Сложный ИИ запоминает приёмы и лучше выбирает момент для защиты.'],
   ['Классы','Маги стреляют дальше и сильнее, но уступают в ближнем бою. Универсалы уверенно сражаются на средней дистанции. У бойцов ближнего боя сильнее удары и длиннее рывок Shift к цели. Снаряды и приём F ограничены радиусом.'],
@@ -57048,7 +57716,7 @@ const descriptions=()=>[
   ['Как увернуться', 'От прямого выстрела уходи вбок. Через широкий веер прыгай. Направление движения задаёт направление сальто. Успей выйти из круга до удара клана.'],
   ['После дуэли','«Повтор» показывает последние десять секунд. Выбери удар кнопками у шкалы, измени скорость и потяни по арене для смены ракурса. Значок камеры сохраняет кадр.'],
   ['Вызов другу','Открой «Вызов», скопируй код и передай его другу. Каждый играет у себя против ИИ. Сначала сравните счёт, при равном счёте побеждает самый быстрый.'],
-  ['Тренировка', touchMode?'Нажми «Уроки» и выбери упражнение по названию. Нужная кнопка подсветится во время парирования. «Сброс» возвращает на исходные позиции. Значок киноплёнки останавливает бой. В стоп-кадре можно повернуть обзор и сохранить фото.':'V открывает десять уроков и возвращает к свободной практике. Для выбора упражнения нажми на его название. N — следующий урок, T меняет цель, Y замедляет бой, G возвращает на исходные позиции. P останавливает кадр. Точка продвигает бой на 1/60 секунды. На стоп-кадре можно повернуть обзор перетаскиванием и сохранить кадр без интерфейса клавишей 0.']
+  ['Тренировка', touchMode?'Нажми «Уроки» и выбери упражнение по названию. Нужная кнопка подсветится во время парирования. «Сброс» возвращает на исходные позиции. Значок киноплёнки останавливает бой. В стоп-кадре можно повернуть обзор и сохранить фото.':'V открывает 13 уроков и возвращает к свободной практике. Для выбора упражнения нажми на его название. N — следующий урок, T меняет цель, Y замедляет бой, G возвращает на исходные позиции. P останавливает кадр. Точка продвигает бой на 1/60 секунды. На стоп-кадре можно повернуть обзор перетаскиванием и сохранить кадр без интерфейса клавишей 0.']
 ]
 const titles={calm:'Лёгкий',normal:'Обычный',expert:'Сложный'}
 const dummyText={still:'Манекен',fire:'Стрельба',guard:'Защита',run:'Бег',dash:'Рывки',avoid:'Уклонения',spar:'Спарринг',human:'Игрок 2'}
@@ -57060,6 +57728,32 @@ const help=()=>'<div id="combos">'+descriptions().map(([a,b])=>'<p><strong>'+a+'
   '<p class="p2help"><strong>Второй игрок</strong> Стрелки для движения, / для ускорения, правый Shift для прыжка. Приёмы U I O J K L M соответствуют Q E R, левому Shift, C X F.</p>'
 function set(el,value){if(el.textContent!==String(value))el.textContent=value}
 function pressed(el,value){el.setAttribute('aria-pressed',String(value))}
+const stanceLabel={high:'Верхняя',mid:'Средняя',low:'Нижняя'}
+const lineSymbol={high:'↑',mid:'—',low:'↓'}
+function bladeStatus(f,airborne){
+  if(!f.hp)return 'Побеждён'
+  if(airborne)return 'В прыжке'
+  if(f.guardLock)return 'Пробой'
+  if(f.stun)return 'Открыт'
+  if(f.blade.riposte)return 'Отбив'
+  if(f.blade.feint)return 'Финт'
+  if(f.guarding)return f.blade.pressure?'Блок на грани':'Блок'
+  if(f.action)return f.action.t>f.action.wind+f.action.active?'Открыт':bladeMoves[f.action.key][0]
+  if(f.dash)return 'Шаг'
+  return f.sprinting?'Бег':STEEL[f.id].weapon
+}
+function showFencingGuide(ui,f){
+  const keys=['X','Q','E','R','C','F','Z']
+  ui.$('#personal').innerHTML='<p><strong>'+f.name+' · '+STEEL[f.id].weapon+' · Фехтование</strong></p>'+
+    keys.map(k=>'<p><strong>'+displayKey(k)+' · '+bladeMoves[k][0]+'</strong> '+bladeMoves[k][1]+'</p>').join('')
+  const extra=[
+    ['Кампания','Иди по дороге и открывай ворота победами. Точки сохранения зависят от героя, стиля боя и сложности. В конце ждёт хранитель храма.'],
+    ['Уроки','В тренировке есть 10 упражнений. Следи за подсвеченной кнопкой. Сброс вернёт тебя на исходную позицию.'],
+    ['Второй игрок','Стрелки для движения, U и I для ударов, O для выпада, J для шага, K для блока, L для стойки, M для финта. Правый Shift — прыжок.'],
+    ['Классика','Чтобы вернуть магию, смени стиль боя при выборе бойца.']
+  ]
+  ui.$('#tips').innerHTML='<div id="combos">'+[...bladeLessons,...extra].map(([title,text])=>'<p><strong>'+title+'</strong> '+text+'</p>').join('')+'</div>'
+}
 function schoolGuide(f){
   return Object.entries(SCHOOLS[f.id]).map(([k,t])=>'<p><strong>'+k+' · '+t.name+' / '+t.close+'</strong> '+t.note+'</p>').join('')
 }
@@ -57119,7 +57813,7 @@ class GameUI {
         <button class="action" id="start"><span>Начать дуэль</span> ${icon('next')}</button>
         <div id="routes">
           <button id="campaign" title="Пройди через лес и мост к храму">${icon('torii')}<span>Кампания</span></button>
-          <button id="hardcore" title="Одна жизнь. Победи всех 11 соперников подряд.">${icon('crossed')}<span>Хардкор</span> <small>1 HP</small></button>
+          <button id="hardcore" title="Одна жизнь. Победи всех 11 соперников подряд.">${icon('crossed')}<span>Хардкор</span> <small></small></button>
         </div>
         <div id="warmup"><button id="practice">${icon('star')} Тренировка</button><button id="learn" title="Открыть первый урок (V)">Уроки ${icon('detail')}</button><button id="friend" title="Вызов другу или игра по коду">${icon('link')} Вызов</button></div>
       </section>
@@ -57132,6 +57826,7 @@ class GameUI {
       <section id="battle">
         <div id="score">${bar('p1')}<div id="clock"><time>75</time><small></small><small id="boon" hidden></small></div>${bar('p2')}</div>
         <div id="runTrack" hidden aria-hidden="true">${'<i></i>'.repeat(Object.keys(FIGHTERS).length-1)}</div>
+        <div id="bladeCue" hidden></div>
         <div id="roadGuide" hidden><strong></strong><span></span></div>
         <div id="announcer" hidden></div>
         <div id="stick" role="group" aria-label="Бег · веди до края для ускорения"><span></span><i></i><b>Бег</b></div>
@@ -57186,6 +57881,7 @@ class GameUI {
           <div id="rulesList">
             ${rulesRow('Управление','ruleControls',{auto:'Авто',touch:'Сенсорное',keyboard:'Клавиатура'})}
             ${rulesRow('Режим','ruleType',formats)}
+            ${rulesRow('Стиль боя','ruleCombat',combatTypes)}
             ${rulesRow('Арена','ruleStage',Object.fromEntries(ARENAS.map(a=>[a.id,a.title])))}
             ${rulesRow('Твой боец','ruleHero',Object.fromEntries(Object.values(FIGHTERS).map(f=>[f.id,f.name])))}
             ${rulesRow('Соперник','ruleRival',{auto:'Авто',...Object.fromEntries(Object.values(FIGHTERS).map(f=>[f.id,f.name]))})}
@@ -57225,7 +57921,7 @@ class GameUI {
       actions.onConfig(key,value)
     }
     const cycle=(key,values,step=1)=>change(key,values[(values.indexOf(config[key])+step+values.length)%values.length])
-    for(const id of ['Hero','Rival','Stage','Type','Wins','Duration','Difficulty','Controls']){
+    for(const id of ['Hero','Rival','Stage','Type','Combat','Wins','Duration','Difficulty','Controls']){
       const k=id[0].toLowerCase()+id.slice(1)
       $('#rule'+id).onchange=e=>change(k,['wins','duration'].includes(k)?Number(e.target.value):e.target.value)
     }
@@ -57270,17 +57966,20 @@ class GameUI {
     const $=this.$,c=this.config,v=localDuel(c),relay=c.type==='relay',p=FIGHTERS[c.hero],a=ARENAS.find(o=>o.id===c.stage)
     set($('#stage b'),a.title)
     const path=c.type==='trial',hard=c.type==='hardcore',road=c.type==='campaign'
+    const blade=c.combat==='blade'
     set($('#campaign span'),road?'Дуэль':'Кампания')
     set($('#hardcore span'),hard?'Дуэль':'Хардкор')
     $('#campaign').title=road?'Дуэль против ИИ':'Пройти через лес и мост к храму'
     $('#hardcore').title=hard?'Дуэль против ИИ':'Одна жизнь. Победи всех 11 соперников подряд.'
-    $('#hardcore small').hidden=hard
+    $('#hardcore small').hidden=hard||c.combat!=='classic'
+    set($('#hardcore small'),'1 HP')
+    if(!hard)$('#hardcore').title='11 соперников подряд · '+combatTypes[c.combat]
     $('#routes').classList.toggle('ordinary',hard)
     if(road)set($('#stage b'),'Дорога к храму')
     $('#stage').disabled=road
     set($('#format span'),formats[c.type])
-    set($('#start span'),road?(readCheckpoint(c)?'Продолжить путь':'Начать поход'):hard?'Начать забег · 1 HP':path?'Начать путь':relay?'Собрать команды':'Начать дуэль')
-    for(const id of ['Hero','Rival','Stage','Type','Wins','Duration','Difficulty','Controls']){
+    set($('#start span'),road?(readCheckpoint(c)?'Продолжить путь':'Начать поход'):hard?blade?'Начать забег':'Начать забег · 1 HP':path?'Начать путь':relay?'Собрать команды':'Начать дуэль')
+    for(const id of ['Hero','Rival','Stage','Type','Combat','Wins','Duration','Difficulty','Controls']){
       const key=id[0].toLowerCase()+id.slice(1)
       const el=$('#rule'+id)
       el.value=String(c[key])
@@ -57290,6 +57989,10 @@ class GameUI {
     set($('#characterInfo'),p.name+' · '+roleTitle(p)+'. '+p.style+'.')
     set($('#modetext'),relay?'Выбери по два бойца в каждую команду. После проигрыша на арену выходит запасной.':path?'Три дуэли. Каждый бой начинается с 240 HP у обоих. После победы выбери стартовую дистанцию.':v?'Игрок 2 использует стрелки, правый Shift и U I O J K L M. Выберите двух разных бойцов.':'У обоих 240 HP и 100 энергии. '+({calm:'ИИ чаще открывается и оставляет время на ответ.',normal:'ИИ выбирает дистанцию и время от времени парирует.',expert:'ИИ замечает повторы, обходит блок и перепрыгивает низкие атаки. Скорость каста и урон те же.'})[c.difficulty])
     if(hard)set($('#modetext'),'У всех 1 HP. Победи 11 соперников подряд. Без таймера и возрождений. Разрушенные укрытия не восстанавливаются.')
+    if(blade){
+      set($('#characterInfo'),p.name+' · '+STEEL[p.id].weapon+' · Без магии')
+      set($('#modetext'),(hard?'11 соперников подряд. ':path?'Три дуэли на разных аренах. ':relay?'Два бойца в команде. ':v?'Игрок 2 использует стрелки и U I O J K L M. ':'')+'Ранения руки и ноги ослабляют бойца до конца поединка. Чистый удар в голову или корпус решает бой.')
+    }
     if(road)set($('#modetext'),'Иди через Кедровый тракт и Мост духов к Храму рассвета. У каждых ворот игра запоминает пройденные бои.')
     set($('#level span'),titles[c.difficulty]+' ИИ')
     $('#level').hidden=v
@@ -57298,8 +58001,8 @@ class GameUI {
     $('#stage').setAttribute('aria-label',road?'Дорога к храму':'Сменить арену · '+a.title)
     $('#stage').title=road?'Маршрут кампании':'Сменить арену'
     set($('#fighter strong'),p.name)
-    set($('#fighter span'),p.style.split(' · ')[0]+' · '+p.spirit)
-    set($('#fighter small'),v?'Игрок 1':roleTitle(p))
+    set($('#fighter span'),(blade?STEEL[p.id].weapon:p.style.split(' · ')[0])+' · '+p.spirit)
+    set($('#fighter small'),blade?'Фехтование':v?'Игрок 1':roleTitle(p))
     const levels={auto:'Авто',high:'Высокое',low:'Низкое'}
     set($('#quality span'),levels[c.quality])
     $('#quality').title='Качество графики · '+levels[c.quality]+(c.quality==='auto'?' · адаптируется к частоте кадров':'')
@@ -57312,7 +58015,7 @@ class GameUI {
     pressed($('#audio'),c.sound)
     pressed($('#music'),c.music)
     this.root.style.setProperty('--hero',p.accent)
-    set($('.tipfoot'),road?'Три локации · пять боёв':hard?'1 HP · 11 соперников подряд':relay?'Два бойца в команде':v?'Игрок 2 · стрелки и правый Shift':path?'Три дуэли · выбор дистанции':['','До одной победы','До двух побед','До трёх побед'][c.wins])
+    set($('.tipfoot'),road?'Три локации · пять боёв':hard?(blade?'Фехтование':'1 HP')+' · 11 соперников подряд':relay?'Два бойца в команде':v?'Игрок 2 · стрелки и правый Shift':path?'Три дуэли · выбор дистанции':['','До одной победы','До двух побед','До трёх побед'][c.wins])
   }
   get setupOpen(){return !this.$('#setup').hidden}
   setup(open){
@@ -57326,6 +58029,8 @@ class GameUI {
     if(open){
       const f=this.root.dataset.mode==='menu'?FIGHTERS[this.config.hero]:this.current||FIGHTERS[this.config.hero]
       this.$('#personal').innerHTML='<p><strong>'+f.name+' · '+roleTitle(f)+'</strong></p>'+schoolGuide(f)+'<p><strong>X · '+f.x+'</strong> '+f.pulse+'</p><p><strong>F · '+f.f+'</strong> '+f.special+'</p>'
+      if(this.root.dataset.mode==='menu'?this.config.combat==='blade':this.fencing)showFencingGuide(this,f)
+      else this.$('#tips').innerHTML='<p>Оба бойца всегда в кадре. '+inputInfo()+'</p>'+help()
       this.restore=this.root.dataset.mode==='playing'||this.root.dataset.mode==='round'
       if(this.restore)this.actions.onPause()
       this.$('#guide').hidden=false
@@ -57357,6 +58062,8 @@ class GameUI {
   update(s,playback=false){
     const $=this.$,mode=s.mode,p=s.player,e=s.enemy,local=localDuel(s.options)||s.practice&&s.dummy==='human'
     const hard=s.options.type==='hardcore'
+    const blade=!!p.blade
+    $('#battle').classList.toggle('fencing',blade)
     const route=s.route,walking=!!route?.walking
     if(!playback&&mode!==this.root.dataset.mode){
       this.root.dataset.mode=mode
@@ -57374,6 +58081,7 @@ class GameUI {
         target.hidden=!s.options.challenge||s.options.type!=='duel'
         if(!target.hidden)set(target,paused?'Цель · '+goalSummary(s.options.challenge):challengeSummary(s))
         if(!target.hidden&&!paused)set($('#stats'),'Попадания '+s.hits+'   ·   Серия '+s.longest)
+        if(blade&&!s.practice)set($('#stats'),'Время '+stamp(s.totalTime)+'   ·   Попадания '+s.hits+(local?' / '+s.rivalHits:''))
         const reward=s.path&&mode==='victory'&&!s.path.last
         $('#rewards').hidden=!reward
         $('#restart').hidden=!!reward
@@ -57391,11 +58099,15 @@ class GameUI {
           if(!paused&&mode==='victory')set($('#end h2'),reward?'Дуэль выиграна':'Путь пройден')
           const record=q.newBest?'   ·   Новый рекорд':q.record?'   ·   Рекорд '+stamp(q.record):''
           set($('#stats'),paused?q.text:'Время '+stamp(q.time)+'   ·   Попадания '+q.hits+record)
-          if(reward)set($('#rewards p'),'Далее — '+q.next+'. У обоих 240 HP. Выбери дистанцию.')
+          if(reward){
+            set($('#rewards p'),q.prompt)
+            set($('#heal small'),q.farHint)
+            set($('#power small'),q.nearHint)
+          }
         }
         if(hard){
           const lost=!paused&&mode==='defeat'
-          set($('#caption'),'Хардкор  ·  '+titles[s.options.difficulty]+' ИИ')
+          set($('#caption'),(blade?'Фехтование':'Хардкор')+'  ·  '+titles[s.options.difficulty]+' ИИ')
           set($('#end h2'),paused?'Пауза':lost?'Поражение':'Хардкор пройден')
           const result=lost?(!e.hp?'Двойной нокаут':'Соперник — '+e.spec.name):'Время в бою '+stamp(s.totalTime)
           set($('#stats'),'Побеждено '+s.wins[0]+' из '+s.target+'   ·   '+result)
@@ -57412,11 +58124,20 @@ class GameUI {
     }
     if(!['playing','round'].includes(mode))return
     const training=s.practice
-    if(this.current!==p.spec||this.inReach!==!!p.close){
+    if(this.current!==p.spec||this.inReach!==!!p.close||this.fencing!==blade){
+      this.fencing=blade
       this.inReach=!!p.close
       this.current=p.spec
       for(const {skill,el} of this.controls){
         const cut=CUTS[skill.key]
+        if(blade||'ZC'.includes(skill.key)){
+          const [name,desc,path]=blade?bladeMoves[skill.key]:[skill.name,skill.description]
+          el.setAttribute('aria-label',displayKey(skill.key)+' · '+name+' · '+desc)
+          set(el.querySelector('.hint'),desc)
+          if(path)el.querySelector('.symbol svg path').setAttribute('d',path)
+          el.style.setProperty('--element',blade&&'QER'.includes(skill.key)?'#ffda99':hex(skill.color))
+          continue
+        }
         if(cut&&this.inReach){
           const hand={...cut,label:titleFor(p,skill.key,true)}
           if(p.id==='taren'&&skill.key==='Q')hand.description='Катана, вакидзаси, затем оба меча крест-накрест.'
@@ -57464,6 +58185,19 @@ class GameUI {
         b.pips[j].classList.toggle('won',j<s.wins[i])
         b.pips[j].hidden=hard||!!route||training||j>=s.target
       }
+      if(blade){
+        const {stance,arm,leg}=f.blade
+        const wind=!!(f.action&&f.action.t<f.action.wind)
+        const wounds=arm&&leg?'Рука и нога':arm?'Ранена рука':leg?'Ранена нога':''
+        set(b.hp,lineSymbol[stance]+' '+stanceLabel[stance])
+        set(b.status,bladeStatus(f,i&&s.incoming))
+        b.status.style.color=wind?'#ffcd83':f.guarding?'#a1eaff':''
+        b.chain.hidden=true
+        set(b.tier,wounds)
+        b.side.classList.toggle('winding',wind)
+        b.side.style.setProperty('--swing',wind?f.action.t/f.action.wind:0)
+        continue
+      }
       b.life.style.transform='scaleX('+hp+')'
       b.recent.style.transform='scaleX('+hp+')'
       b.side.classList.toggle('danger',hp<.22)
@@ -57503,8 +58237,17 @@ class GameUI {
     set($('#clock time'),hard||route?s.wins[0]+'/'+s.target:!Number.isFinite(s.remaining)?'∞':Math.ceil(s.remaining))
     $('#clock').classList.toggle('urgent',s.remaining<11)
     set($('#clock small'),route?'Кампания':hard?'Хардкор':training?'Практика':s.path?'Путь '+s.path.level+'/'+s.path.max:'Раунд '+s.round)
-    if(playback){set($('#clock small'),'Повтор');$('#boon').hidden=true;return}
     const friend=s.options.type==='duel'&&s.options.challenge
+    const cue=$('#bladeCue')
+    cue.hidden=!blade||playback||mode!=='playing'||walking||!!s.lesson||s.inspect||!!friend
+    if(!cue.hidden){
+      const gap=Math.hypot(p.x-e.x,p.z-e.z)
+      const hint=!s.route&&!local&&!training&&s.round===1&&s.time<4.2&&gap>4.25
+      const near=!s.incoming&&gap<=p.blade.reach+.32
+      cue.classList.toggle('near',near)
+      set(cue,hint?'X · стойка     Q E R · удары     C · блок':gap.toFixed(1).replace('.',',')+' м')
+    }
+    if(playback){set($('#clock small'),'Повтор');$('#boon').hidden=true;return}
     $('#boon').hidden=!friend
     if(friend)set($('#boon'),friend.goal?goalSummary(friend):'Вызов')
     const ann=$('#announcer')
@@ -57516,7 +58259,7 @@ class GameUI {
         set(ann,mode==='round'?(s.pendingEnd==='victory'?'Хранитель повержен':s.pendingEnd==='defeat'?s.finishReason:'Ворота открыты'):intro)
       }else if(hard){
         const result=s.pendingEnd==='victory'?'Все 11 побеждены':s.finishReason
-        set(ann,mode==='round'?result:(s.round===s.target?'Последний бой':'Бой '+s.round)+' · '+e.spec.name)
+        set(ann,mode==='round'?result:blade?'Фехтование':(s.round===s.target?'Последний бой':'Бой '+s.round)+' · '+e.spec.name)
       }else set(ann,s.teams&&mode!=='round'?p.spec.name+' · '+e.spec.name:mode==='round'?(s.roundEnd===-1?'Ничья':s.finishReason+' · '+fighters[s.roundEnd].spec.name):s.path?s.path.level+' · '+s.path.name:'Раунд '+s.round)
     }
     $('#training').hidden=!training
@@ -57531,6 +58274,12 @@ class GameUI {
     $('#lesson').hidden=!s.lesson
     if(training){
       const t=s.lesson
+      if(this.trainingCombat!==s.options.combat){
+        this.trainingCombat=s.options.combat
+        const units=lessonsFor(s.options.combat)
+        $('#pickLesson').innerHTML=units.map((l,i)=>'<option value="'+i+'">'+(i+1)+' / '+units.length+' · '+l.title+'</option>').join('')
+        $('#dummy').innerHTML=optionsFor(blade?{...dummyText,fire:'Прямой удар',dash:'Шаги',avoid:'Уклонения'}:dummyText)
+      }
       $('#dummy').hidden=!!t
       $('#training').classList.toggle('byFrame',!!s.inspect)
       set($('#lessons'),t?'К практике':'Уроки')
@@ -57538,7 +58287,7 @@ class GameUI {
       if(t){
         $('#lesson').classList.toggle('success',t.complete)
         if($('#pickLesson').selectedIndex!==t.index)$('#pickLesson').selectedIndex=t.index
-        const tip=t.cue==='C'&&t.id==='counter'?'Сейчас! Коротко нажми C.':t.cue==='C'&&t.id==='return'?'Сейчас! Отрази сферу кнопкой C.':t.cue==='X'?'Сейчас! Нажми X.':t.feedback||t.hint
+        const tip=t.blade?t.feedback||t.hint:t.cue==='C'&&t.id==='counter'?'Сейчас! Коротко нажми C.':t.cue==='C'&&t.id==='return'?'Сейчас! Отрази сферу кнопкой C.':t.cue==='X'?'Сейчас! Нажми X.':t.feedback||t.hint
         set($('#lesson span'),(t.complete?'✓  ':'')+hintForDevice(tip))
         const last=t.index===t.count-1
         set($('#nextLesson'),last?'Завершить':t.complete?'Дальше':'Пропустить')
@@ -57553,12 +58302,25 @@ class GameUI {
     set($('#bottomLeft small'),!atRange(p,e)?displayKey('Z')+' · Сближение с целью':p.close?(p.id==='taren'?'Q → Q → Q  ·  Два меча':'Q → Q → E  ·  Подброс'):'Q → Q → Q  ·  Заряд III')
     if(walking){
       set($('#bottomLeft span'),'Дорога к храму')
-      set($('#bottomLeft small'),'W A S D · движение   /   Shift · рывок')
+      set($('#bottomLeft small'),blade?'W A S D · движение   /   X · стойка':'W A S D · движение   /   Shift · рывок')
     }
-    if(local)set($('#versusKeys'),'P2     U   I   O     J   K   L   M     /  Бег')
+    if(blade&&!walking){
+      set($('#bottomLeft span'),STEEL[p.id].weapon+' · '+stanceLabel[p.blade.stance]+' стойка')
+      set($('#bottomLeft small'),'X · стойка   /   C · отбив   /   F · финт')
+    }
+    if(local)set($('#versusKeys'),blade?'P2   U I O · удары    K · блок    L · стойка    M · финт':'P2     U   I   O     J   K   L   M     /  Бег')
     this.root.classList.toggle('local',local)
     for(const {skill,el,mask,counter,name} of this.controls){
-      const k=skill.key,near=p.close&&CUTS[k],left=near?0:p.cooldowns[k]||0
+      const k=skill.key,near=!blade&&p.close&&CUTS[k],left=near?0:p.cooldowns[k]||0
+      if(blade){
+        el.classList.toggle('dim',k!=='C'&&left>0)
+        el.classList.toggle('active',p.action?.key===k||k==='C'&&p.guarding||k==='Z'&&!!p.dash||k==='X'&&!!left||k==='F'&&!!p.blade.feint)
+        el.classList.toggle('coach',s.lesson?.cue===k)
+        mask.style.transform='scaleY('+Math.min(1,left/({Z:.72,C:.49,F:.72,X:.13}[k]||1))+')'
+        set(counter,left>.02&&'ZF'.includes(k)?left.toFixed(1):'')
+        set(name,bladeMoves[k][0])
+        continue
+      }
       const cost=near?0:({Z:6,X:23,F:60,C:0})[k]??(p.jumpCharge?8:COSTS[1])
       const cooldown=({Z:1.05,X:3.9,F:7.5})[k]||.5
       const active=!!(p.charge?.seq.includes(k)||p.action?.kind===k||k==='C'&&p.guarding||k==='Z'&&p.dash)
@@ -57578,7 +58340,7 @@ class GameUI {
       const el=document.createElement('span')
       const damage=e.type==='damage'
       el.className=damage?'loss':'reaction'
-      el.textContent=damage?(e.flank?'Обход  ':e.counter?'Контратака  ':'')+'−'+e.amount:e.text
+      el.textContent=damage&&!e.zone?(e.flank?'Обход  ':e.counter?'Контратака  ':'')+'−'+e.amount:e.text
       el.style.color=damage?(e.owner==='player'?'#ffe5cf':'#fff4bf'):'#c5f9ff'
       this.$('#floats').append(el)
       this.floats.push({el,type:e.type,age:0,x:e.x,y:e.y+(damage?.7:1.08),z:e.z,life:damage?.63:.71})
@@ -57609,7 +58371,7 @@ const seconds=10,limit=800
 const copy=o=>({...o})
 function pose(f,actors){
   const {ai,held,buffer,action,charge,cooldowns,...state}=f
-  return {...state,action:action&&copy(action),charge:charge&&copy(charge),
+  return {...state,blade:f.blade&&copy(f.blade),action:action&&copy(action),charge:charge&&copy(charge),
     cooldowns:copy(cooldowns),motion:actors?.[f.id]?.motion?.()}
 }
 const mix=(a,b,t)=>a+(b-a)*t
@@ -57654,7 +58416,7 @@ class FightTape {
     if(s.practice||!Number.isFinite(dt)||dt<0)return
     if((!s.ladder&&s.round!==this.round)||s.duelId!==this.duel){
       this.clear();this.round=s.round;this.duel=s.duelId
-      this.options={type:s.options.type,stage:s.options.stage,opponent:s.options.opponent}
+      this.options={type:s.options.type,combat:s.options.combat,stage:s.options.stage,opponent:s.options.opponent}
       this.teams=s.teams?.map(side=>side.slice())||null
     }
     const a=this.frames
@@ -57726,6 +58488,8 @@ const again=symbol('M5 10A8 8 0 1 1 6 17M5 4v6h6')
 const stamp=t=>t.toFixed(1).replace('.',',')
 const set=(el,v)=>{if(el.textContent!==v)el.textContent=v}
 function describeImpact(e){
+  if(e.zone)return {arm:'Рука ранена. Замах стал медленнее.',leg:'Ранение ноги замедляет движение и ослабляет прыжок.',head:'Решающий удар в голову',body:'Решающий удар в корпус'}[e.zone]
+  if(e.blade&&e.type==='break')return 'Второй удар подряд пробил блок'
   if(e.type==='parry')return e.melee?'Парирование открыло окно для ответа':'Снаряд сменил направление'
   if(e.broken||e.type==='break')return 'Для блока не хватило энергии'
   if(e.reflected)return 'Снаряд вернулся после отражения'
@@ -57859,7 +58623,7 @@ class ReplayView {
       tip=describeImpact(e)
       const attack=e.fusion?'Слияние':e.kind==='wave'?'Волна':e.melee?SKILL[e.kind]?.close:SKILL[e.kind]?.name
       const what=e.flank?'Обход':e.counter?'Контратака':attack||'Удар'
-      label=e.type==='damage'?what+'  ·  '+target.spec.name+'  −'+e.amount:(e.text||'Блок')+'  ·  '+target.spec.name
+      label=e.type==='damage'&&!e.zone?what+'  ·  '+target.spec.name+'  −'+e.amount:(e.text||'Блок')+'  ·  '+target.spec.name
     }
     set(this.$('.filmNote span'),label)
     set(this.$('.filmNote small'),tip)
@@ -57873,7 +58637,7 @@ return {describeImpact,ReplayView}
 modules["challenge-view.js"]=(()=>{
 const {FIGHTERS}=modules["simulation.js"];
 const {ARENAS}=modules["terrain.js"];
-const {inviteFor,readChallenge,inviteText,goalSummary,matchResult,difficulties,compareGoal}=modules["challenge.js"];
+const {inviteFor,readChallenge,inviteText,goalSummary,matchResult,difficulties,compareGoal,combatTitle}=modules["challenge.js"];
 
 class ChallengeView {
   constructor(ui,activate){
@@ -57889,11 +58653,11 @@ class ChallengeView {
       </div>
       <div id="enterBlock">
         <label for="received">Вставь код или ссылку друга</label>
-        <input id="received" type="text" maxlength="512" placeholder="SA1-…" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <input id="received" type="text" maxlength="512" placeholder="SA2-… или SA1-…" autocomplete="off" autocapitalize="characters" spellcheck="false">
       </div>
       <div class="pairing">
         <div class="fighters"><b></b><small>ПРОТИВ</small><b></b></div>
-        <p id="conditions"></p>
+        <p id="conditions" aria-live="polite"><strong></strong><br><span></span></p>
         <div id="objective"><span></span><strong></strong></div>
       </div>
       <p class="howto"></p>
@@ -57977,7 +58741,7 @@ class ChallengeView {
       $('#shareBlock label').title=link?'Ссылка открывает игру с этими правилами':'Код вводится через Вызов → Принять'
       this.details(this.offer)
       const tip=link?'Отправь ссылку другу.':'Друг вводит код в игре через «Вызов → Принять».'
-      $('.howto').textContent=tip+' Каждый сыграет против ИИ на тех же условиях.'+(this.offer.goal?' Выигрывает тот, кто отдаст меньше очков. При равном счёте решает время.':' После победы можно поделиться счётом и временем.')
+      $('.howto').textContent=tip+' Каждый сразится с ИИ по этим правилам.'+(this.offer.goal?' Побеждает тот, кто уступил меньше раундов. При равном счёте решает время.':' После победы можно поделиться счётом и временем.')
     }
   }
   resolve(){
@@ -58001,7 +58765,8 @@ class ChallengeView {
       el.style.color=FIGHTERS[id].accent
     }
     const arena=ARENAS.find(a=>a.id===r.stage)
-    $('#conditions').textContent=arena.title+'  ·  '+difficulties[r.difficulty]+' ИИ  ·  '+['','1 победа','2 победы','3 победы'][r.wins]+'  ·  '+(r.duration?r.duration+' с':'Без таймера')
+    $('#conditions strong').textContent=combatTitle(r.combat)+(r.combat==='classic'?' · с магией':' · без магии')
+    $('#conditions span').textContent=arena.title+'  ·  '+difficulties[r.difficulty]+' ИИ  ·  '+['','1 победа','2 победы','3 победы'][r.wins]+'  ·  '+(r.duration?r.duration+' с':'Без таймера')
     $('#objective span').textContent=challenge.goal?this.receiving||!this.ownBest?'Результат друга':'Твой результат':'Задача'
     $('#objective strong').textContent=goalSummary(challenge)
   }
@@ -60620,7 +61385,126 @@ function arcTime(a,load,exit){
   const bend=1.22*(before*u*u*(u-1)+after*v*(1-v)*(1-v))/(before+after)
   return {wind,impact,through,carry:through*impact,bend}
 }
-function steelPose(f,time,run,guard){
+// In the fencing ruleset the line of attack is telegraphed by the guard,
+// regardless of distance. The feet and ribcage start moving before the point.
+function fencingPose(f,time,run,guard,state){
+  if(!f.hp||f.launch||f.down||f.roll)return null
+  const b=f.blade,kit=STEEL[f.id]
+  // Reverse a cancelled wind-up from the point the player actually reached.
+  const feint=smoothstep(b.feint||0,.075,.22)
+  const a=f.action?.kind==='blade'?f.action:feint&&b.feintFrom?
+    {...b.feintFrom,t:b.feintFrom.t*feint}:null
+  const dual=kit.grip==='dual'||kit.grip==='fans',staff=supports.has(kit.grip)
+  const grip=staff?(kit.grip==='hammer'?-.224:kit.grip==='axe'?-.234:-.308):kit.grip==='sword'?-.13:0
+  const reverse=a?.key==='E',thrust=a?.key==='R',side=reverse?1:-1
+  const lead=dual&&reverse?1:-1
+  const mass=kit.grip==='axe'||kit.grip==='hammer'?1:staff?.59:dual?.09:.32
+  const fixed=a?smoothstep(a.t,0,a.wind*.72)*(1-smoothstep(a.t,a.wind+a.active,a.total)):0
+  const line=a?.stance||b.stance
+  const high=lerp(state?.high??Number(b.stance==='high'),Number(line==='high'),fixed)
+  const low=lerp(state?.low??Number(b.stance==='low'),Number(line==='low'),fixed)
+  const arm=state?.arm??Number(!!b.arm),leg=state?.leg??Number(!!b.leg)
+  const deflect=Math.sin(Math.PI*smoothstep(b.riposte||0,0,.26))*(1-smoothstep(a?.t||0,0,.122))
+  const block=Math.sin(Math.PI*smoothstep(b.pressure||0,1.097,1.3))
+  const shock=(state?.shock??0)+.29*block
+  const speed=a?{t:a.t,wind:a.wind,recover:a.total}:null
+  const load=(thrust?.314:.363)+.099*mass+.042*arm
+  const release=a?min(.57,max(.258,a.active/(a.total-a.wind)*1.12+.088*mass)):.35
+  const {wind,impact,carry,bend}=arcTime(speed,load-.107,release-.067)
+  const wrist=arcTime(speed,load,release)
+  const edge=arcTime(speed,load+.081,release+.054)
+  const breath=sin(time*(2.47-.43*mass)+kit.bias*12)*(1-.67*run)*(1-wind-impact)
+  const rest=(dual?-.173:staff?-.27:-.363)+high*.151-low*.189+.023*breath
+  const turn=rest+side*((thrust?.181:.466)*wind-(thrust?.47:.517)*impact-(thrust?.04:.315)*carry-(thrust?.63:1.298)*bend)+.382*deflect
+  const pitch=.113-.092*high+.139*low+.079*guard+.062*leg-.014*breath
+    -.122*wind+impact*(thrust?.312:.175+.071*mass)-shock*.246
+  const drop=.132-.054*high+.109*low+.038*guard-.008*breath
+    +(.083+.036*mass)*wind+impact*(thrust?.094:.039)+shock*.053
+  const sway=side*(.063*wind-.059*impact-.024*carry)+.019*breath
+  const plant=a?smoothstep(a.t,a.wind*.19,a.wind*.916):0
+  const back=a?smoothstep(a.t,a.wind+(a.total-a.wind)*release,a.total):0
+  const step=(thrust?.407:.238+.05*mass)*plant*(1-back)*(1-.61*leg)
+  const lift=4*(plant*(1-plant)+.43*back*(1-back))*(thrust?.082:.057)*(1-.61*leg)
+  return {fencing:true,kit,lead,side,dual,staff,grip,pole:!!grip,reverse,thrust,high,low,arm,leg,shock,
+    a,w:1,wind,impact,carry,wrist,edge,breath,sway,turn,pitch,drop,step,lift,run,guard,deflect}
+}
+// Each pair of hands describes one attack. For a sword with space on the
+// handle the second wrist follows the end of the grip. Short tools keep the
+// other hand free, and paired weapons alternate hands on the reverse cut.
+function fencingGrip(c,s){
+  const {high:h,low:l,dual,staff,guard,side,arm,shock,breath,thrust,reverse}=c
+  const spare=s>0&&!dual&&!c.grip
+  const cutting=c.a&&s===c.lead
+  const hook=c.kit.grip==='hook'||c.kit.grip==='longhook'
+  const fan=c.kit.grip==='fans'
+  const bias=c.kit.bias,weak=arm*(s<0?1:.54)
+  // From a straight middle point to overhead and low outside guards.
+  let x=dual?s*(.314+.086*h+.057*l):-.104-.149*h-.248*l
+  let y=.346+.569*h-.211*l+bias*.56+.016*breath-.085*weak
+  let z=.488-.248*h-.108*l-.072*c.run-.052*weak
+  let yaw=dual?s*(.562+.584*l+.216*h):-.13-.387*h-.774*l
+  let tilt=1.154-1.566*h+.724*l-.034*breath+.153*weak
+  let roll=bias+s*(dual?.47:.17)
+  if(dual&&s>0){y-=.16*h+.084*(1-l);tilt+=.218*(1-l)}
+  if(fan){roll+=s*.49;tilt-=.212}
+  if(staff)z+=.068*h
+  if(spare){
+    x=.268+.104*l;y=.419-.169*l+.149*h;z=.273
+    yaw=-.412;tilt=.56;roll=-.62
+  }
+  if(guard){
+    x=lerp(x,dual?s*.204:spare?.188:c.grip?c.grip*.5:-.263,guard)
+    y=lerp(y,.422+.314*h-.245*l+(dual?s*.081:0),guard)
+    z=lerp(z,.489-(spare?.254:0)+h*.048,guard)
+    yaw=lerp(yaw,dual?-s*1.22:c.grip?-1.492:1.04,guard)
+    tilt=lerp(tilt,1.193+.171*h+.334*l,guard)
+    roll+=s*.36*guard
+  }
+  let strikeAngle=0
+  if(cutting){
+    const {wrist,edge}=c
+    const drive=(p,rest,from,hit,finish)=>rest+(from-rest)*p.wind+(hit-rest)*p.impact+
+      (finish-hit)*p.carry+(finish-from)*p.bend
+    // At a.wind the tip crosses its target line. During the active window it
+    // continues through the cut or holds extension on the straight thrust.
+    const strikeY=.339+.239*h-.174*l
+    const dip=staff?.201:.277
+    strikeAngle=1.565-(staff?.195:.254)*h+dip*l
+    const correction=hook?-.204:0
+    const contactX=s*.077+correction*.333
+    if(thrust){
+      x=drive(wrist,x,-.408,contactX,contactX*.86)
+      y=drive(wrist,y,.315+.233*h-.178*l,strikeY+.054,strikeY+.023)
+      z=drive(wrist,z,.089,.799,.718)
+      yaw=drive(edge,yaw,.163,correction+.054,correction+.094)
+      tilt=drive(edge,tilt,strikeAngle-.133,strikeAngle,strikeAngle+.039)
+      roll=drive(edge,roll,-.22,.47,.44)
+    }else{
+      const startX=side*(.57-.29*h)
+      const startY=reverse?.26+.52*h-.19*l:.709+.248*h-.492*l
+      const entry=reverse?1.911-.942*h+.182*l:.742-1.4*h+.936*l
+      const open=side*(1.858-.916*h+.209*l)
+      const arc=4*wrist.wind*wrist.impact
+      const exit=reverse?1.14-.512*h+.429*l:1.957+.072*h+.045*l
+      x=drive(wrist,x,startX,contactX,-side*(staff?.269:.471))+side*.071*arc
+      y=drive(wrist,y,startY,strikeY,reverse?.531+.159*h-.257*l:.211-.053*l)+.046*arc
+      z=drive(wrist,z,.177+.086*h,staff?.593:.642,.373)+.107*arc
+      yaw=drive(edge,yaw,open,correction-side*.059,-side*(1.53-.587*h))
+      tilt=drive(edge,tilt,entry,strikeAngle,exit)
+      roll=drive(edge,roll,-side*.41,side*(fan?.72:1.132),side*.83)
+    }
+  }else if(c.a&&!c.grip){
+    x+=s*.136*c.impact;y+=.156*c.wind-.068*c.carry;z-=.237*c.impact
+    if(dual){yaw+=s*.583*c.impact;tilt+=.324*c.impact}
+  }
+  x+=s*.114*shock;y+=shock*(.114-.188*arm);z-=.166*shock
+  yaw+=s*.398*shock;tilt-=shock*.336
+  x+=.24*c.deflect;y+=.116*c.deflect;z+=.091*c.deflect
+  yaw+=.861*c.deflect;tilt-=.228*c.deflect
+  return {x,y,z,yaw,tilt,roll,strikeAngle}
+}
+function steelPose(f,time,run,guard,state){
+  if(f.blade)return fencingPose(f,time,run,guard,state)
   const a=f.action?.weapon?f.action:null
   const w=a?1:f.readySteel??(f.close?1:0)
   if(!w||!f.hp||f.driveTime||f.dash||f.launch||f.down||f.charge||f.action&&!a)return null
@@ -60669,7 +61553,10 @@ function readyGrip(c,arm,spine,position,pole,orientation,weapon){
     yaw=lerp(yaw,dual?-s*1.081:long?-1.498:1.14,g)
     tilt=lerp(tilt,fans?.653:long?1.302:.95,g);roll+=s*.31*g
   }
-  if(active){
+  let strikeAngle=0
+  if(c.fencing){
+    ;({x,y,z,yaw,tilt,roll,strikeAngle}=fencingGrip(c,s))
+  }else if(active){
     const [opening,contact,exit,arc,high,mid]=move
     const reverse=arc<0,sign=reverse?-s:s,poke=c.thrust
     const both=dual&&!a.hand
@@ -60705,6 +61592,24 @@ function readyGrip(c,arm,spine,position,pole,orientation,weapon){
     centre.set(x,y,z).applyQuaternion(q)
     orientation.slerp(q.multiply(q2),w)
     reachHilt(arm,centre,orientation,c.grip)
+    if(c.fencing&&c.length&&w===1){
+      // Account for the actual constrained hilt and the weapon's physical
+      // length. A short fan needs a steeper aim than a trident at the same
+      // target. Correct the key angle, preserving velocity through contact.
+      const height=ray.copy(centre).applyQuaternion(spine.quaternion).y
+      const clamp=T.MathUtils.clamp
+      const angle=Math.acos(clamp((c.target-height)/c.length,-.876,.876))
+      const clearance=.078+.091*c.leg
+      const floorAngle=Math.acos(clamp((clearance-c.hips-height)/c.length,-1,1))
+      const corrected=min(floorAngle,tilt+(strikeAngle?c.align*(angle-strikeAngle):0))
+      if(corrected!==tilt){
+        q.copy(spine.quaternion).invert()
+        q2.setFromEuler(euler.set(corrected,yaw,0,'YXZ')).multiply(twist.setFromAxisAngle(axis,roll))
+        orientation.copy(q).multiply(q2)
+        centre.set(x,y,z).applyQuaternion(q)
+        reachHilt(arm,centre,orientation,c.grip)
+      }
+    }
     position.lerp(centre,w)
   }
   if(arm.offhand){
@@ -60718,6 +61623,15 @@ function readyGrip(c,arm,spine,position,pole,orientation,weapon){
   pole.lerp(elbow.set(s*.68,-.91+.28*wind,0).applyQuaternion(q),w)
 }
 function bladeStep(c,s,position,pole,orientation){
+  if(c.fencing){
+    const front=s>0
+    position.x+=s*(.047*c.low-.028*c.high)*(1-c.run)
+    position.z+=s*(.059*c.low+.024*c.high)*(1-c.run)+c.step*(front?.71:-.091)
+    position.y+=front?c.lift:.041*c.carry
+    pole.x+=s*(.142*c.low+.057*c.wind)
+    if(c.a)orientation.slerp(q.setFromEuler(euler.set(front?0:.252*c.carry,s*(front?.077:.716),0,'YXZ')),c.impact)
+    return
+  }
   if(!c.a)return
   const front=s===-c.lead
   position.z+=c.step*(front?.68:-.12)
@@ -60938,17 +61852,18 @@ function bladeWake(root,weapon,id,color,secondary=false){
   mat.forceSinglePass=true
   const ribbon=new T.Mesh(geom,mat);ribbon.frustumCulled=false;ribbon.renderOrder=5;ribbon.visible=false;root.add(ribbon)
   const swatch=new T.Color(color).lerp(new T.Color(0xffffff),.157)
+  const silver=new T.Color(0xcadbeb)
   const points=Array.from({length:count},()=>({a:new T.Vector3(),b:new T.Vector3(),at:0,alpha:0}))
   const inverse=new T.Matrix4(),v=new T.Vector3()
   const high=id==='twin'&&secondary?.736:edgeHeight(id)+(id==='fan'?.035:.108)
   const low=id==='fan'?high*.48:high*.67
   let previous=-Infinity,size=0,head=0
-  return (time,active,clear,physical=false)=>{
-    mat.opacity=physical?.92:.83
+  return (time,active,clear,physical=false,fencing=false)=>{
+    mat.opacity=fencing?.69:physical?.92:.83
     if(clear||time<previous-.0001||time-previous>.14)size=0
     if(time===previous&&!clear)return
     previous=time
-    const lifespan=physical?.148:active>.82?.121:.103
+    const lifespan=fencing?.078:physical?.148:active>.82?.121:.103
     while(size&&time-points[(head+count-size+1)%count].at>lifespan)size--
     if(!size&&!active){ribbon.visible=false;return}
     if(active>.01){
@@ -60956,7 +61871,7 @@ function bladeWake(root,weapon,id,color,secondary=false){
       head=(head+1)%count
       const next=points[head]
       weapon.updateWorldMatrix(true,false)
-      next.a.set(0,low,0).applyMatrix4(weapon.matrixWorld)
+      next.a.set(0,fencing?high*.813:low,0).applyMatrix4(weapon.matrixWorld)
       next.b.set(id==='saber'||id==='twin'?.082:0,high,0).applyMatrix4(weapon.matrixWorld)
       next.at=time
       const jump=last.b.distanceTo(next.b)
@@ -60971,8 +61886,9 @@ function bladeWake(root,weapon,id,color,secondary=false){
       const p=points[(head+count-i)%count],a=p.alpha*max(0,1-(time-p.at)/lifespan)**1.27
       v.copy(p.a).applyMatrix4(inverse);xyz.setXYZ(2*i,v.x,v.y,v.z)
       v.copy(p.b).applyMatrix4(inverse);xyz.setXYZ(2*i+1,v.x,v.y,v.z)
-      rgba.setXYZW(2*i,swatch.r,swatch.g,swatch.b,(physical?.094:.023)*a)
-      rgba.setXYZW(2*i+1,.48+swatch.r*.52,.48+swatch.g*.52,.48+swatch.b*.52,.854*a)
+      const ink=fencing?silver:swatch
+      rgba.setXYZW(2*i,ink.r,ink.g,ink.b,(physical?.094:.023)*a)
+      rgba.setXYZW(2*i+1,.48+ink.r*.52,.48+ink.g*.52,.48+ink.b*.52,.854*a)
     }
     geom.setDrawRange(0,(size-1)*6)
     xyz.needsUpdate=rgba.needsUpdate=true
@@ -62818,8 +63734,8 @@ function makeMagic(arm,hips,base,p,weapon){
       }
     }
     const burst=f.dash&&f.dashCharge
-    shield.visible=!f.close&&!!(f.guarding||burst)
-    rings.visible=!f.close&&!!(f.barrier||f.jumpCharge||f.ward||f.haste||f.chill)
+    shield.visible=!f.blade&&!f.close&&!!(f.guarding||burst)
+    rings.visible=!f.blade&&!f.close&&!!(f.barrier||f.jumpCharge||f.ward||f.haste||f.chill)
     if(rings.visible)rings.material.color.set(f.chill?0x93d9ff:f.haste?0x77ffa6:p.light)
     if(shield.visible){
       const strength=f.barrier||f.parry||burst
@@ -62866,6 +63782,7 @@ function mage(scene,id,maps){
   const motion=momentum(head,look,mat)
   const agile=['taren','vesta','aya'].includes(id),brute=['brenn','oron'].includes(id)
   const steps=gait(cfg.build,brute,agile),stepStart=12+motion.snapshot().length
+  const line={high:0,low:0,arm:0,leg:0,shock:0},lineStart=stepStart+steps.snapshot().length
   const caster=['mira','ivo','zahir','sera'].includes(id)
   const stance=brute?.049:caster?-.036:agile?.015:0
   const restYaw=id==='vesta'?-.56:agile?-.394:caster?-.061:-.205
@@ -62887,19 +63804,33 @@ function mage(scene,id,maps){
     leg.target=v();leg.bend=v();leg.angle=new T.Quaternion()
   }
   return {root,palm:magic.palm,offPalm:magic.left,hilt:weapon,
-    motion:()=>[stride,run,guard,flash,fall,boost,leap,win,raise,windSpell,angleY,magic.power||0,...motion.snapshot(),...steps.snapshot()],
+    motion:()=>[stride,run,guard,flash,fall,boost,leap,win,raise,windSpell,angleY,magic.power||0,...motion.snapshot(),...steps.snapshot(),
+      ...(lastF?.blade?[line.high,line.low,line.arm,line.leg,line.shock]:[])],
     update(f,time,dt,arena,camera){
     const reset=f!==lastF
     lastF=f
     const menu=!f.id,air=!f.grounded
     const scale=cfg.build*(f.boss?1.12:1)
     if(body.scale.x!==scale)body.scale.setScalar(scale)
-    const gesture=castMotion(f,cfg.weapon,time)
-    const action=f.action,weaponAction=!!action?.weapon
+    const gesture=f.blade?null:castMotion(f,cfg.weapon,time)
+    const action=f.action,weaponAction=!!action?.weapon||!!f.blade&&action?.kind==='blade'
     const rear=f.dash?f.dashX:f.vx||0,along=f.dash?f.dashZ:f.vz||0
     const speed=hypot(rear,along),sa=sin(f.yaw),ca=cos(f.yaw)
     const side=(rear*ca-along*sa)/max(1,speed),advance=(rear*sa+along*ca)/max(1,speed)
     const response=(x,y,n=18)=>reset?y:damp(x,y,n,dt)
+    if(f.blade){
+      // These render-only weights are captured after the gait. A seek or
+      // pause restores the same in-between guard, wound response and stagger.
+      if(f.motion?.length>=lineStart+5){
+        ;[line.high,line.low,line.arm,line.leg,line.shock]=f.motion.slice(lineStart)
+      }else{
+        line.high=response(line.high,Number(f.blade.stance==='high'),17)
+        line.low=response(line.low,Number(f.blade.stance==='low'),17)
+        line.arm=response(line.arm,Number(!!f.blade.arm),14)
+        line.leg=response(line.leg,Number(!!f.blade.leg),16)
+        line.shock=response(line.shock,smoothstep(f.stun||0,0,.18),f.stun?35:13)
+      }
+    }
     if(reset){stride=0;angleY=f.yaw}
     run=response(run,f.moving&&f.grounded&&!f.dash?min(1,speed/2.5):0,18)
     guard=response(guard,f.guarding?1:0,26)
@@ -62933,7 +63864,7 @@ function mage(scene,id,maps){
     const acted=action?clamp(action.t/action.wind,0,1.001):0
     const cycle=action?clamp((action.t-action.wind)/(action.total-action.wind),0,1):0
     const relax=1-smoothstep(cycle,.09,1)
-    const stancePose=menu?null:steelPose(f,time,run,guard)
+    const stancePose=menu?null:steelPose(f,time,run,guard,line)
     if(stancePose)stancePose.w*=1-smoothstep(win,0,.72)
     const prep=stancePose?.a?stancePose.wind:smoothstep(acted,0,.49)*(1-smoothstep(acted,.49,.94))
     const hit=stancePose?.a?stancePose.impact:action?smoothstep(acted,.54,1)*relax:0
@@ -62942,6 +63873,8 @@ function mage(scene,id,maps){
     const flank=action?.kind==='R',strong=action?.heavy
     const castF=action?.kind==='F'&&!action.weapon,blast=action?.kind==='X'&&!action.weapon
     const hands=stancePose?.w||0
+    const fencing=stancePose?.fencing
+    const limp=fencing?hands*line.leg*(1-leap)*(1-boost):0
     const drive=f.driveTime?clamp(f.driveTime/({spin:.373,wings:.373,rush:.283,feint:.327}[f.driveStyle]||.3),0,1):0
     const rotation=drive&&['spin','wings'].includes(f.driveStyle)?TAU*smoothstep(1-drive,0,1):0
     const plunge=drive&&['rush','feint'].includes(f.driveStyle)?sin(PI*drive):0
@@ -62966,6 +63899,14 @@ function mage(scene,id,maps){
     if(stancePose){
       hips.position.z+=hands*(.122*stancePose.impact-.084*stancePose.wind)
       hips.position.x+=hands*(stancePose.sway+.034*dir*prep)
+      if(fencing){
+        hips.position.z+=hands*((stancePose.thrust?.097:.022)*hit-.088*line.shock)
+        // The wounded leading leg accepts weight only briefly. Let the pelvis
+        // dip on that beat and move over the good leg before lifting the toe.
+        hips.position.y-=limp*(.024+.104*max(0,step.roll)+.046*line.shock)
+        hips.position.x-=limp*(.056+.041*step.roll)
+        hips.rotation.z+=limp*(.049-.103*step.roll)
+      }
     }
     if(phaseFlip){
       // Rotate the rig around its centre of mass, never its ground shadow.
@@ -62987,6 +63928,10 @@ function mage(scene,id,maps){
       spine.rotation.x=lerp(spine.rotation.x,stancePose.pitch+inertia.lean+.155*run*advance-.246*flash,hands)
       spine.rotation.y=lerp(spine.rotation.y,stancePose.turn+inertia.swivel+.013*breath,hands)
       spine.rotation.z+=hands*(stancePose.lead*(.118*prep-.103*hit))
+      if(fencing){
+        spine.rotation.z+=limp*(.094+.097*step.roll)+hands*line.arm*(.054+.151*line.shock)
+        spine.rotation.x+=limp*.107*max(0,step.roll)
+      }
     }
     if(f.recoil&&flash){
       spine.rotation.y+=flash*(f.sideHit||1)*.38
@@ -62998,6 +63943,7 @@ function mage(scene,id,maps){
       spine.rotation.z-=display.shift*.73
     }
     head.rotation.set(tuck*.31-tilt*.57+.027*breath+.135*flash-.124*win,-.69*spine.rotation.y+(menu?-.238+.069*sin(time*.855):.03)+inertia.swivel*.8,-.27*spine.rotation.z)
+    if(fencing)head.rotation.x-=hands*(.63*(spine.rotation.x-tilt)+.083*line.shock)
     if(f.recoil&&flash){
       head.rotation.y-=.53*(f.sideHit||1)*flash
       head.rotation.x+=flash*(f.recoil==='E'?-.42:.17)
@@ -63033,6 +63979,12 @@ function mage(scene,id,maps){
       const pitch=foot.pitch+.19*leap*approach-.89*tuck
       const toeOut=lerp(s*.235-.12,s*.081+.32*step.side,spread)
       orientation.setFromEuler(tmp.set(pitch,toeOut,0,'YXZ'))
+      if(limp&&s>0){
+        goal.y-=.66*foot.lift*limp
+        goal.z-=limp*(.103*(1-spread)+.071*foot.swing)
+        pole.x+=limp*.19
+        orientation.multiply(spinQuat.setFromAxisAngle(fold.set(1,0,0),limp*foot.swing*.166))
+      }
       if(gesture&&f.grounded){
         const lead=gesture.heel>0?1:-1
         const reach=gesture.heel*(lead===s?.83:-.19)
@@ -63080,6 +64032,13 @@ function mage(scene,id,maps){
       if(tuck)goal.lerp(fold.set(s*(brute?.271:.184),s===1?-.195:-.336,s===1?.138:-.132),tuck)
       if(fall||roll)goal.lerp(fold.set(s*.235,-.85,.048+s*.11),max(fall,sin(roll*PI)))
       aimChain(leg,goal,leg.bend,orientation)
+    }
+    if(fencing){
+      const c=stancePose
+      c.hips=hips.position.y
+      c.target=(1.11+.55*c.high-.70*c.low)/scale-c.hips
+      c.align=action?smoothstep(action.t,.56*action.wind,action.wind)*
+        (1-smoothstep(action.t,action.wind,action.wind+action.active)):0
     }
     for(const arm of arms){
       const s=arm.s,armed=s===-1
@@ -63184,6 +64143,7 @@ function mage(scene,id,maps){
       if(fall||roll)goal.lerp(fold.set(s*.493,-.044,.092),max(fall,sin(roll*PI)))
       pole.set(s*(.55+.24*attack),-.64,-.97)
       orientation.setFromEuler(tmp.set(tip,yaw,twist,'YXZ'))
+      if(fencing)stancePose.length=cfg.weapon==='twin'&&s>0?.736:edgeHeight(cfg.weapon)
       if(stancePose)readyGrip(stancePose,arm,spine,goal,pole,orientation,weapon)
       if(!armed&&gesture&&!hands&&!arm.offhand&&['spear','staff','trident','hammer','axe','scythe'].includes(cfg.weapon)){
         const spare=spine.worldToLocal(weapon.localToWorld(fold.set(0,polearm?-.326:-.203,0)))
@@ -63193,8 +64153,15 @@ function mage(scene,id,maps){
     }
     if(!menu){
       const active=weaponAction?min(1,.31*prep+hit+.42*follow):max(blast?min(1,.48*prep+hit+follow):0,gesture?max(.24*gesture.weight,gesture.strike):0,tuck*.47,boost*.38,drive?.82:0)
-      wake(time,weaponAction&&action.hand===1?0:active,reset&&!f.motion,weaponAction)
-      if(secondWake)secondWake(time,weaponAction&&action.hand===-1?0:active*.88,reset&&!f.motion,weaponAction)
+      if(f.blade){
+        const trail=fencing&&action?smoothstep(action.t,.46*action.wind,.87*action.wind)*
+          (1-smoothstep(action.t,action.wind,action.wind+action.active+.033))*(stancePose.thrust?.52:.83):0
+        wake(time,stancePose?.lead===-1?trail:0,reset&&!f.motion,true,true)
+        if(secondWake)secondWake(time,stancePose?.lead===1?trail:0,reset&&!f.motion,true,true)
+      }else{
+        wake(time,weaponAction&&action.hand===1?0:active,reset&&!f.motion,weaponAction)
+        if(secondWake)secondWake(time,weaponAction&&action.hand===-1?0:active*.88,reset&&!f.motion,weaponAction)
+      }
     }
     cape(time,run,side+inertia.sway,fall,max(boost,.34*raise,.65*inertia.trail,.94*tuck))
     magic(f,time,dt,reset)
@@ -64580,6 +65547,7 @@ class Sound {
           if(e.hand===0)play(4720,452,.162,.52,3,.052)
         }
         break
+      case 'swing':
       case 'slash':
         play(570,e.heavy?2170:4850,.13,.86)
         play(3050,248,.18,.55,2,.05);break
@@ -64679,6 +65647,7 @@ try{
   const prefs=JSON.parse(localStorage.getItem('spirit-duel-prefs')||'{}')
   for(const [key,allowed] of Object.entries({quality:['auto','high','low'],difficulty:['calm','normal','expert'],sound:[true,false],music:[true,false],stage:ARENAS.map(a=>a.id),hero:Object.keys(FIGHTERS),rival:['auto',...Object.keys(FIGHTERS)],mate:['auto',...Object.keys(FIGHTERS)],other:['auto',...Object.keys(FIGHTERS)],opponent:['cpu','local'],controls:['auto','touch','keyboard'],duration:[0,60,75,120],wins:[1,2,3]}))
     if(allowed.includes(prefs[key]))config[key]=prefs[key]
+  if(['classic','blade'].includes(prefs.combat))config.combat=prefs.combat
 }catch{}
 if(config.hero===config.rival)config.rival='auto'
 if([config.hero,config.rival].includes(config.mate))config.mate='auto'
@@ -64735,7 +65704,7 @@ function start(type=config.type,boon=null,drill=undefined,invite=null,example=nu
     journey.begin(duel,boon)
   }else{
     const challenge=type==='duel'?(invite||(s.mode!=='menu'&&s.options.challenge)||null):null
-    journey=null;duel.start({...config,...(example||(keep?{hero:s.options.hero,stage:s.options.stage}:null)),...challenge?.rules,type,challenge,
+    journey=null;duel.start({...config,...(example||(keep?{hero:s.options.hero,stage:s.options.stage,combat:s.options.combat}:null)),...challenge?.rules,type,challenge,
       checkpoint:type==='campaign'?readCheckpoint(config):0,
       rival:Number.isInteger(unit)?'auto':challenge?.rules.rival??config.rival})
     if(s.practice){
@@ -64859,7 +65828,7 @@ function showIncoming(){
   const lesson=location.hash.match(/^#lesson=(steel|breach|terrace)$/)?.[1]
   if(lesson){
     const hero={steel:'taren',breach:'kael',terrace:'brenn'}[lesson]
-    start('practice',null,LESSONS.findIndex(q=>q.id===lesson),null,{hero,stage:'garden'})
+    start('practice',null,LESSONS.findIndex(q=>q.id===lesson),null,{hero,stage:'garden',combat:'classic'})
   }
 }
 window.addEventListener('hashchange',()=>{if(ready)showIncoming()})
