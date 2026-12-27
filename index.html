@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="theme-color" content="#10151a">
     <title>SAMURAI ARENA · Арена самураев</title>
-    <meta name="application-version" content="0.6.0">
+    <meta name="application-version" content="0.7.0">
     <meta name="description" content="Арена самураев — браузерная 3D-дуэль. Выбери самурая, освой технику клана и пройди три арены. Играй против ИИ или вдвоём за одной клавиатурой.">
     <meta property="og:type" content="website">
     <meta property="og:title" content="SAMURAI ARENA · Арена самураев">
@@ -54054,52 +54054,70 @@ return {ACESFilmicToneMapping,AddEquation,AddOperation,AdditiveAnimationBlendMod
 
 // ── brawl.js
 modules["brawl.js"]=(()=>{
-// The switch is symmetric. At arm's length both combatants obey the same
-// rules, even if their equipped weapons have very different lengths.
+// Close-range attacks never emit a projectile or consume charge. The roles of
+// the buttons stay consistent, but reach, stance, swing and force follow the weapon.
 const IN_FIGHT=3.12
 const OUT_FIGHT=3.56
-const HANDS={
-  Q:{label:'Прямой',description:'Быстрые удары руками. Третье попадание заканчивает серию.',icon:'M3 9V6l3-1 2 2V4l3-1 2 3 2-2 2 1 1 4 2-1 1 3-1 5-4 5H8l-5-7V9Zm5 10 1-4-1-3h7l-4 3v3'},
-  E:{label:'Апперкот',description:'Удар снизу подбрасывает врага. Завершай им серию Q → Q.',icon:'M6 20q11-1 10-12l-4 4-2-2 7-7 5 8-3 1-1-3Q21 23 6 22ZM3 12l5-3 3 6-5 3Z'},
-  R:{label:'Обход',description:'Шаг вокруг блока и боковой удар кулаком.',icon:'M4 13c-4-6 7-10 15-6l-3-4 3-1 4 7-7 3-2-2 4-1C10 6 2 10 9 14Zm4 1 8-1 3 4-6 4-6-3Z'},
-  X:{label:'Ногой',description:'Удар ногой в корпус отталкивает врага и даёт место для отхода.',icon:'M3 4h6l4 4 7-4h2v5l-10 5-3-2-2 9H3l2-11ZM12 14l2 5 5 1'},
-  F:{label:'Плечом',description:'Тяжёлый толчок с шагом сбивает с ног. Во время замаха ты уязвим.',icon:'M3 18l4-9 4-4 5 1 2 5-4 6-4 1-4 3ZM18 3l2 2M21 11h2M17 18l3 2'}
+const CUTS={
+  Q:{description:'Серия из трёх атак оружием. Третья сбивает с ног.',icon:'M3 19l3-3-1-2 2-1 1 1L18 3l4-1-1 5L10 16l2 2-2 2-2-2-3 3Z'},
+  E:{description:'Удар оружием снизу вверх подбрасывает врага. Заверши им серию Q → Q.',icon:'M4 20C14 17 10 7 19 3c-3 6 1 12-10 18ZM3 12l5-3 3 6-5 3Z'},
+  R:{description:'Шаг вокруг блока и удар сбоку.',icon:'M3 12C2 4 13 2 17 8l2-3 1 8-7-2 2-1c-4-6-10-3-12 2Zm2 9 14-8-3 6-8 1-3 2Z'},
+  X:{description:'Широкий взмах отбрасывает соперника и разбивает каменные укрытия.',icon:'M2 14C8 3 19 6 22 12 16 9 10 9 2 14Zm2 6 14-7-2 4-9 2-3 2Z'},
+  F:{description:'Тяжёлый удар оружием. Во время замаха ты уязвим.',icon:'M2 5l4-3 15 14 1 6-6-2-9-10-2 2-3-2 3-2Z'}
+}
+// Q has a three-beat string. E, R, X and F are commitment choices.
+// Reach here is measured to the other fighter's centre including body radius.
+function school(weapon,reach,grip,poses,sweep,finisher,bias=0){
+  const [first,second,third,E,R,X,F]=poses.split(' ')
+  return {weapon,reach,grip,Q:[first,second,third],E,R,X,F,sweep,finisher,bias}
+}
+const STEEL={
+  kael:school('Катана',1.99,'sword','draw return cleave lift backcut circle cleave','Срез','Рассечение',-.034),
+  reigar:school('Яри',2.24,'pole','thrust butt lunge hoist reverse sweep skewer','Древко','Прокол',.018),
+  sera:school('Серп',1.95,'sickle','hook inside reap scoop turn reap moon','Полумесяц','Жатва',.066),
+  oron:school('Секира',1.94,'axe','chop reverse smash pry turn broad split','Тесак','Разруб',.103),
+  taren:school('Два меча',1.82,'dual','right left shears scissors sidetwin splitwin shears','Вразлёт','Нитэн',-.067),
+  mira:school('Трезубец',2.28,'trident','prong rake skewer fork reverse broad plunge','Гребень','Зубцы',-.065),
+  brenn:school('Молот',1.81,'hammer','hammer backmaul crush hammerup turn quake crush','Замах','Разгром',.132),
+  aya:school('Два веера',1.58,'fans','fanright fanleft fanpair fanrise turnfan fanarc fanpair','Вихрь','Веера',-.087),
+  ivo:school('Посох',2.19,'staff','staffpoke reverse staffhead polelift butt sweep staffhead','Мельница','Навершие',.014),
+  vesta:school('Тати',2.09,'sword','flash inside thrust rise draw scythe sunset','Полукруг','Закат',.117),
+  zahir:school('Кама',1.63,'hook','sickle return pull reaphigh backcut reap fang','Жнец','Коготь',-.052),
+  nox:school('Коса',2.14,'longhook','reap rake hookpull cutup scythe crescent fell','Дуга','Отсечение',.101)
 }
 const {sin,cos,hypot,min,max,abs,atan2,sign}=Math
-function punch(f,o,k,x,z){
-  const stage=f.chainLeft>0?min(3,f.chain+1):1
+function weaponMove(f,o,k,x,z){
+  const kit=STEEL[f.id],stage=f.chainLeft>0?min(3,f.chain+1):1
   const heavy=k==='E'||k==='F'||k==='Q'&&stage===3
-  const duration=f.spec.tempo
-  const wind=({Q:heavy?.157:.116,E:.241,R:.215,X:.198,F:.29})[k]*duration
-  const rest=({Q:heavy?.29:.115,E:.31,R:.218,X:.265,F:.434})[k]*duration
+  const wind=({Q:heavy?.157:.116,E:.241,R:.215,X:.198,F:.29})[k]*f.spec.tempo
+  const rest=({Q:heavy?.29:.115,E:.31,R:.218,X:.265,F:.434})[k]*f.spec.tempo
   const offset=x*cos(f.yaw)-z*sin(f.yaw)
   const flank=abs(offset)>.15?sign(offset):f.owner==='player'?1:-1
-  const distance=hypot(f.x-o.x,f.z-o.z)
-  const radius=max(1.13,min(1.41,distance))
-  const style=f.spec.role==='melee'?1:f.spec.role==='mage'?2:0
-  const hand=k==='R'?flank:k==='E'?-1:k==='F'?1:stage===2?-1:1
-  const profile=k==='Q'?stage===2?'cross':heavy?'hook':'jab':k==='R'?'hook':k==='X'?'kick':k==='E'?'upper':'shoulder'
-  return {kind:k,hand,style,profile,bare:true,t:0,wind,recover:wind+rest,total:wind+rest+.061,stage,heavy,cx:o.x,cz:o.z,r:radius,
-    startYaw:atan2(f.x-o.x,f.z-o.z),arc:-flank*2.15}
+  const profile=k==='Q'?kit.Q[stage-1]:kit[k]
+  const dual=kit.grip==='dual'||kit.grip==='fans'
+  const hand=!dual?-1:profile==='left'||profile==='fanleft'?1:
+    profile==='right'||profile==='fanright'||k==='R'?-1:0
+  const range=kit.reach+(k==='X'?.16:k==='F'?.06:0)
+  const ideal=range-(hand===1?.548:.383)
+  const radius=max(1.11,min(ideal,hypot(f.x-o.x,f.z-o.z)))
+  return {kind:k,hand,profile,weapon:true,t:0,wind,recover:wind+rest,total:wind+rest+.061,stage,heavy,cx:o.x,cz:o.z,r:radius,
+    range,ideal,startYaw:atan2(f.x-o.x,f.z-o.z),arc:-flank*2.15}
 }
-function reachOf(action){
-  return action.kind==='X'?2.18:action.kind==='F'?1.68:action.kind==='R'?1.82:1.75
-}
-function handStrike(f,a){
+function weaponStrike(f,a){
   const k=a.kind
   const power=k==='X'?17:k==='F'?30:k==='E'?21+a.stage*3:k==='Q'?(a.heavy?19:8+a.stage*2):15
   const push=k==='X'?26:k==='F'?21:k==='E'?(f.id==='kael'?8:f.id==='reigar'?19:14):a.heavy?16:k==='R'?6:1.4
   return {power,force:push,launch:a.heavy}
 }
 
-return {IN_FIGHT,OUT_FIGHT,HANDS,punch,reachOf,handStrike}
+return {IN_FIGHT,OUT_FIGHT,CUTS,STEEL,weaponMove,weaponStrike}
 })();
 
 // ── techniques.js
 modules["techniques.js"]=(()=>{
 // Each school owns its formations, trajectory, hit effect and cuts.
 // The three inputs keep the same interception rules across the roster.
-const {HANDS}=modules["brawl.js"];
+const {CUTS,STEEL}=modules["brawl.js"];
 const form=(name,close,note,shape,color,settings)=>({name,close,note,shape,color,...settings})
 const SCHOOLS={
  kael:{
@@ -54119,7 +54137,7 @@ const SCHOOLS={
   E:form('Клык','Раскол','Под ногами врага прорываются корни. Могут ударить за укрытием и вернуть здоровье.','rock',0x98ff67,{radius:1.18,heal:7,speed:.88}),
   R:form('Оскал','Круг','Частокол вырастает вокруг тебя, крошит укрытия. Попадание даёт защиту.','rock',0x66dca7,{count:5,spread:.315,ward:.35})},
  taren:{
-  Q:form('Двойка','Нитэн','Два встречных разреза сходятся на цели. Попадание возвращает часть рывка.','blade',0xffce68,{pair:.49,speed:1.13,reset:.32,dual:true}),
+  Q:form('Двойка','Катана','Два встречных разреза сходятся на цели. Попадание возвращает часть рывка.','blade',0xffce68,{pair:.49,speed:1.13,reset:.32,dual:true}),
   E:form('Крест','Ножницы','Тарен бросается вперёд и оглушает перекрёстным ударом двух мечей.','cross',0xff9430,{pair:.34,radius:1.19,stagger:.29,dual:true}),
   R:form('Волчок','Вращение','Круговой взмах с двух рук задевает всех вокруг и ускоряет бег при попадании.','blade',0xfff0a3,{count:5,spread:.344,haste:.93,dual:true})},
  mira:{
@@ -54151,7 +54169,11 @@ const SCHOOLS={
   E:form('Цепь','Покос','Звенья с косы тянут цель к Ноксу. Он забирает до 14 единиц энергии.','vortex',0x7256ff,{siphon:14,radius:1.17,force:-12}),
   R:form('Крыло','Тень','Нокс укрывается за крыльями и посылает стаю воронов по кругу.','feather',0x8c94ff,{count:5,spread:.29,evade:.152,outer:.31})}
 }
-for(const school of Object.values(SCHOOLS))for(const [k,t] of Object.entries(school))t.close=HANDS[k].label
+function edgeTitle(id,k,stage=0){
+  if(k==='Q'&&id==='taren')return ['Катана','Катана','Вакидзаси','Ножницы'][stage]||'Катана'
+  if(k==='Q'&&id==='aya')return ['Веер','Правый','Левый','Веера'][stage]||'Веер'
+  return SCHOOLS[id]?.[k]?.close||(k==='X'?STEEL[id].sweep:STEEL[id].finisher)
+}
 const {sin,cos,min,max,hypot,PI}=Math
 function prepareShot(b,tech,d,lane,offset){
   b.tech=tech
@@ -54211,12 +54233,12 @@ function schoolEffect(tech,source,target,melee){
 function titleFor(f,k,near=false){
   const p=f.spec||f
   const t=SCHOOLS[p.id]?.[k]
-  if(near&&HANDS[k])return HANDS[k].label
+  if(near&&CUTS[k])return edgeTitle(p.id,k,f.action?.weapon&&f.action.kind===k?f.action.stage:0)
   if(t)return t.name
   return k==='X'?p.x:k==='F'?p.f:k==='Z'?'Рывок':'Блок'
 }
 
-return {SCHOOLS,prepareShot,flightStep,schoolEffect,titleFor}
+return {SCHOOLS,edgeTitle,prepareShot,flightStep,schoolEffect,titleFor}
 })();
 
 // ── tactics.js
@@ -54224,7 +54246,7 @@ modules["tactics.js"]=(()=>{
 // The coach only sees completed moves and hazards already drawn on the floor.
 // It proposes normal buttons, never changing the resources or timing of a fighter.
 const {hypot,abs,max,min,sin,cos}=Math
-function observe(bot,ev){
+function observe(bot,ev,now=0){
   if(ev.owner!=='player'||!['cast','windup','shield','dash'].includes(ev.type))return
   const m=bot.memory??={last:'',streak:0,defends:0,rushes:0,flanks:0,seen:0}
   if(ev.type==='cast'&&ev.seq){
@@ -54236,6 +54258,10 @@ function observe(bot,ev){
   if(ev.type==='shield')m.defends=min(5,m.defends+1)
   if(ev.type==='dash')m.rushes=min(5,m.rushes+1)
   if(ev.type==='windup'){
+    const delta=now-(m.lastCut??-5)
+    m.run=delta<.864?min(7,(m.run||0)+1):1
+    m.pace=delta>.143&&delta<.524?delta:0
+    m.lastCut=now;m.lastHand=ev.kind
     m.flanks=ev.kind==='R'?min(5,m.flanks+1):m.flanks*.57
     m.defends*=.82
   }
@@ -54270,6 +54296,29 @@ function readFloor(s,f,arena){
     }
   }
 }
+// Read the rhythm only after a visible opening and a follow-up. The bot may
+// be baited into guarding the next beat by pausing or attacking from a flank.
+function readTempo(s,f,o){
+  const bot=f.ai,m=bot.memory
+  if(!m||m.run<2||!f.close||!f.grounded||f.guardLock||f.dash||f.action||f.stun||f.lock||
+    f.charge||f.down||f.launch||bot.guardTime||bot.punish||o.down||o.launch||o.stun||o.guarding)return
+  const gap=s.time-m.lastCut
+  if(gap>.63||bot.guardIn>.83||f.mana<9)return
+  const busy=o.action?.weapon&&!o.action.done
+  const anticipate=m.pace&&m.lastHand==='Q'&&gap>=m.pace-.042&&gap<=m.pace+.061
+  if(!(busy&&gap>.088||anticipate))return
+  const x=f.x-o.x,z=f.z-o.z
+  const reach=hypot(x,z)
+  if(reach>3.18)return
+  if(m.lastHand==='R'){
+    if(f.cooldowns.Z||f.rooted||bot.escapeIn)return
+    bot.chain='';bot.escapeIn=1.43;bot.attackIn=.23
+    return {moveX:x/max(.01,reach),moveZ:z/max(.01,reach),cast:['Z'],held:{}}
+  }
+  if(f.cooldowns.C>.028||bot.guardIn>.48)return
+  bot.chain='';bot.guardIn=1.24;bot.guardTime=.21;bot.attackIn=.19
+  return {cast:['C'],held:{C:true}}
+}
 function answerTo(bot,seq,id,dist,mana){
   const m=bot.memory
   if(!m)return seq
@@ -54282,15 +54331,14 @@ function answerTo(bot,seq,id,dist,mana){
   return seq
 }
 
-return {observe,readFloor,answerTo}
+return {observe,readFloor,readTempo,answerTo}
 })();
 
 // ── terrain.js
 modules["terrain.js"]=(()=>{
 // The art, line of fire, foot placement and AI share one description of the arena.
-const terrace=(x,z,w,d,h,side,width,run)=>({x,z,w,d,h,side,width,run})
+const terrace=(x,z,w,d,h,side,width,run)=>({kind:'terrace',x,z,w,d,h,side,width,run})
 const pillar=(x,z,r,h)=>({x,z,r,h,kind:'stone'})
-const chest=(x,z)=>({x,z,r:.78,h:1.42,kind:'wood'})
 const ARENAS=[
   {id:'garden',title:'Сад ветров',radius:18.3,caption:'Травяной двор · три террасы',
    decks:[terrace(0,-12.1,14.4,5.3,2.14,'south',4.6,4.1),
@@ -54298,22 +54346,41 @@ const ARENAS=[
           terrace(12.7,2.4,5.6,7.5,1.52,'west',3.3,3.2)],
    covers:[pillar(-4.9,-4.75,.95,1.65),pillar(4.65,5.2,.92,1.6),
            pillar(-6.8,6.85,1.17,1.12),pillar(7.7,-6.8,1.13,1.2),
-           pillar(-1.3,10.3,1.28,1.08),chest(-1.68,4.52),chest(2.64,-4.05)]},
+           pillar(-1.3,10.3,1.28,1.08)]},
   {id:'temple',title:'Забытый храм',radius:17.65,caption:'Каменный круг · два бастиона',
    decks:[terrace(-9.85,-7,7.35,5.65,1.83,'south',3.65,3.9),
           terrace(9.85,7,7.35,5.65,1.83,'north',3.65,3.9)],
    covers:[pillar(-.6,-6.9,.92,1.9),pillar(.6,6.9,.92,1.9),
-           pillar(-9.15,5.45,.81,1.21),pillar(9.15,-5.45,.81,1.21),chest(-3.74,4.13),chest(3.74,-4.13)]},
+           pillar(-9.15,5.45,.81,1.21),pillar(9.15,-5.45,.81,1.21)]},
   {id:'summit',title:'Пик рассвета',radius:15.9,caption:'Горный круг · открытый центр',
    decks:[terrace(0,-10.48,10.22,4.14,1.38,'south',7.4,2.4)],
    covers:[pillar(-9.46,.51,.73,1.49),pillar(9.46,.51,.73,1.49),
-           pillar(-4.4,8.48,.89,.97),pillar(4.4,8.48,.89,.97),chest(-1.65,-4.27),chest(1.65,4.27)]}
+           pillar(-4.4,8.48,.89,.97),pillar(4.4,8.48,.89,.97)]}
 ]
 for(const arena of ARENAS)for(const d of arena.decks){
   // u runs up the ramp, v across it. The top seam coincides with the terrace.
   const [dx,dz]={south:[0,-1],north:[0,1],east:[-1,0],west:[1,0]}[d.side]
   const x=d.x-dx*(d.w/2+d.run),z=d.z-dz*(d.d/2+d.run)
   d.ramp={dx,dz,x,z,run:d.run,width:d.width,h:d.h}
+}
+// The arena, projectile tests, renderer, fire and replay use the same intact surfaces.
+function terrainAt(level,props){
+  if(!props)return level
+  return {...level,covers:props.filter(p=>p.kind==='stone'&&p.hp>0),decks:props.filter(p=>p.kind==='terrace'&&p.hp>0)}
+}
+// Shortest horizontal distance to a piece of masonry high enough to be hit.
+// On a ramp the low steps must not stop projectiles travelling above them.
+function distanceToPart(part,x,z,altitude=0){
+  if(altitude>part.h+.01)return Infinity
+  const dx=x-part.x,dz=z-part.z
+  if(part.kind!=='terrace')return Math.max(0,Math.hypot(dx,dz)-part.r)
+  const base=Math.hypot(Math.max(0,Math.abs(dx)-part.w*.5),Math.max(0,Math.abs(dz)-part.d*.5))
+  if(!base)return 0
+  const b=part.ramp
+  const u=(x-b.x)*b.dx+(z-b.z)*b.dz,v=(z-b.z)*b.dx-(x-b.x)*b.dz
+  const low=Math.max(0,altitude-.067)*b.run/part.h
+  const stairs=Math.hypot(Math.max(0,low-u,u-b.run),Math.max(0,Math.abs(v)-b.width*.5-.09))
+  return Math.min(base,stairs)
 }
 const ground=(arena,x,z)=>{
   let h=0
@@ -54377,63 +54444,160 @@ function translate(arena,f,dx,dz){
   f.ground=h
 }
 
-return {ARENAS,ground,lineClear,translate}
+return {ARENAS,terrainAt,distanceToPart,ground,lineClear,translate}
+})();
+
+// ── footwork.js
+modules["footwork.js"]=(()=>{
+const {ground,translate}=modules["terrain.js"];
+const {abs,min,max,hypot,sin,cos,PI}=Math
+const dist=(a,b)=>hypot(a.x-b.x,a.z-b.z)
+const maps=new WeakMap()
+function clearRoutes(arena){maps.delete(arena)}
+const point=(arena,x,z)=>({x,z,y:ground(arena,x,z)})
+function walk(arena,a,b){
+  const n=Math.ceil(dist(a,b)/.232)
+  if(!n)return true
+  const dx=(b.x-a.x)/n,dz=(b.z-a.z)/n
+  const body={x:a.x,z:a.z,y:ground(arena,a.x,a.z),grounded:true}
+  for(let i=0;i<n;i++){
+    translate(arena,body,dx,dz)
+    if(abs(body.x-a.x-dx*(i+1))>.007||abs(body.z-a.z-dz*(i+1))>.007)return false
+    if(!body.grounded){body.y=body.ground;body.grounded=true}
+  }
+  return true
+}
+// A small directed visibility graph covers ramp entries, ramp exits, and
+// the outside corners of each raised platform. A drop is a one-way edge.
+function getMap(arena){
+  if(maps.has(arena))return maps.get(arena)
+  const nodes=[]
+  const add=(x,z)=>{if(hypot(x,z)<arena.radius-.1)nodes.push(point(arena,x,z))}
+  add(0,0)
+  for(const d of arena.decks){
+    const r=d.ramp
+    add(d.x,d.z)
+    add(r.x-r.dx*.76,r.z-r.dz*.76)
+    add(r.x+r.dx*(r.run+.55),r.z+r.dz*(r.run+.55))
+    for(const s of [-1,1]){
+      const lateral=s*(r.width*.5+.82)
+      add(r.x-r.dx*.91+lateral*r.dz,r.z-r.dz*.91-lateral*r.dx)
+      for(const q of [-1,1])add(d.x+s*(d.w*.5+.81),d.z+q*(d.d*.5+.81))
+    }
+  }
+  for(const p of arena.covers)for(let i=0;i<5;i++){
+    const a=PI*2*i/5,r=p.r+.94
+    add(p.x+sin(a)*r,p.z+cos(a)*r)
+  }
+  const graph=nodes.map((a,i)=>nodes.flatMap((b,j)=>i!==j&&walk(arena,a,b)?[[j,dist(a,b)]]:[]))
+  const map={nodes,graph}
+  maps.set(arena,map)
+  return map
+}
+function route(arena,f,o){
+  const {nodes,graph}=getMap(arena)
+  const costs=nodes.map(p=>walk(arena,f,p)?dist(f,p):Infinity)
+  const via=nodes.map(()=>-1),taken=new Set()
+  let end=-1,best=Infinity
+  while(taken.size<nodes.length){
+    let u=-1,next=best
+    for(let i=0;i<nodes.length;i++)if(!taken.has(i)&&costs[i]<next){next=costs[i];u=i}
+    if(u<0)break
+    taken.add(u)
+    const p=nodes[u],travel=next+dist(p,o)
+    if(travel<best&&walk(arena,p,o)){end=u;best=travel}
+    for(const [j,l] of graph[u])if(!taken.has(j)&&next+l<costs[j]){
+      via[j]=u;costs[j]=next+l
+    }
+  }
+  const path=[]
+  for(let i=end;i!==-1;i=via[i])path.unshift(nodes[i])
+  return path
+}
+function approachRamp(arena,f,o,dt){
+  const ai=f.ai
+  ai.routeIn=max(0,(ai.routeIn||0)-dt)
+  if(ai.routeTo&&dist(ai.routeTo,o)>3.4)ai.route=null
+  if(!ai.route?.length&&!ai.routeIn&&f.grounded){
+    ai.routeIn=.78
+    if(walk(arena,f,o))return null
+    ai.route=route(arena,f,o);ai.routeTo={x:o.x,z:o.z}
+    ai.routeAge=0
+  }
+  if(!ai.route?.length)return null
+  ai.routeAge+=dt
+  while(ai.route.length&&dist(ai.route[0],f)<.43)ai.route.shift()
+  if(ai.routeAge>3.64){ai.route=null;return null}
+  return ai.route[0]||null
+}
+
+return {clearRoutes,approachRamp}
 })();
 
 // ── breach.js
 modules["breach.js"]=(()=>{
-const {ARENAS,ground}=modules["terrain.js"];
+const {ARENAS,ground,distanceToPart,terrainAt}=modules["terrain.js"];
+const {clearRoutes}=modules["footwork.js"];
 const {abs,max,min,hypot,sin,cos}=Math
-// Only intact objects participate in spatial queries. Keep their stable indices
-// and break times in a separate array so that scrubbing a replay is lossless.
+// All of the original walkable geometry has a stable slot. Physics only sees
+// the intact subset. The whole timeline, including the impact point, is saved.
 function layOut(s){
   const level=ARENAS.find(a=>a.id===s.options.stage)||ARENAS[0]
-  s.props=level.covers.map((o,slot)=>({...o,slot,dirX:0,dirZ:0,hp:o.kind==='wood'?17:37,hitAt:-9,goneAt:-1,hitBy:0,burn:false}))
-  return {...level,covers:s.props.slice()}
+  s.props=[...level.covers,...level.decks].map((o,slot)=>{
+    const capacity=o.kind==='terrace'?52:32
+    return {...o,slot,dirX:0,dirZ:0,chipX:o.x,chipZ:o.z,hp:capacity,capacity,hitAt:-9,goneAt:-1,hitBy:0,burn:false}
+  })
+  return terrainAt(level,s.props)
 }
 const burning=id=>id==='aya'||id==='reigar'
-function fracture(d,o,source,power,serial,fiery=false){
+function fracture(d,o,source,power,serial,fiery=false,impact=source){
   if(!o.hp||o.hitBy===serial)return false
-  const s=d.state,wood=o.kind==='wood'
+  const s=d.state,terrace=o.kind==='terrace'
   o.hitBy=serial
   o.hitAt=s.time
   const dx=o.x-source.x,dz=o.z-source.z,length=max(.001,hypot(dx,dz))
   o.dirX=dx/length;o.dirZ=dz/length
-  o.hp=max(0,o.hp-power-(wood&&fiery?12:0))
+  const x=impact.x,z=impact.z
+  const w=terrace?o.w*.5:o.r,h=terrace?o.d*.5:o.r
+  o.chipX=max(o.x-w,min(o.x+w,x));o.chipZ=max(o.z-h,min(o.z+h,z))
+  if(terrace&&distanceToPart(o,x,z)<.64){o.chipX=x;o.chipZ=z}
+  o.hp=max(0,o.hp-power)
   const broken=!o.hp
   if(broken){
     o.goneAt=s.time;o.burn=fiery
-    const list=d.arena.covers,idx=list.indexOf(o)
+    const list=terrace?d.arena.decks:d.arena.covers,idx=list.indexOf(o)
     if(idx!==-1)list.splice(idx,1)
+    clearRoutes(d.arena)
     for(const f of [s.player,s.enemy]){
       const h=ground(d.arena,f.x,f.z)
       if(f.grounded&&f.y>h+.12){f.grounded=false;f.pressedJump=false;f.vy=min(f.vy,0)}
+      else if(f.grounded&&f.y>h)f.y=h
       f.ground=h
       if(f.ai){f.ai.route=null;f.ai.think=0}
     }
   }
-  d.emit('debris',o,{owner:source.owner,y:o.h*.65,slot:o.slot,wood,fiery,broken,radius:o.r,
-    color:fiery?0xff932d:wood?0xf9bd79:0xddcdb3})
+  d.emit('debris',o,{owner:source.owner,x:o.chipX,z:o.chipZ,y:o.h*.61,slot:o.slot,terrace,fiery,broken,radius:terrace?2.54:o.r,
+    color:fiery?0xff932d:terrace?0xd4b68a:0xddcdb3})
   return broken
 }
 function breakAround(d,c,source,radius,damage,serial,fan=false,art=source.id){
-  const covers=d.arena.covers
-  for(let i=covers.length-1;i>=0;i--){
-    const o=covers[i],dx=o.x-c.x,dz=o.z-c.z,dist=hypot(dx,dz)
-    if(dist>o.r+radius||c.y>o.h+1.1)continue
+  for(const o of d.state.props){
+    if(!o.hp||c.y>o.h+1.1||o.hitBy===serial)continue
+    const dx=o.x-c.x,dz=o.z-c.z,dist=hypot(dx,dz)
     if(fan&&dx*sin(source.yaw)+dz*cos(source.yaw)<dist*.16)continue
-    fracture(d,o,source,damage,serial,burning(art))
+    if(distanceToPart(o,c.x,c.z)>radius)continue
+    fracture(d,o,source,damage,serial,burning(art),c)
   }
 }
 function hitScenery(d,b){
   if(b.noCover)return false
   const s=d.state,from=b.owner==='player'?s.player:s.enemy
-  for(let i=d.arena.covers.length-1;i>=0;i--){
-    const p=d.arena.covers[i]
-    if(b.y>p.h+.48*b.radius||abs(b.x-p.x)>p.r+b.radius||abs(b.z-p.z)>p.r+b.radius)continue
-    if((p.x-b.x)**2+(p.z-b.z)**2>(p.r+b.radius*.82)**2)continue
-    const power=(b.kind==='E'?21:12)+[0,0,10,26][b.tier]
-    const shattered=fracture(d,p,from,power,b.cast,burning(b.art))
+  for(const p of s.props){
+    if(!p.hp||b.y>p.h+.48*b.radius)continue
+    if(p.kind==='stone'&&(abs(b.x-p.x)>p.r+b.radius||abs(b.z-p.z)>p.r+b.radius))continue
+    if(distanceToPart(p,b.x,b.z,b.y-.48*b.radius)>b.radius*.82)continue
+    const power=b.tier===3?58:b.kind==='E'?21+(b.tier===2?14:0):12+(b.tier===2?11:0)
+    const shattered=fracture(d,p,from,power,b.cast,burning(b.art),b)
     if(shattered&&(b.tier===3||b.pierce)){
       b.damage=max(1,Math.round(b.damage*.78))
       continue
@@ -54602,13 +54766,13 @@ function stepForm(d,b,from,target,dt){
     if(gap>.434){
       b.y=previous+.43
       b.ground=previous
-      if(!ar.covers.some(p=>hypot(p.x-b.x,p.z-b.z)<=p.r+.08))b.life=0
+      // hitScenery resolves the approaching wall or column at the lower elevation.
     }else b.y=b.ground+.52
     if(b.form==='breaker'){
       for(const o of ar.covers.slice()){
         const dx=o.x-b.x,dz=o.z-b.z
         if(abs(dx*b.fx+dz*b.fz)<.27+o.r&&abs(dx*b.fz-dz*b.fx)<b.width+o.r*.53)
-          breakAround(d,{x:o.x,y:b.y,z:o.z},from,.01,21+6*b.tier,b.cast)
+          breakAround(d,{x:o.x,y:b.y,z:o.z},from,.01,b.tier===3?58:21+6*b.tier,b.cast)
       }
     }
   }else{
@@ -54662,92 +54826,6 @@ function updateWalls(d,dt){
 }
 
 return {pattern,openForm,stepForm,overlaps,updateWalls}
-})();
-
-// ── footwork.js
-modules["footwork.js"]=(()=>{
-const {ground,translate}=modules["terrain.js"];
-const {abs,min,max,hypot,sin,cos,PI}=Math
-const dist=(a,b)=>hypot(a.x-b.x,a.z-b.z)
-const maps=new WeakMap()
-const point=(arena,x,z)=>({x,z,y:ground(arena,x,z)})
-function walk(arena,a,b){
-  const n=Math.ceil(dist(a,b)/.232)
-  if(!n)return true
-  const dx=(b.x-a.x)/n,dz=(b.z-a.z)/n
-  const body={x:a.x,z:a.z,y:ground(arena,a.x,a.z),grounded:true}
-  for(let i=0;i<n;i++){
-    translate(arena,body,dx,dz)
-    if(abs(body.x-a.x-dx*(i+1))>.007||abs(body.z-a.z-dz*(i+1))>.007)return false
-    if(!body.grounded){body.y=body.ground;body.grounded=true}
-  }
-  return true
-}
-// A small directed visibility graph covers ramp entries, ramp exits, and
-// the outside corners of each raised platform. A drop is a one-way edge.
-function getMap(arena){
-  if(maps.has(arena))return maps.get(arena)
-  const nodes=[]
-  const add=(x,z)=>{if(hypot(x,z)<arena.radius-.1)nodes.push(point(arena,x,z))}
-  add(0,0)
-  for(const d of arena.decks){
-    const r=d.ramp
-    add(d.x,d.z)
-    add(r.x-r.dx*.76,r.z-r.dz*.76)
-    add(r.x+r.dx*(r.run+.55),r.z+r.dz*(r.run+.55))
-    for(const s of [-1,1]){
-      const lateral=s*(r.width*.5+.82)
-      add(r.x-r.dx*.91+lateral*r.dz,r.z-r.dz*.91-lateral*r.dx)
-      for(const q of [-1,1])add(d.x+s*(d.w*.5+.81),d.z+q*(d.d*.5+.81))
-    }
-  }
-  for(const p of arena.covers)for(let i=0;i<5;i++){
-    const a=PI*2*i/5,r=p.r+.94
-    add(p.x+sin(a)*r,p.z+cos(a)*r)
-  }
-  const graph=nodes.map((a,i)=>nodes.flatMap((b,j)=>i!==j&&walk(arena,a,b)?[[j,dist(a,b)]]:[]))
-  const map={nodes,graph}
-  maps.set(arena,map)
-  return map
-}
-function route(arena,f,o){
-  const {nodes,graph}=getMap(arena)
-  const costs=nodes.map(p=>walk(arena,f,p)?dist(f,p):Infinity)
-  const via=nodes.map(()=>-1),taken=new Set()
-  let end=-1,best=Infinity
-  while(taken.size<nodes.length){
-    let u=-1,next=best
-    for(let i=0;i<nodes.length;i++)if(!taken.has(i)&&costs[i]<next){next=costs[i];u=i}
-    if(u<0)break
-    taken.add(u)
-    const p=nodes[u],travel=next+dist(p,o)
-    if(travel<best&&walk(arena,p,o)){end=u;best=travel}
-    for(const [j,l] of graph[u])if(!taken.has(j)&&next+l<costs[j]){
-      via[j]=u;costs[j]=next+l
-    }
-  }
-  const path=[]
-  for(let i=end;i!==-1;i=via[i])path.unshift(nodes[i])
-  return path
-}
-function approachRamp(arena,f,o,dt){
-  const ai=f.ai
-  ai.routeIn=max(0,(ai.routeIn||0)-dt)
-  if(ai.routeTo&&dist(ai.routeTo,o)>3.4)ai.route=null
-  if(!ai.route?.length&&!ai.routeIn&&f.grounded){
-    ai.routeIn=.78
-    if(walk(arena,f,o))return null
-    ai.route=route(arena,f,o);ai.routeTo={x:o.x,z:o.z}
-    ai.routeAge=0
-  }
-  if(!ai.route?.length)return null
-  ai.routeAge+=dt
-  while(ai.route.length&&dist(ai.route[0],f)<.43)ai.route.shift()
-  if(ai.routeAge>3.64){ai.route=null;return null}
-  return ai.route[0]||null
-}
-
-return {approachRamp}
 })();
 
 // ── arts.js
@@ -54875,8 +54953,8 @@ return {CLASS_NAMES,ARTS,roleTitle,atRange,rangedFactor,strikeFactor,waveStyle,p
 // ── simulation.js
 modules["simulation.js"]=(()=>{
 const {SCHOOLS,flightStep,prepareShot,schoolEffect,titleFor}=modules["techniques.js"];
-const {observe,readFloor,answerTo}=modules["tactics.js"];
-const {HANDS,IN_FIGHT,OUT_FIGHT,punch,reachOf,handStrike}=modules["brawl.js"];
+const {observe,readFloor,readTempo,answerTo}=modules["tactics.js"];
+const {CUTS,IN_FIGHT,OUT_FIGHT,weaponMove,weaponStrike}=modules["brawl.js"];
 const {pattern,openForm,stepForm,overlaps,updateWalls}=modules["forms.js"];
 const {layOut,hitScenery,breakAround}=modules["breach.js"];
 const {approachRamp}=modules["footwork.js"];
@@ -54945,7 +55023,7 @@ function fighter(owner,id){
   const one=owner==='player'
   return {owner,id,spec:FIGHTERS[id],x:one?-5.7:5.7,z:one?1.55:-1.55,y:0,ground:0,grounded:true,
     vx:0,vy:0,vz:0,yaw:one?1.84:-1.30,hp:MAX_LIFE,maxHp:MAX_LIFE,mana:100,maxMana:100,
-    unarmed:0,driveTime:0,driveStyle:'',rooted:0,haste:0,ward:0,chill:0,venom:0,tickIn:0,charge:null,action:null,chain:0,chainLeft:0,link:0,guarding:false,sprinting:false,parry:0,barrier:0,guardLock:0,guardTap:0,
+    readySteel:0,driveTime:0,driveStyle:'',rooted:0,haste:0,ward:0,chill:0,venom:0,tickIn:0,charge:null,action:null,chain:0,chainLeft:0,link:0,guarding:false,sprinting:false,parry:0,barrier:0,guardLock:0,guardTap:0,
     regenDelay:0,dash:0,dashX:0,dashZ:0,dashCharge:0,dashLock:false,evade:0,
     cooldowns:{Q:0,E:0,R:0,Z:0,C:0,X:0,F:0},lock:0,stun:0,down:0,launch:false,hitFlash:0,roll:0,
     knockX:0,knockZ:0,jumpTime:0,flipTime:0,flipX:0,flipZ:0,jumpCharge:0,pressedJump:false,airShots:0,airQueue:'',airDelay:0,hang:0,jumpBuffer:0,landing:0,
@@ -55025,7 +55103,7 @@ class Duel {
     if(this.events.length>=256)this.events.shift()
     const event={type,owner:at.owner,x:at.x,y:(at.y??0)+1,z:at.z,color:at.spec?.color??at.color??0xffffff,...fields}
     this.events.push(event)
-    if(this.options.difficulty==='expert'&&!this.human2())observe(this.state.enemy.ai,event)
+    if(this.options.difficulty==='expert'&&!this.human2())observe(this.state.enemy.ai,event,this.state.time)
   }
   notice(f,text) {
     if((f.owner==='player'||localDuel(this.options))&&!f.notice){
@@ -55172,7 +55250,7 @@ class Duel {
     f.close=rangeFor(f,o,this.arena)
     if(!f.close||f.driveTime)return
     const charge=f.charge?.seq
-    const pending=f.action&&!f.action.bare&&!f.action.done&&['X','F'].includes(f.action.kind)
+    const pending=f.action&&!f.action.weapon&&!f.action.done&&['X','F'].includes(f.action.kind)
     f.castDisplay=0;f.castFlash=0;f.charge=null;f.airQueue='';f.jumpCharge=0;f.barrier=0
     if(pending){
       const k=f.action.kind
@@ -55185,8 +55263,8 @@ class Duel {
     }
   }
   timers(f,dt){
-    const stow=f.action?.bare||f.close&&!f.driveTime&&!f.dash&&!f.launch&&!f.down
-    f.unarmed=clamp(f.unarmed+dt*(stow?9:-9),0,1)
+    const drawSteel=f.action?.weapon||f.close&&!f.driveTime&&!f.dash&&!f.launch&&!f.down
+    f.readySteel=clamp(f.readySteel+dt*(drawSteel?9:-9),0,1)
     const rising=f.down>0&&f.down<=dt+1e-8
     if(f.venom>0){
       f.tickIn=down(f.tickIn,dt)
@@ -55237,7 +55315,7 @@ class Duel {
         if(f.driveTime>.06&&key!=='C')break
         if(f.lock&&key!=='C'&&key!=='Z')break
         f.buffer.shift()
-        if(f.close&&HANDS[key]){
+        if(f.close&&CUTS[key]){
           if(f.guarding&&held.C){this.notice(f,'Отпусти защиту');continue}
           this.melee(f,o,key,x,z)
           continue
@@ -55320,9 +55398,9 @@ class Duel {
       const x=a.cx+sin(angle)*a.r,z=a.cz+cos(angle)*a.r
       const k=min(1/dt,30/max(.0001,hypot(x-f.x,z-f.z)))
       vx=(x-f.x)*k;vz=(z-f.z)*k
-    }else if(a?.bare&&a.t<a.wind){
+    }else if(a?.weapon&&a.t<a.wind){
       const gx=a.cx-f.x,gz=a.cz-f.z,d=max(.01,hypot(gx,gz))
-      const reach=a.kind==='X'?1.59:a.kind==='F'?1.08:1.14
+      const reach=a.ideal
       const k=min(19,max(0,d-reach)/max(dt,a.wind*.83-a.t))/d
       vx=gx*k;vz=gz*k
     }
@@ -55455,11 +55533,11 @@ class Duel {
     this.state.projectiles.push(bolt)
   }
   melee(f,o,key,x,z) {
-    const move=punch(f,o,key,x,z)
-    f.action=move;f.unarmed=1
+    const move=weaponMove(f,o,key,x,z)
+    f.action=move;f.readySteel=1
     f.chain=move.heavy||key==='X'?0:move.stage;f.chainLeft=f.chain?.68:0
     f.lock=move.recover;f.guarding=false;f.charge=null;f.castFlash=f.castDisplay=0
-    this.emit('windup',f,{kind:key,heavy:move.heavy,bare:true})
+    this.emit('windup',f,{kind:key,heavy:move.heavy,weapon:true})
   }
   action(f,o,dt){
     const a=f.action
@@ -55468,9 +55546,10 @@ class Duel {
     if(a.t>=a.wind&&!a.done){
       a.done=true
       const k=a.kind
-      if(a.bare){
-        const {force,power,launch}=handStrike(f,a)
-        const reach=reachOf(a)
+      if(a.weapon){
+        const {force,power,launch}=weaponStrike(f,a)
+        const reach=a.range
+        breakAround(this,f,f,reach,k==='F'?58:k==='X'?34:a.heavy?23:9,++this.serial,k!=='X',null)
         this.emit('strike',f,{yaw:f.yaw,kind:k,heavy:a.heavy,stage:a.stage,art:f.id,profile:a.profile,hand:a.hand})
         if(dist(f,o)<=reach&&abs(f.y-o.y)<1.43&&cos(f.yaw-bearing(f,o))>.04&&lineClear(this.arena,f,o)){
           const amount=round(power*f.spec.force*strikeFactor(f))
@@ -55489,7 +55568,7 @@ class Duel {
           b.life=0;cleared=true;this.emit('clash',b,{y:b.y,tier:b.tier,clearedBy:f.owner,text:'Рассеивание'})
         }
         const pulse=waveStyle(f,o,cleared)
-        breakAround(this,f,f,pulse.radius,['brenn','oron','reigar'].includes(f.id)?43:22,++this.serial)
+        breakAround(this,f,f,pulse.radius,['brenn','oron','reigar'].includes(f.id)?54:34,++this.serial)
         this.emit('wave',f,{radius:pulse.radius,y:f.y+.12,color:f.spec.color,art:f.id})
         if(f.id==='taren'){
           for(const sign of [-1,1])this.emit('slash',f,{yaw:f.yaw+sign*.16,kind:'Q',heavy:true,stage:sign<0?1:2,radius:3.1})
@@ -55577,7 +55656,7 @@ class Duel {
       s.rivalHits++;s.rivalDamage+=amount;s.rivalLongest=max(s.rivalLongest,source.combo)
     }
     s.freeze=max(s.freeze,melee?(launch?.072:.043):launch?.049:.021)
-    this.emit('damage',target,{amount,kind,color,tier,combo:source.combo,melee,launch,counter,flank,fusion,reflected,blocked,broken:!!(blocked&&target.guardLock),y:target.y+1.32,yaw:angle})
+    this.emit('damage',target,{amount,kind,color,tier,weapon:melee?source.id:null,combo:source.combo,melee,launch,counter,flank,fusion,reflected,blocked,broken:!!(blocked&&target.guardLock),y:target.y+1.32,yaw:angle})
     return true
   }
   reflect(target,source,b) {
@@ -55675,7 +55754,7 @@ class Duel {
       t.remaining=down(t.remaining,dt)
       if(t.remaining)return true
       const source=target===s.enemy?s.player:s.enemy
-      breakAround(this,t,source,t.radius,49,t.id)
+      breakAround(this,t,source,t.radius,59,t.id)
       this.emit('meteor',t,{y:t.y+.09,radius:t.radius,art:t.art})
       if(dist(target,t)<=t.radius&&target.y-t.y<2.1&&(!t.group||!fired.has(t.cast))){
         if(t.group)fired.add(t.cast)
@@ -55729,9 +55808,9 @@ class Duel {
       }
       return input
     }
-    if(hard){
-      const escape=readFloor(s,f,this.arena)
-      if(escape)return escape
+    if(hard&&(!s.practice||s.dummy==='spar')){
+      const answer=readFloor(s,f,this.arena)||readTempo(s,f,o)
+      if(answer)return answer
     }
     if(!bot.turnIn){bot.side*=-1;bot.turnIn=1.55+(bot.shots%4)*.36}
     if(!bot.plan){
@@ -55786,7 +55865,7 @@ class Duel {
       bot.chain=hard?(press||bot.reads>=2?'QQ':'QE'):'E';bot.castDelay=.173;bot.attackIn=hard?.84:1.1
       return input
     }
-    if(free&&danger&&f.close&&press&&!bot.antiRush&&!f.lock&&!f.charge&&!f.cooldowns.X&&f.mana>=23){
+    if(free&&danger&&f.close&&press&&!bot.antiRush&&!f.lock&&!f.charge){
       attack('X');bot.attackIn=.83;bot.chain='';bot.antiRush=hard?2.5:4.7;return input
     }
     let forward=distance>10?.61:distance<5?-.44:.015
@@ -55826,14 +55905,14 @@ class Duel {
       (f.x-b.x)*b.dx+(f.z-b.z)*b.dz>0&&abs((f.x-b.x)*b.dz-(f.z-b.z)*b.dx)/b.speed<1.1)
     const warned=s.telegraphs.find(t=>t.owner!==f.owner&&dist(t,f)<t.radius+.02)
     if(!f.action&&!f.charge&&!f.dash){
-      const warning=bot.alert>(hard?.059:.124)
+      const warning=bot.alert>(hard?.102:.164)
       const rush=warning&&danger&&(o.dash||incomingSpeed>3.1||o.action&&!o.action.done||press||bot.wake)
       // Occasionally vault a horizontal fan instead of deflecting every projectile.
       if(incoming?.kind==='R'&&wantsJump&&!rush&&!easy){
         input.jumpPressed=true;input.held.Space=true;bot.jumpIn=1.76
         bot.chain='';bot.attackIn=.15
       }else if(!bot.guardIn&&f.grounded&&!easy&&(incoming||rush)){
-        bot.guardTime=rush?(hard?.267:.336):cautious?.41:.227;bot.guardIn=rush?(hard?1.3:2.27):(hard?1.79:3.34)
+        bot.guardTime=rush?(hard?.267:.336):cautious?.41:.227;bot.guardIn=rush?(hard?1.17:2.27):(hard?1.79:3.34)
         bot.chain='';input.held.C=true
         // A cautious opponent sometimes settles for a block, reserving the precise
         // tap for the next shot. Damage reduction still spends the ordinary cost.
@@ -55939,7 +56018,7 @@ class Journey{
     duel.start({type:'trial',challenge:null,hero:this.hero,rival,stage,wins:1,duration:90,difficulty})
     const s=duel.state
     if(boon==='near')for(const [f,sign] of [[s.player,-1],[s.enemy,1]]){
-      f.x=sign*1.16;f.z=0;f.y=f.ground=0;f.yaw=-sign*Math.PI*.5;f.close=true;f.unarmed=1
+      f.x=sign*1.16;f.z=0;f.y=f.ground=0;f.yaw=-sign*Math.PI*.5;f.close=true;f.readySteel=1
     }
     s.path={...chapters[this.index],level:this.index+1,max:this.max,
       last:this.index===this.max-1,done:false,time:this.time,
@@ -55974,7 +56053,10 @@ const LESSONS=[
   {id:'escape',title:'Выход из круга',dummy:'fire',shot:'F',hint:'Увидишь круг — нажми Shift вместе с направлением в сторону или назад.',tip:'Дождись круга, затем сделай рывок. Нажми «Сброс» для новой попытки.',goal:'Удар прошёл мимо.'},
   {id:'counter',title:'Парирование вблизи',dummy:'fire',shot:'E',near:true,slow:true,hint:'В момент замаха нажми и отпусти C. Сразу ответь ударом Q.',tip:'Коснись C перед ударом. После парирования отпусти C и сразу нажми Q. «Сброс» вернёт цель.',goal:'Ты остановил выпад и успел ответить.'},
   {id:'wave',title:'Рассеивание',dummy:'fire',shot:'E',slow:true,hint:'Когда снаряд приблизится, нажми X для рассеивания.',tip:'Радиус рассеивания 4,9 м. Нажми X за мгновение до попадания.',goal:'Снаряд рассеялся до попадания.'},
-  {id:'invoke',title:'Техника клана',dummy:'fire',slow:true,hint:'Нажми F. Как появится круг, держи C до удара по цели.',tip:'Зажми C, как только на земле появится круг. «Сброс» сразу вернёт энергию.',goal:'Техника сработала, пока ты защищался.'}
+  {id:'invoke',title:'Техника клана',dummy:'fire',slow:true,hint:'Нажми F. Как появится круг, держи C до удара по цели.',tip:'Зажми C, как только на земле появится круг. «Сброс» сразу вернёт энергию.',goal:'Техника сработала, пока ты защищался.'},
+  {id:'steel',title:'Серия оружием',near:true,slow:true,hint:'Вблизи нажми Q три раза. Заверши серию ударом с подбросом.',tip:'Успей провести все три удара подряд. После промаха нажми «Сброс».',goal:'Три удара оружием без затрат заряда.'},
+  {id:'breach',title:'Разрушение укрытий',hint:'Перед тобой колонна. Нажми X, чтобы разбить её и открыть проход.',tip:'Подойди к колонне на 3 м и нажми X. В упор к врагу X становится ударом оружием.',goal:'Путь открыт. Попробуй пройти по обломкам.'},
+  {id:'terrace',title:'Обрушение террасы',hint:'Нажми X у основания лестницы. После восстановления X повтори удар, если ступени уцелели.',tip:'Оставайся у лестницы. Чтобы повторить упражнение, нажми «Сброс».',goal:'Терраса обрушилась. До противника можно добежать по обломкам.'}
 ]
 function beginLesson(duel,index){
   const s=duel.state
@@ -55988,9 +56070,31 @@ function beginLesson(duel,index){
       f.x=sign*2.35;f.z=0;f.y=f.ground=0;f.yaw=-sign*Math.PI*.5;f.close=false
     }
   }
+  if(unit.id==='breach'){
+    const o=s.props[0]
+    for(const [unit,side] of [[s.player,-1],[s.enemy,1]]){
+      unit.x=o.x+side*2.52;unit.z=o.z;unit.y=unit.ground=0;unit.yaw=-side*Math.PI*.5;unit.close=false
+    }
+    s.lesson.cue='X'
+  }
+  if(unit.id==='terrace'){
+    const d=duel.arena.decks[0],r=d.ramp
+    const a=Math.atan2(r.dx,r.dz)
+    Object.assign(s.player,{x:r.x-1.72*r.dx,z:r.z-1.72*r.dz,y:0,ground:0,yaw:a})
+    Object.assign(s.enemy,{x:d.x,z:d.z,y:d.h,ground:d.h,yaw:a+Math.PI})
+    s.lesson.slot=d.slot
+    if(['brenn','oron','reigar'].includes(s.player.id))s.lesson.hint='Нажми X у подножия лестницы и посмотри, как обрушится терраса.'
+  }
+  if(unit.id==='steel'){
+    s.lesson.cue='Q'
+    if(s.player.id==='taren'){
+      s.lesson.hint='Нажми Q → Q → Q. Тарен ударит катаной, вакидзаси и затем двумя мечами.'
+      s.lesson.goal='Три попадания. Финал двумя мечами.'
+    }
+  }
   if(unit.near){
     for(const [f,sign] of [[s.player,-1],[s.enemy,1]]){
-      f.x=sign*.971;f.z=0;f.y=f.ground=0;f.yaw=-sign*Math.PI*.5;f.close=true
+      f.x=sign*.971;f.z=0;f.y=f.ground=0;f.yaw=-sign*Math.PI*.5;f.close=true;f.readySteel=1
     }
     s.enemy.guarding=unit.dummy==='guard'
   }
@@ -56000,7 +56104,7 @@ function reviewLesson(s,events){
   const t=s.lesson
   if(!t||t.complete||!s.practice)return
   const p=s.player
-  t.cue=''
+  t.cue=t.id==='steel'?'Q':['breach','terrace'].includes(t.id)&&!p.cooldowns.X?'X':''
   if(t.id==='counter'){
     if(t.until&&s.time>t.until){t.until=0;t.feedback=t.tip}
     const a=s.enemy.action
@@ -56022,6 +56126,23 @@ function reviewLesson(s,events){
   for(const e of events){
     const mine=e.owner==='player',hit=!mine&&e.type==='damage'
     switch(t.id){
+      case 'terrace':
+        if(mine&&e.type==='debris'&&e.slot===t.slot){
+          if(e.broken)t.complete=true
+          else t.feedback='Ступени треснули. Когда X восстановится, ударь ещё раз.'
+        }
+        break
+      case 'breach':
+        if(mine&&e.type==='debris'&&e.slot===0&&e.broken)t.complete=true
+        else if(mine&&(e.type==='impact'||e.type==='cast'&&e.kind!=='X'))t.feedback=t.tip
+        break
+      case 'steel':
+        if(hit){
+          t.combo=e.melee&&e.kind==='Q'?(e.combo===1?'':t.combo)+'Q':''
+          if(t.combo.endsWith('QQQ')&&e.launch&&e.combo===3&&e.weapon)t.complete=true
+          else if(!t.combo)t.feedback=t.tip
+        }
+        break
       case 'charge':
         if(hit&&e.kind==='Q'&&e.tier===3&&!e.melee)t.complete=true
         else if(hit||mine&&e.type==='cast'&&e.tier!==3)t.feedback=t.tip
@@ -56564,7 +56685,7 @@ const {SKILLS,SKILL,FIGHTERS,available,spellName,COSTS,localDuel,CAST_GAP}=modul
 const {ARENAS}=modules["terrain.js"];
 const {bindSkill,bindStick}=modules["bindings.js"];
 const {personalIcon,schoolIcon}=modules["symbols.js"];
-const {HANDS}=modules["brawl.js"];
+const {CUTS,STEEL}=modules["brawl.js"];
 const {SCHOOLS,titleFor}=modules["techniques.js"];
 const {roleTitle,atRange}=modules["arts.js"];
 const {Roster,formats,swapFighter}=modules["roster.js"];
@@ -56611,7 +56732,7 @@ const keys=(...a)=>a.map(k=>'<kbd>'+k+'</kbd>').join('')
 const bind=(k,t)=>'<span>'+keys(...k)+'<small>'+t+'</small></span>'
 const commands=bind(['W','A','S','D'],'Бег')+bind(['Shift'],'Рывок')+bind(['C'],'Блок')+bind(['Пробел'],'Прыжок')+bind(['H'],'Приёмы')
 const bar=(id)=>'<div id="'+id+'" class="side"><div class="topname"><b></b><small></small><div class="wins">'+pip+'</div><strong></strong></div>'+
-  '<div class="frame"><div class="life"><em></em><i></i></div></div><div class="spirit"><i></i></div>'+
+  '<div class="frame"><div class="life"><em></em><i></i></div></div><div class="spirit" title="Шкала заряда · I от 17 · II от 37 · III от 66"><i></i></div>'+
   '<div class="readout"><label></label><div class="glyphs"><span></span><span></span><span></span></div><small></small></div>'+
   '<div class="castLine" hidden><i></i></div><div class="reserve" hidden></div><div class="chain"></div></div>'
 const spells=SKILLS.map(k=>'<button class="skill" data-key="'+k.key+'" style="--element:'+hex(k.color)+'">'+
@@ -56620,13 +56741,14 @@ const spells=SKILLS.map(k=>'<button class="skill" data-key="'+k.key+'" style="--
 const descriptions=()=>[
   ['Вдали', 'Q → Q → Q усиливает личную атаку бойца. Между нажатиями оставляй меньше 0,43 с. То же работает с E и R. Можно и зажать одну кнопку. Смешай Q, E и R для слияния.'],
   ['Сложность', 'В дуэли оба начинают с 240 HP. Правила затрат, заряда, урона и восстановления одинаковы. Сложный ИИ запоминает приёмы и лучше выбирает момент для защиты.'],
-  ['Классы','Маги стреляют дальше и сильнее, но уступают в рукопашной. Универсалы уверенно сражаются на средней дистанции. У бойцов ближнего боя сильнее удары и длиннее рывок Shift к цели. Снаряды и приём F ограничены радиусом.'],
-  ['При сближении', 'До 3,1 м бойцы убирают оружие. Q → Q → E даёт два прямых и апперкот. R обходит защиту, X — удар ногой, F — плечом. Удары возвращают энергию. Отойди на 3,6 м для магии.'],
+  ['Классы','Маги стреляют дальше и сильнее, но уступают в ближнем бою. Универсалы уверенно сражаются на средней дистанции. У бойцов ближнего боя сильнее удары и длиннее рывок Shift к цели. Снаряды и приём F ограничены радиусом.'],
+  ['При сближении', 'До 3,1 м каждый бьёт своим оружием. Q → Q → E подбрасывает врага, R обходит блок, X отталкивает, F сбивает с ног. Для магии отойди на 3,6 м.'],
   ['Перехват', 'Более сильный заряд побеждает. При равной силе Q сбивает E, E пробивает R, R ловит Q.'],
   ['Защита', 'Зажми C против ударов. Нажми в момент попадания, чтобы отразить снаряд. Нажатие C после подброса даёт кувырок.'],
   ['Во время заряда', 'Shift прорывается через снаряды своего уровня и слабее. Зажатая C питает барьер энергией. Пробел открывает воздушный залп.'],
   ['Залп в прыжке', 'Начни заряд, зажми пробел и на подъёме нажми разные Q, E или R. В верхней точке они вылетят по очереди. Повтор одного знака пропускается.'],
-  ['Энергия', 'На три уровня нужно 17, 37 и 66 ед. Голубая полоса допускает все три. Вблизи полоса красная. Попадания в рукопашной возвращают энергию.'],
+  ['Шкала заряда', 'Жёлтая даёт I уровень от 17, зелёная II от 37, голубая III от 66. Заряд возвращается сам и от попаданий оружием. Простой рывок тратит 6, блок при попадании тоже требует заряда.'],
+  ['Укрытия', 'Колонну можно снести выстрелом III уровня или приёмом X. Для лестницы и террасы подойдут тяжёлые удары, приём F или заряженный выстрел. По обломкам можно пройти.'],
   ['Как увернуться', 'От прямого выстрела уходи вбок. Через широкий веер прыгай. Направление движения задаёт направление сальто. Успей выйти из круга до удара клана.'],
   ['После дуэли','«Повтор» показывает последние десять секунд. Выбери удар кнопками у шкалы, измени скорость и потяни по арене для смены ракурса. Значок камеры сохраняет кадр.'],
   ['Вызов другу','Открой «Вызов», скопируй код и передай его другу. Каждый играет у себя против ИИ. Сначала сравните счёт, при равном счёте побеждает самый быстрый.'],
@@ -56667,7 +56789,7 @@ function status(f,second,bot,far) {
   if(far)return bot?'Вне радиуса':'Ближе · '+(second?'J':displayKey('Z'))
   if(f.castFlash>.1&&f.castKey)return titleFor(f,f.castKey)
   if(f.jumpCharge)return f.vy>0?'Ввод залпа':'Залп'
-  return f.close?'Рукопашная':'Дальний бой'
+  return f.close?STEEL[f.id].weapon:'Дальний бой'
 }
 class GameUI {
   constructor(actions,config) {
@@ -56741,8 +56863,8 @@ class GameUI {
         <p id="versusGoal" hidden></p>
         <div id="rewards" hidden>
           <p></p><div>
-            <button id="heal" class="action">1 · На расстоянии <small>Старт с оружием</small></button>
-            <button id="power" class="action">2 · Вплотную <small>Старт с кулаками</small></button>
+            <button id="heal" class="action">1 · На расстоянии <small>Старт на дистанции</small></button>
+            <button id="power" class="action">2 · Вплотную <small>Старт с оружием вблизи</small></button>
           </div>
         </div>
         <button class="action" id="resume">Продолжить ${icon('next')}</button>
@@ -56875,7 +56997,7 @@ class GameUI {
     pressed($('#audio'),c.sound)
     pressed($('#music'),c.music)
     this.root.style.setProperty('--hero',p.accent)
-    set($('.tipfoot'),relay?'Два бойца в команде':v?'Игрок 2 · стрелки и правый Shift':path?'Три дуэли · два дара':['','До одной победы','До двух побед','До трёх побед'][c.wins])
+    set($('.tipfoot'),relay?'Два бойца в команде':v?'Игрок 2 · стрелки и правый Shift':path?'Три дуэли · выбор дистанции':['','До одной победы','До двух побед','До трёх побед'][c.wins])
   }
   get setupOpen(){return !this.$('#setup').hidden}
   setup(open){
@@ -56958,12 +57080,14 @@ class GameUI {
     }
     if(!['playing','round'].includes(mode))return
     const training=s.practice
-    if(this.current!==p.spec||this.bare!==!!p.close){
-      this.bare=!!p.close
+    if(this.current!==p.spec||this.inReach!==!!p.close){
+      this.inReach=!!p.close
       this.current=p.spec
       for(const {skill,el} of this.controls){
-        const hand=HANDS[skill.key]
-        if(hand&&this.bare){
+        const cut=CUTS[skill.key]
+        if(cut&&this.inReach){
+          const hand={...cut,label:titleFor(p,skill.key,true)}
+          if(p.id==='taren'&&skill.key==='Q')hand.description='Катана, вакидзаси, затем оба меча крест-накрест.'
           el.setAttribute('aria-label',skill.key+' · '+hand.label+' · '+hand.description)
           set(el.querySelector('.hint'),hand.description)
           el.style.setProperty('--element','#ffd395')
@@ -57012,7 +57136,7 @@ class GameUI {
       b.recent.style.transform='scaleX('+hp+')'
       b.side.classList.toggle('danger',hp<.22)
       b.resource.style.transform='scaleX('+f.mana/100+')'
-      b.resource.parentElement.dataset.level=f.close&&!q?0:available(f)
+      b.resource.parentElement.dataset.level=available(f)
       const far=!atRange(f,fighters[1-i])
       set(b.status,status(f,i&&local,i&&!local,far))
       b.status.style.color=seq?hex(SCHOOLS[f.id][seq[0]].color):f.sprinting?'#b2ffda':far?'#ffd18d':''
@@ -57022,7 +57146,7 @@ class GameUI {
         set(b.glyphs[j],(i&&local?localKeys[key]:key)||'')
         b.glyphs[j].classList.toggle('on',!!key)
       }
-      set(b.tier,Math.floor(f.mana))
+      set(b.tier,['','Ⅰ ','Ⅱ ','Ⅲ '][available(f)]+Math.floor(f.mana))
       const chain=f.comboTime>0&&(f.combo>1||training)
       const report=training&&f.lastDamage>0&&!chain
       b.chain.hidden=!chain&&!report
@@ -57071,12 +57195,12 @@ class GameUI {
     }
     $('#bottomLeft').hidden=training||local
     $('#versusKeys').hidden=!local
-    set($('#bottomLeft span'),p.close?'Кулачный бой':roleTitle(p.spec))
-    set($('#bottomLeft small'),!atRange(p,e)?displayKey('Z')+' · Сближение с целью':p.close?'Q → Q → E  ·  Апперкот':'Q → Q → Q  ·  Заряд III')
+    set($('#bottomLeft span'),p.close?'Ближний бой · '+STEEL[p.id].weapon:roleTitle(p.spec))
+    set($('#bottomLeft small'),!atRange(p,e)?displayKey('Z')+' · Сближение с целью':p.close?(p.id==='taren'?'Q → Q → Q  ·  Два меча':'Q → Q → E  ·  Подброс'):'Q → Q → Q  ·  Заряд III')
     if(local)set($('#versusKeys'),'P2     U   I   O     J   K   L   M     /  Бег')
     this.root.classList.toggle('local',local)
     for(const {skill,el,mask,counter,name} of this.controls){
-      const k=skill.key,near=p.close&&HANDS[k],left=near?0:p.cooldowns[k]||0
+      const k=skill.key,near=p.close&&CUTS[k],left=near?0:p.cooldowns[k]||0
       const cost=near?0:({Z:6,X:23,F:60,C:0})[k]??(p.jumpCharge?8:COSTS[1])
       const cooldown=({Z:1.05,X:3.9,F:7.5})[k]||.5
       const active=!!(p.charge?.seq.includes(k)||p.action?.kind===k||k==='C'&&p.guarding||k==='Z'&&p.dash)
@@ -57140,7 +57264,7 @@ function blendPosition(a,b,t){
 function blendFighter(a,b,t){
   const out=blendPosition(a,b,t)
   out.yaw=turn(a.yaw,b.yaw,t)
-  for(const key of ['ground','vx','vy','vz','landing','hitFlash','castFlash','roll','flipTime','jumpTime','driveTime','unarmed']){
+  for(const key of ['ground','vx','vy','vz','landing','hitFlash','castFlash','roll','flipTime','jumpTime','driveTime','readySteel']){
     if(key==='flipTime'&&(a.grounded||b.grounded||b.launch))continue
     if(key==='roll'&&b.roll>a.roll)continue
     out[key]=mix(a[key],b[key],t)
@@ -57551,21 +57675,24 @@ function ashlar(){
 function breakables(parent,level,maps,random){
   const shade=(color,map,roughness=.82,metalness=.02,normalMap=null)=>new T.MeshStandardMaterial({color,map,normalMap,roughness,metalness,envMapIntensity:.7})
   const stone=shade(level.id==='summit'?0xcbd6de:0xbdb6a4,maps.slate,.87,.02,maps['slate-normal'])
-  const cedar=shade(0xffdfbc,maps.cedar,.73),brass=shade(0xc49352,null,.4,.76),steel=shade(0x484350,maps.slate,.52,.52)
+  const masonry=shade(level.id==='summit'?0xc8d7e9:level.id==='garden'?0xbbae94:0x848692,maps.wall??null,.91,.015,maps['wall-normal'])
+  const brass=shade(0xc49352,null,.4,.76),steel=shade(0x484350,maps.slate,.52,.52)
   const cube=new T.BoxGeometry(1,1,1),block=ashlar()
   const amber=new T.MeshStandardMaterial({color:0xfd9e48,emissive:0xff9b54,emissiveIntensity:1.04})
-  const sets=[[block,stone],[cube,cedar],[cube,steel],[cube,brass],[new T.OctahedronGeometry(1),amber]]
+  const sets=[[block,stone],[cube,masonry],[cube,steel],[cube,brass],[new T.OctahedronGeometry(1),amber],[cube,stone]]
   const data=sets.map(()=>[]),temp=new T.Object3D(),tint=new T.Color()
-  for(const [slot,o] of level.covers.entries()){
-    const {r,h}=o,wood=o.kind==='wood'
+  for(const [slot,o] of [...level.covers,...level.decks].entries()){
+    const {r,h}=o,terrace=o.kind==='terrace'
     function add(k,x,y,z,w,height,d,yaw,roll=0,tilt=0,light=1){
-      const vx=2*x+random()*3-1.5,vz=2*z+random()*3-1.5,vy=1+random()*4+y*.95
-      const floor=(wood?.011:.022)+random()*.054
-      const flight=(vy+sqrt(vy*vy+31.4*(y-floor)))/15.7
-      data[k].push({slot,x:o.x+x,y,z:o.z+z,w,height,d,yaw,roll,tilt,wood,light,
+      const factor=terrace?.087:1
+      const vx=2*x*factor+random()*3-1.5,vz=2*z*factor+random()*3-1.5
+      const vy=terrace?.187+random()*2.57:1+random()*4+y*.95
+      const floor=.022+random()*.054
+      const flight=(vy+sqrt(vy*vy+31.4*max(0,y-floor)))/15.7
+      data[k].push({slot,x:o.x+x,y,z:o.z+z,w,height,d,yaw,roll,tilt,terrace,light,
         vx,vz,vy,flight,floor,spin:(random()-.5)*8,axis:random()-.5,variation:random()})
     }
-    if(!wood){
+    if(!terrace){
       for(let j=0;j<5;j++){
         const step=(h-.39)/2
         const base=[0,.17,.17+step,h-.22,h-.087][j]
@@ -57584,24 +57711,46 @@ function breakables(parent,level,maps,random){
         }
       }
     }else{
-      const a=slot%2?.28:-.24
-      for(let k=0;k<4;k++){
-        const b=a+k*PI/2,dx=sin(b),dz=cos(b)
-        for(let j=0;j<7;j++){
-          add(1,.577*dx,.106+j*.2,.577*dz,1.19,.194,.065,b,0,0,.82+random()*.26)
-        }
-        for(const y of [.107,h-.117]){
-          add(2,dx*.638,y,dz*.638,1.342,.111,.066,b)
-          for(const d of [-.51,.51])add(3,dx*.684+dz*d,y,dz*.684-dx*d,.048,.045,.02,b)
-        }
-        add(1,dx*.643,h*.49,dz*.643,1.614,.148,.073,b,k%2?.807:-.807)
-        add(2,dx*.59+dz*.59,h*.5,dz*.59-dx*.59,.103,h-.019,.103,b)
+      // The walls, paving, approach steps and their brass inlays all use
+      // the original load-bearing footprint. There is no intact mesh behind it.
+      const cols=Math.ceil(o.w/1.49),rows=Math.ceil(o.d/1.32)
+      const dx=o.w/cols,dz=o.d/rows
+      for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+        const x=(i+.5)*dx-o.w/2,z=(j+.5)*dz-o.d/2
+        add(5,x,h-.081,z,dx-.008,.163,dz-.008,0,0,0,.865+random()*.141)
+        if(i!==0&&i!==cols-1&&j!==0&&j!==rows-1)continue
+        const rise=(h-.36)/2
+        add(1,x,.071,z,dx+.022,.159,dz+.022,0,0,0,.82)
+        for(let l=0;l<2;l++)add(1,x,.15+(l+.5)*rise,z,dx-.014,rise-.009,dz-.014,0,0,0,.79+random()*.226)
+        add(5,x,h-.217,z,dx+.05,.113,dz+.057,0,0,0,.93)
       }
-      for(let k=0;k<6;k++){
-        const u=(k-2.5)*.198
-        add(1,sin(a)*u,h-.045,cos(a)*u,1.2,.08,.19,a)
+      const b=o.ramp,n=Math.ceil(h/.155),angle=Math.atan2(b.dx,b.dz)
+      const run=b.run/n,across=Math.ceil(b.width/1.36),step=b.width/across
+      const coord=(d,v)=>[b.x+d*b.dx-o.x-b.dz*v,b.z+d*b.dz-o.z+b.dx*v]
+      for(let i=0;i<n;i++){
+        const hh=(i+.69)*h/n
+        for(let j=0;j<across;j++){
+          const [x,z]=coord((i+.5)*run,(j+.5)*step-b.width*.5)
+          add(1,x,hh*.5-.034,z,step-.005,hh+.01,run+.002,angle,0,0,i%3?.998:.89)
+          add(5,x,hh-.021,z,step+.003,.063,run+.019,angle)
+        }
+        if(!(i%2))for(const s of [-1,1]){
+          const [x,z]=coord((i+.5)*run,s*(b.width/2+.088))
+          add(1,x,hh*.5,z,.22,hh+.15,run*1.98,angle)
+        }
       }
-      for(const d of [-1,1])add(2,cos(a)*.38*d,h,-sin(a)*.38*d,.089,.036,1.31,a)
+      const span=b.dx?o.d:o.w
+      for(const s of [-1,1]){
+        const [u,v]=coord(b.run,s*(span+b.width)*.25)
+        add(3,u,h-.252,v,(span-b.width)*.5,.04,.05,angle)
+        for(const cross of [b.width*.5+.43,span*.5-.42]){
+          const [x,z]=coord(b.run+.173,s*cross)
+          add(1,x,h*.5,z,.57,h+.023,.47,angle)
+          add(5,x,h-.123,z,.773,.224,.56,angle)
+          add(3,x,h-.281,z,.62,.053,.51,angle)
+          add(4,x-.26*b.dx,h*.45,z-.26*b.dz,.116,.186,.056,angle)
+        }
+      }
     }
   }
   const meshes=sets.map(([geo,mat],i)=>{
@@ -57614,20 +57763,22 @@ function breakables(parent,level,maps,random){
     let key=''
     for(const p of props||[]){
       const age=time-p.hitAt
-      key+=p.hp+':'+p.dirX+':'+p.dirZ+':'+(p.goneAt>=0?min(2,age):min(.3,age))+'|'
+      key+=p.hp+':'+p.dirX+':'+p.dirZ+':'+p.chipX+':'+p.chipZ+':'+p.burn+':'+(p.goneAt>=0?min(2,age):min(.3,age))+'|'
     }
     if(key===last)return
     last=key
     for(const [k,m] of meshes.entries()){
       for(const [i,p] of data[k].entries()){
         const o=props?.[p.slot],loose=o&&o.goneAt>=0
-        const age=max(0,time-(o?.hitAt??-10)),t=min(2,age)
+        const age=max(0,time-(o?.hitAt??-10))
+        const dist=o?Math.hypot(p.x-o.chipX,p.z-o.chipZ):0
+        const t=min(2,max(0,age-(p.terrace&&loose?min(.145,.015*dist):0)))
         let {x,y,z,yaw,tilt,roll,light}=p,radial=1,thin=1
         if(loose){
           const flight=min(t,p.flight)
           const bounce=max(0,t-flight)
           const distance=flight+.22*(1-exp(-4*bounce))
-          const push=1+p.variation*1.63
+          const push=(p.terrace?.54:1)*(1+p.variation*1.63)
           x+=(p.vx+o.dirX*push)*distance;z+=(p.vz+o.dirZ*push)*distance
           y=bounce?p.floor+absBounce(bounce,p.vy):max(p.floor,y+p.vy*t-7.85*t*t)
           const rest=min(1,bounce*4.4)
@@ -57635,15 +57786,20 @@ function breakables(parent,level,maps,random){
           tilt=(1-rest)*tilt+rest*p.axis*.26
           roll=(1-rest)*roll+rest*.09*p.axis
           thin=1-.89*rest
-          radial=1-(p.wood?.37:.56)*min(1.0,t*2)
+          radial=1-(p.terrace?.61:.56)*min(1.0,t*2.35)
           light*=o.burn?.24:.68
         }else if(o&&o.hitAt>=0){
           const flash=max(0,1-t*6)
           x+=o.dirX*.118*flash*sin(t*24);z+=o.dirZ*.118*flash*sin(t*24)
           light*=1+.76*flash
-          if(o.hp<(p.wood?17:37)){
-            yaw+=.053*p.axis;light*=.63+.32*p.variation
-            radial-=.024*p.variation;y-=p.variation*.016
+          if(o.hp<o.capacity){
+            const damage=1-o.hp/o.capacity
+            const weight=p.terrace?.45+.55*max(0,1-dist*.26):1
+            yaw+=.113*p.axis*weight*damage;light*=1-(.64-.46*p.variation)*damage
+            radial-=.051*p.variation*damage;y-=p.variation*.058*damage*weight
+            if((k===3||k===4)&&damage>.55&&p.variation>.36){
+              y=max(.034,y-.42*damage);roll+=p.axis*2.71*damage
+            }
           }
         }
         temp.position.set(x,y,z);temp.rotation.set(tilt,yaw,roll,'YXZ')
@@ -57932,7 +58088,7 @@ function roof(parent,x,y,z,width,depth,mat){
 function landmarks(parent,arena,maps,random,kit){
   const {standard,addBatch,surface}=kit
   const garden=arena.id==='garden',peak=arena.id==='summit'
-  const wood=standard(0x783c23,maps.crag)
+  const wood=standard(0x874325,maps.cedar)
   const eaves=standard(0x365364,maps.slate,maps['slate-normal'],.66)
   eaves.side=T.DoubleSide
   const brass=standard(peak?0xdaa04b:0xc19654,null,null,.35);brass.metalness=.68
@@ -58035,21 +58191,6 @@ function landmarks(parent,arena,maps,random,kit){
       const x=sin(a)*17.65,z=cos(a)*17.65
       if(z>2.65)continue
       lamp(x,.41,z,1.27)
-    }
-  }
-  // Inlaid metalwork gives the edge of a ramp and the top of a cover a readable silhouette.
-  for(const d of arena.decks){
-    const b=d.ramp,heading=Math.atan2(b.dx,b.dz)
-    const span=b.dx?d.d:d.w
-    for(const s of [-1,1]){
-      const near=b.width*.5+.43,far=span*.5-.42
-      for(const len of [near,far]){
-        const x=b.x+(b.run+.173)*b.dx-s*b.dz*len,z=b.z+(b.run+.173)*b.dz+s*b.dx*len
-        block(x,d.h*.5,z,.57,d.h+.023,.47,heading)
-        block(x,d.h-.123,z,.773,.224,.56,heading)
-        trim(x,d.h-.281,z,.62,.053,.51,heading)
-        small(x-.26*b.dx,d.h*.45,z-.26*b.dz,.116,.186,.056,heading)
-      }
     }
   }
   for(const batch of [box,trim,lantern,strut,block,small])batch.commit()
@@ -58735,13 +58876,15 @@ function courtyard(parent,arena,maps,isGarden){
   const mat=standard(peak?0xc0e1fc:isGarden?0xffffff:0xc2cbdd,maps.slate,maps['slate-normal'])
   const uv=geo.attributes.uv
   for(let i=0;i<uv.count;i++)uv.setXY(i,(uv.getX(i)-.5)*r*.4,(uv.getY(i)-.5)*r*.4)
+  const support=new Float32Array(arena.covers.length+arena.decks.length).fill(1)
   mat.customProgramCacheKey=()=>arena.id
   mat.onBeforeCompile=shader=>{
+    shader.uniforms.uSupport={value:support}
     shader.uniforms.uLoam={value:isGarden?maps.grass:maps['stone-color']}
     shader.uniforms.uBump={value:isGarden?maps['grass-normal']:maps['stone-normal']}
     const f=n=>Number(n).toFixed(3)
-    const shadows=arena.decks.map(d=>'occlude*=mix(.53,1.,smoothstep(.0,1.56,length(max(abs(p-vec2('+f(d.x)+','+f(d.z)+'))-vec2('+f(d.w/2)+','+f(d.d/2)+'),vec2(0.)))));').join('\n')+
-      arena.covers.map(c=>'occlude*=mix(.49,1.,smoothstep(.0,1.26,distance(p,vec2('+f(c.x)+','+f(c.z)+'))-'+f(c.r)+'));').join('\n')
+    const shadows=arena.decks.map((d,i)=>'occlude*=mix(1.-.47*uSupport['+(i+arena.covers.length)+'],1.,smoothstep(.0,1.56,length(max(abs(p-vec2('+f(d.x)+','+f(d.z)+'))-vec2('+f(d.w/2)+','+f(d.d/2)+'),vec2(0.)))));').join('\n')+
+      arena.covers.map((c,i)=>'occlude*=mix(1.-.51*uSupport['+i+'],1.,smoothstep(.0,1.26,distance(p,vec2('+f(c.x)+','+f(c.z)+'))-'+f(c.r)+'));').join('\n')
     const layer=`
       vec2 p=vec2(vMapUv.x,-vMapUv.y)*5.;
       float r=length(p);
@@ -58760,7 +58903,7 @@ function courtyard(parent,arena,maps,isGarden){
       ${shadows}
       diffuseColor.rgb*=layerColor*clouds*lightEdge*occlude;
     `
-    shader.fragmentShader='uniform sampler2D uLoam;uniform sampler2D uBump;\n'+shader.fragmentShader
+    shader.fragmentShader='uniform float uSupport['+support.length+'];uniform sampler2D uLoam;uniform sampler2D uBump;\n'+shader.fragmentShader
       .replace('#include <map_fragment>',layer)
       .replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps.replace(
         'texture2D( normalMap, vNormalMapUv ).xyz','mix(texture2D(normalMap,vNormalMapUv).xyz,texture2D(uBump,otherUV).xyz,cut)'))
@@ -58768,20 +58911,17 @@ function courtyard(parent,arena,maps,isGarden){
   const floor=surface(parent,geo,mat,0,0,0,false)
   floor.rotation.x=-PI/2
   surface(parent,new T.CylinderGeometry(r,r-.45,8,144),standard(0x5c5343,maps.wall),0,-4.01,0,false)
-}
-function topPlane(parent,x,y,z,w,d,mat,yaw=0,tilt=0){
-  const geo=new T.PlaneGeometry(w,d)
-  const uv=geo.attributes.uv
-  for(let i=0;i<uv.count;i++)uv.setXY(i,(x+uv.getX(i)*w)/4.3,(z+uv.getY(i)*d)/4.3)
-  const m=surface(parent,geo,mat,x,y,z,false)
-  m.rotation.set(-PI/2+tilt,yaw,0,'YXZ')
-  return m
+  return (time,props)=>{
+    for(let i=0;i<support.length;i++){
+      const obj=props?.[i]
+      support[i]=obj?.goneAt>=0?max(.08,1-1.38*(time-obj.goneAt)):1
+    }
+  }
 }
 function stonework(parent,arena,maps,random,isGarden){
   const cube=new T.BoxGeometry()
   const peak=arena.id==='summit'
   const blocks=stoneShader(standard(peak?0xb7c9db:isGarden?0xa9a288:0x757984,maps.wall,maps['wall-normal']))
-  const cap=standard(isGarden?0xede5d0:0xc2c3c4,maps.slate,maps['slate-normal'])
   const copper=standard(0xb5905a);copper.metalness=.63;copper.roughness=.4
   const flare=new T.MeshBasicMaterial({color:isGarden?0xffdda1:0x9fe5ff})
   const rock=standard(0xa6a7a5,maps.crag)
@@ -58811,36 +58951,7 @@ function stonework(parent,arena,maps,random,isGarden){
     masonry(dx*(r+.63),-.19,dz*(r+.63),TWO*(r+.62)/100-.015,.5+.13*random(),.86,a,0,(random()-.5)*.045,random()<.45?grey:warm)
     trim(dx*(r+.26),.079,dz*(r+.26),.047,.048,.29,a)
   }
-  for(const d of arena.decks){
-    const {x,z,h,w,d:depth}=d
-    masonry(x,h*.5-.035,z,w-.14,h-.1,depth-.14)
-    masonry(x,h-.16,z,w,.21,depth)
-    masonry(x,.087,z,w+.14,.21,depth+.13)
-    topPlane(parent,x,h+.003,z,w,depth,cap)
-    const b=d.ramp,n=Math.ceil(h/.155)
-    const angle=Math.atan2(b.dx,b.dz)
-    for(let i=0;i<n;i++){
-      const deep=b.run/n,xx=b.x+b.dx*deep*(i+.5),zz=b.z+b.dz*deep*(i+.5)
-      const hh=(i+.69)*h/n
-      masonry(xx,hh/2-.022,zz,b.width,hh+.01,deep+.003,angle,0,0,i%3===0?0xd9d3ca:0xffffff)
-      topPlane(parent,xx,hh-.015,zz,b.width+.035,deep+.014,cap,angle)
-      if(i%2===0)for(const side of [-1,1]){
-        const v=side*(b.width/2+.088)
-        masonry(xx-b.dz*v,hh*.5,zz+b.dx*v,.22,hh+.15,deep*1.98,angle)
-      }
-    }
-    const a=atanXZ(b.dx,b.dz)
-    const sides=b.dx!==0?depth:w
-    for(const sign of [-1,1]){
-      const v=sign*(sides+b.width)*.25
-      const x0=b.x+b.dx*b.run-b.dz*v,z0=b.z+b.dz*b.run+b.dx*v
-      trim(x0,h-.252,z0,(sides-b.width)*.5,.04,.05,a)
-      for(let j=0;j<7;j++){
-        const s=.044+random()*.13
-        rubble(x0-b.dx*random()*.42,.022,z0-b.dz*random()*.46,s,s*.86,s*1.1,random(),random(),random())
-      }
-    }
-  }
+  // Terraces and stairwells are instanced by breakables().
   // All tall scenery sits behind the reachable floor, away from the sight line.
   for(let i=0;i<32;i++){
     const a=(i+.5)/32*TWO,dx=sin(a),dz=cos(a),rr=r+2.35
@@ -58977,13 +59088,13 @@ async function buildWorld(scene,progress) {
     if(!layouts[id]){
       const parent=new T.Group();scene.add(parent)
       const random=prng(garden?4820:801)
-      courtyard(parent,arena,maps,garden)
+      const shade=courtyard(parent,arena,maps,garden)
       stonework(parent,arena,maps,random,garden)
       const grass=grow(parent,arena,maps,random,{standard,addBatch,pathMask,surface,prng})
       const flags=arena.id==='summit'?[]:pennants(parent,arena,garden)
       const moving=landmarks(parent,arena,maps,random,{standard,addBatch,surface})
       const props=breakables(parent,arena,maps,prng(7137))
-      layouts[id]={parent,grass,flags,moving,props}
+      layouts[id]={parent,grass,flags,moving,props,shade}
     }
     current=layouts[id];current.parent.visible=true;current.grass.mesh.visible=high
     const peak=arena.id==='summit'
@@ -59000,7 +59111,7 @@ async function buildWorld(scene,progress) {
   }
   function update(time,viewDistance=0,props=null){
     if(!current)return
-    current.props(time,props)
+    current.props(time,props);current.shade(time,props)
     // Pulling the camera back on a portrait screen must not turn fighters into fog.
     scene.fog.density=density*Math.min(1,17.4/Math.max(1,viewDistance))
     current.grass.time.value=time;current.moving(time)
@@ -59330,94 +59441,177 @@ function grip(p,id,arm,s,pose){
 return {momentum,grip}
 })();
 
-// ── unarmed-motion.js
-modules["unarmed-motion.js"]=(()=>{
+// ── steel-motion.js
+modules["steel-motion.js"]=(()=>{
 const T=modules["vendor/three.module.js"];
-const {cos,sin,PI,min,max}=Math
+const {STEEL}=modules["brawl.js"];
+const {sin,cos,min,max,PI}=Math
 const {lerp,smoothstep}=T.MathUtils
-const goal=new T.Vector3(),q=new T.Quaternion(),q2=new T.Quaternion(),r=new T.Euler()
-// Slip large weapons onto the back. The target is expressed in spine space,
-// then converted to the hand's parent frame after the two-link arm IK.
-function holster(arm,weapon,spine,shape,weight,secondary){
-  if(!weapon)return
-  const side=secondary?1:-1
-  const short=['saber','foil','twin','scythe','hook','fan'].includes(shape)
-  const fan=shape==='fan'
-  if(!weight)return
-  q.copy(arm.base.quaternion).multiply(arm.mid.quaternion).multiply(arm.end.quaternion).invert()
-  const backX=side*(fan?.19:short?.24:.027)
-  const backY=fan?.32:short&&shape!=='scythe'?.55:.21
-  const z=secondary?-.305:-.251
-  goal.set(0,-arm.len2,0).applyQuaternion(arm.mid.quaternion).add(arm.mid.position)
-  goal.applyQuaternion(arm.base.quaternion).add(arm.base.position).multiplyScalar(-1)
-  goal.x+=backX;goal.y+=backY;goal.z+=z
-  weapon.position.lerp(goal.applyQuaternion(q),weight)
-  q2.setFromEuler(r.set(0,.01,fan?-side*.41:short?-side*(PI-.576):-side*.65,'ZYX'))
-  weapon.quaternion.slerp(q.multiply(q2),weight)
+// Weapon paths in pelvis space. Each row describes the entry, impact and
+// follow-through inclinations, lateral arc, hand height, trunk pitch and step.
+// A zero arc is a thrust. Negative arcs start on the opposite shoulder.
+const paths={
+  draw:[1.89,1.51,1.24,2.13,.14,.33,.15,.19],
+  return:[.88,1.49,2.15,-1.47,.69,.34,.18,.18],
+  cleave:[-.78,1.41,2.32,.37,.91,.39,.33,.29],
+  lift:[2.34,1.42,.19,1.06,.02,.37,.04,.24],
+  backcut:[1.74,1.54,1.91,-2.14,.42,.3,.28,.18],
+  circle:[1.27,1.7,1.5,2.51,.61,.32,.21,.23],
+  thrust:[1.35,1.48,1.31,.04,.37,.31,.29,.27],
+  butt:[1.83,1.77,1.88,-1.86,.19,.3,.28,.17],
+  lunge:[1.,1.61,1.4,.15,.71,.46,.39,.34],
+  hoist:[2.04,1.61,.58,.45,.04,.22,-.085,.27],
+  reverse:[1.16,1.66,1.73,-1.71,.56,.47,.16,.12],
+  sweep:[1.57,1.79,1.97,1.9,.26,.24,.31,.18],
+  skewer:[1.21,1.46,1.65,.21,.47,.29,.36,.33],
+  hook:[.94,1.44,1.85,1.5,.75,.4,.19,.19],
+  inside:[1.91,1.55,1.17,-1.49,.18,.37,.12,.19],
+  reap:[1.48,1.5,1.46,2.12,.34,.44,.28,.25],
+  scoop:[2.24,1.57,.48,-1.32,.16,.3,-.08,.24],
+  turn:[1.78,1.65,1.3,-1.92,.17,.35,.21,.21],
+  moon:[-.69,1.48,2.41,1.56,.86,.52,.33,.27],
+  chop:[.46,1.44,2.16,1.26,.66,.29,.25,.16],
+  smash:[-.52,1.66,2.47,.38,.76,.35,.49,.21],
+  pry:[2.07,1.59,.49,1.33,.12,.29,-.06,.21],
+  broad:[.86,1.42,1.56,2.54,.48,.41,.26,.16],
+  split:[-.86,1.56,2.32,.16,.87,.39,.4,.31],
+  right:[.6,1.55,1.92,1.76,.66,.41,.21,.174],
+  left:[1.81,1.6,.81,1.58,.114,.34,.17,.23],
+  shears:[.37,1.55,2.1,1.77,.67,.417,.33,.24],
+  scissors:[2.24,1.39,.38,1.11,.04,.32,.034,.23],
+  sidetwin:[1.14,1.73,2.,-2.27,.39,.33,.29,.232],
+  splitwin:[1.68,1.58,1.31,-.84,.42,.42,.19,.17],
+  prong:[1.93,1.61,1.44,.14,.13,.412,.16,.21],
+  rake:[1.38,1.78,2.22,1.47,.55,.49,.24,.11],
+  fork:[2.08,1.47,.35,.38,.086,.3,.02,.26],
+  plunge:[-.35,1.79,2.27,.33,.76,.55,.38,.327],
+  hammer:[.62,1.67,1.93,1.49,.73,.45,.23,.166],
+  backmaul:[1.53,1.61,2.04,-1.96,.28,.4,.33,.23],
+  crush:[-.931,1.54,2.69,.13,.934,.44,.47,.23],
+  hammerup:[2.61,1.32,.11,1.06,-.031,.382,-.09,.21],
+  quake:[1.75,1.86,2.26,2.22,.19,.34,.32,.19],
+  fanright:[1.51,1.68,1.15,2.12,.16,.425,.17,.216],
+  fanleft:[.113,1.44,2.02,1.52,.766,.369,.143,.203],
+  fanpair:[.272,1.47,2.21,1.52,.86,.43,.305,.301],
+  fanrise:[2.29,1.27,-.32,1.69,.089,.42,-.141,.267],
+  turnfan:[1.86,1.42,.85,-2.41,.295,.46,.11,.21],
+  fanarc:[1.37,1.66,1.1,-.97,.41,.44,.23,.17],
+  staffpoke:[1.91,1.36,1.46,.11,.23,.312,.17,.205],
+  staffhead:[-.54,1.68,2.44,-.41,.882,.49,.326,.27],
+  polelift:[2.17,1.44,.362,-.68,.094,.36,-.03,.22],
+  flash:[2.11,1.63,1.04,1.71,.18,.38,.206,.143],
+  rise:[2.19,1.32,.057,-1.131,.109,.346,-.055,.258],
+  scythe:[1.39,1.62,1.55,2.34,.38,.34,.228,.26],
+  sunset:[-.72,1.633,2.365,-1.144,.722,.47,.276,.3],
+  sickle:[.53,1.71,2.06,1.76,.736,.48,.191,.22],
+  pull:[1.11,1.3,.713,-1.73,.53,.44,-.131,.22],
+  reaphigh:[2.486,1.27,.04,1.75,.093,.37,.038,.263],
+  fang:[-.652,1.39,2.17,.69,.91,.401,.356,.282],
+  hookpull:[.854,1.5,1.174,-1.21,.71,.449,-.115,.189],
+  cutup:[2.31,1.52,.6,1.554,.121,.34,-.14,.238],
+  crescent:[1.21,1.43,1.66,2.64,.52,.37,.277,.27],
+  fell:[-.65,1.66,2.397,1.39,.9,.523,.407,.28]
 }
-// Transitional phases are driven by simulation time, including in the replay.
-// Hands are targeted in pelvis space when striking to keep the knuckles on the
-// attack line as the shoulders and trunk wind in opposite directions.
-function readyHands(f,prep,hit,follow,guard,time,run){
-  const a=f.action?.bare?f.action:null,kind=a?.profile
-  const w=a?1:f.unarmed??(f.close?1:0)
-  if(!w&&!a)return null
-  const lead=a?.hand||1
-  const power=a?.heavy?1.13:1
-  const kick=kind==='kick',upper=kind==='upper',shoulder=kind==='shoulder',hook=kind==='hook'
-  const split=a?.style??(f.spec.role==='melee'?1:f.spec.role==='mage'?2:0)
-  const impact=a?hit:0,wind=a?prep:0
-  const sway=sin(time*6.2)*.012*(1-run)
-  const counter=a?.kind==='R'
-  const turn=-.313+lead*(.436*wind-impact*(hook?.96:upper?.731:.511)*power-.21*follow)
-  const pitch=.113+guard*.141+.038*wind+(kick?-.447:upper?-.147:shoulder?.687:.143)*impact
-  const drop=.124+(upper?.15:.04)*wind+(shoulder?.102:kick?-.068:upper?-.081:.034)*impact
-  return {w,lead,impact,wind,follow,kind,kick,upper,shoulder,hook,guard,split,counter,sway,turn,pitch,drop}
+const supports=new Set(['pole','staff','axe','hammer','trident','longhook'])
+const axis=new T.Vector3(0,1,0),twist=new T.Quaternion()
+const centre=new T.Vector3(),elbow=new T.Vector3(),q=new T.Quaternion(),q2=new T.Quaternion(),euler=new T.Euler()
+function steelPose(f,time,run,guard){
+  const a=f.action?.weapon?f.action:null
+  const w=a?1:f.readySteel??(f.close?1:0)
+  if(!w||!f.hp||f.driveTime||f.dash||f.launch||f.down||f.charge||f.action&&!a)return null
+  const kit=STEEL[f.id],dual=['dual','fans'].includes(kit.grip),pole=supports.has(kit.grip)
+  const move=a?paths[a.profile]:null
+  const lead=a?.hand||-1,side=lead*(move?.[3]<0?-1:1)
+  const beat=a?min(1,a.t/a.wind):0
+  const recovery=a?max(0,(a.t-a.wind)/(a.total-a.wind)):0
+  const wind=smoothstep(beat,0,.465)*(1-smoothstep(beat,.465,1))
+  const through=smoothstep(recovery,0,.39)
+  const relax=1-smoothstep(recovery,.31,.978)
+  const sweep=smoothstep(beat,.465,1)
+  const impact=sweep*relax
+  const carry=impact*through
+  const exert=move?.[3]||0
+  const base=pole?-.193:dual?-.055:-.284
+  const turn=base+side*((.317+.114*Math.abs(exert))*wind-(.229+.102*Math.abs(exert))*impact-.359*carry)
+  const pitch=.115+.064*guard+(move?move[6]*impact:0)-wind*(a?.heavy?.168:.044)
+  const drop=.119+.082*guard+wind*(a?.kind==='E'?.183:.073)+impact*(a?.kind==='E'?-.079:.023)
+  const sway=side*(.06*wind-.07*impact)+.009*sin(time*4.68)*(1-run)
+  const step=move?move[7]*impact:0
+  return {a,move,kit,w,lead,dual,pole,wind,impact,carry,through,guard,step,sway,turn,pitch,drop,run}
 }
-function armTarget(c,s,spine,position,elbow,orientation){
-  const {w,lead,impact:m,wind:t,upper,shoulder,hook,kick,guard:g,split,follow,kind}=c
-  const isLead=lead===s
-  let x=s*(.166+.012*s+.034*(split===1)-.047*g),y=.58+.061*s+.094*g+c.sway
-  let z=.312+.082*s+.049*g+Number(split===2)*.053
-  let twist=-.29*s,tip=.46
-  if(kick){
-    x+=s*.238*m;z-=.25*m;y-=.175*m
-  }else if(shoulder){
-    x+=s*.019*t;y-=.356*m;z-=.29*m
-    if(isLead)y+=.236*m
-  }else if(kind&&isLead){
-    const fromY=upper?.029:hook?.374:.498
-    x+=s*(hook?.331:.099)*t;y=lerp(y,fromY,t);z-=.172*t
-    const cross=kind==='cross'
-    x=lerp(x,hook?-.098*s:cross?.014:.007*s,m)
-    y=lerp(y,upper?.816+.15*follow:hook?.623:.62,m)
-    z=lerp(z,hook?.697:upper?.684:.886,m)
-    twist+=s*(upper?1.42:hook?.216:-.79)*m
-    tip+=m*(upper?-.485:1.04)
-  }else if(kind){
-    x+=s*.063*m;y+=.072*m;z-=.182*m
+function readyGrip(c,arm,spine,position,pole,orientation,weapon){
+  const s=arm.s,{a,move,kit,wind,guard:g,dual,pole:long,impact:m,carry:t,w}=c
+  const side=-s
+  const active=a&&(s===-1&&!dual||dual&&(a.hand===s||!a.hand))
+  const hook=kit.grip==='hook'||kit.grip==='longhook'
+  const fans=kit.grip==='fans'
+  let x=s*(dual?.356:long?.184:.249),y=(long?.197:fans?.405:.231)+kit.bias+c.sway
+  let z=(long?.365:.382)-c.run*.108
+  let yaw=dual?s*(fans?1.13:.81):long?-1.27:-.67,tilt=fans?.69:long?.54:.689,roll=kit.bias
+  if(long){x-=.037;y+=.061;z-=.064}
+  if(s>0&&!dual&&!long){x=.251;y=.46;z=.307;yaw=-.48;tilt=.641}
+  if(g){
+    x=lerp(x,dual?s*.231:long?s*.263:s*.186,g)
+    y=lerp(y,dual?.242+s*.092:.29,g);z=lerp(z,.435+s*.039,g)
+    yaw=lerp(yaw,dual?-s*1.081:long?1.566:1.14,g)
+    tilt=lerp(tilt,fans?.653:long?1.349:.95,g);roll+=s*.31*g
+  }
+  if(active){
+    const [opening,contact,exit,arc,high,mid]=move
+    const reverse=arc<0,sign=reverse?-s:s,poke=Math.abs(arc)<.24&&opening>.8
+    const both=dual&&!a.hand
+    const bias=both?s*(a.kind==='X'?.15:.213):0
+    const hookBias=hook?-.256:0
+    const exitX=reverse&&dual?s*.511:-sign*(long?.21:.313)
+    const startX=poke?-.296:sign*(Math.abs(arc)>.72?.523:.225)
+    const drive=(rest,from,hit,finish)=>rest+(from-rest)*wind+(hit-rest)*m+(finish-hit)*t
+    x=drive(x,startX,s*(both?.19:.073)+hookBias*.385,exitX)
+    y=drive(y,high,mid+bias+kit.bias*.4,mid+.34*cos(exit)+bias)
+    z=drive(z,poke?-.092:opening<0?.117:.203,long?poke?.65:.561:.63,both?.46:.39)
+    yaw=drive(yaw,s*arc,side*(both?.406:.114)+hookBias,reverse&&dual?s*1.84:-s*arc*.76)
+    tilt=drive(tilt,opening,contact+bias*(both?1.95:1),exit)
+    roll=drive(roll,-s*arc*.33,hook?-.43:fans?s*.81:long?.26:1.077*side,-s*.826)
+  }else if(a){
+    x+=s*.146*m;z-=.25*m;y+=.22*wind
+    if(dual){yaw+=s*.29*m;tilt+=.37*m;z+=.144*m}
   }
   q.copy(spine.quaternion).invert()
-  position.lerp(goal.set(x,y,z).applyQuaternion(q),w)
-  elbow.lerp(goal.set(s*(hook&&isLead?.96:.61),-.88+(isLead&&hook?.74*m:0),-.4),w)
-  q2.setFromEuler(r.set(tip,-s*(.314-.27*m),twist,'YXZ'))
-  orientation.slerp(q.multiply(q2),w)
-}
-function legTarget(c,s,position,pole,orientation){
-  if(!c.kick)return
-  const {wind:t,impact:m,follow:h}=c
-  if(s===-1){
-    const lift=max(m,t,.61*h)
-    position.lerp(goal.set(-.212+.196*m,-.315+.439*m,.284+.623*m),lift)
-    pole.lerp(goal.set(-.24,.97,.79),lift)
-    orientation.slerp(q.setFromEuler(r.set(-.59-.48*m,-.04,-.47*m,'YXZ')),lift)
+  // Roll about the long axis only. Rolling in world Z would turn the point away from the contact.
+  q2.setFromEuler(euler.set(tilt,yaw,0,'YXZ')).multiply(twist.setFromAxisAngle(axis,roll))
+  if(s>0&&long){
+    // Put the free hand on the same physical haft as the principal wrist.
+    // Offset from the actual constrained hilt to prevent detached grips.
+    const distance=kit.grip==='hammer'?-.224:kit.grip==='axe'?-.234:-.308
+    centre.set(0,distance,0)
+    spine.worldToLocal(weapon.localToWorld(centre))
+    if(centre.distanceTo(arm.base.position)>.645){
+      centre.set(0,-distance*.82,0)
+      spine.worldToLocal(weapon.localToWorld(centre))
+    }
+    position.lerp(centre,w)
+    weapon.getWorldQuaternion(q2)
+    spine.getWorldQuaternion(q).invert()
+    orientation.slerp(q.multiply(q2),w)
   }else{
-    position.z-=.25*m;position.x+=.052*m
-    orientation.slerp(q.setFromEuler(r.set(.045,1.31,0,'YXZ')),m)
+    position.lerp(centre.set(x,y,z).applyQuaternion(q),w)
+    orientation.slerp(q.multiply(q2),w)
   }
+  if(arm.offhand){
+    arm.offhand.rotation.x*=1-w;arm.offhand.rotation.y*=1-w;arm.offhand.rotation.z*=1-w
+    arm.offhand.scale.setScalar(lerp(arm.offhand.scale.x,1,w))
+  }
+  pole.lerp(elbow.set(s*.8,-.81+.34*wind,-.37),w)
+}
+function bladeStep(c,s,position,pole,orientation){
+  if(!c.a)return
+  const front=s===-c.lead
+  position.z+=c.step*(front?.64:-.37)
+  position.x+=s*.058*c.impact
+  pole.x+=s*.079*c.wind
+  orientation.slerp(q.setFromEuler(euler.set(.079*c.carry,s*(front?.16:.71),0,'YXZ')),c.impact)
 }
 
-return {holster,readyHands,armTarget,legTarget}
+return {steelPose,readyGrip,bladeStep}
 })();
 
 // ── choreography.js
@@ -59547,13 +59741,13 @@ const {sin,PI,min,max,cos}=Math
 const lerp=(x,y,u)=>x+(y-x)*u
 const smoothstep=(t,a,b)=>{t=min(1,max(0,(t-a)/(b-a)));return t*t*(3-2*t)}
 function castMotion(f,id,time){
-  if(!f.id||!f.hp||f.down||f.launch||f.dash||f.action?.bare||f.close&&!f.driveTime)return null
+  if(!f.id||!f.hp||f.down||f.launch||f.dash||f.action?.weapon||f.close&&!f.driveTime)return null
   const charge=!!(f.charge||f.airQueue)
   const tag=f.charge?.seq[0]||f.airQueue?.[0]||f.action?.kind||f.castKey
   const c=CASTS[id]?.[tag]
   if(!c||(!charge&&!f.castFlash&&!f.action))return null
   const n=charge?(f.charge?.seq?.length||1):f.castTier||1
-  const body=f.action&&!f.action.bare
+  const body=f.action&&!f.action.weapon
   const t=body?(f.action.t-f.action.wind)/(f.action.total-f.action.wind):charge?-1:1-min(1,f.castFlash/.32)
   const recovery=max(0,t)
   const q=f.charge
@@ -59633,11 +59827,12 @@ function bladeWake(root,weapon,id,color,secondary=false){
   const high=id==='twin'&&secondary?.736:edgeHeight(id)+(id==='fan'?.035:.108)
   const low=id==='fan'?high*.48:high*.67
   let previous=-Infinity,size=0,head=0
-  return (time,active,clear)=>{
+  return (time,active,clear,physical=false)=>{
+    mat.opacity=physical?.92:.83
     if(clear||time<previous-.0001||time-previous>.14)size=0
     if(time===previous&&!clear)return
     previous=time
-    const lifespan=active>.82?.121:.103
+    const lifespan=physical?.148:active>.82?.121:.103
     while(size&&time-points[(head+count-size+1)%count].at>lifespan)size--
     if(!size&&!active){ribbon.visible=false;return}
     if(active>.01){
@@ -59649,7 +59844,7 @@ function bladeWake(root,weapon,id,color,secondary=false){
       next.b.set(id==='saber'||id==='twin'?.082:0,high,0).applyMatrix4(weapon.matrixWorld)
       next.at=time
       const jump=last.b.distanceTo(next.b)
-      if(size&&jump>1.91)size=0
+      if(size&&jump>(physical?2.78:1.91))size=0
       next.alpha=active*(size?min(1,jump/max(.01,time-last.at)/6.7):.73)
       size=min(count,size+1)
     }
@@ -59660,7 +59855,7 @@ function bladeWake(root,weapon,id,color,secondary=false){
       const p=points[(head+count-i)%count],a=p.alpha*max(0,1-(time-p.at)/lifespan)**1.27
       v.copy(p.a).applyMatrix4(inverse);xyz.setXYZ(2*i,v.x,v.y,v.z)
       v.copy(p.b).applyMatrix4(inverse);xyz.setXYZ(2*i+1,v.x,v.y,v.z)
-      rgba.setXYZW(2*i,swatch.r,swatch.g,swatch.b,.023*a)
+      rgba.setXYZW(2*i,swatch.r,swatch.g,swatch.b,(physical?.094:.023)*a)
       rgba.setXYZW(2*i+1,.48+swatch.r*.52,.48+swatch.g*.52,.48+swatch.b*.52,.854*a)
     }
     geom.setDrawRange(0,(size-1)*6)
@@ -61413,7 +61608,7 @@ modules["characters.js"]=(()=>{
 const T=modules["vendor/three.module.js"];
 const {v,joint,PI,TAU,costumeShader,aimChain}=modules["forge.js"];
 const {momentum,grip}=modules["motion.js"];
-const {armTarget,legTarget,holster,readyHands}=modules["unarmed-motion.js"];
+const {readyGrip,bladeStep,steelPose}=modules["steel-motion.js"];
 const {castMotion,channel}=modules["choreography.js"];
 const {bladeWake,edgeHeight}=modules["weapon-motion.js"];
 const {guardian}=modules["spirit.js"];
@@ -61462,9 +61657,9 @@ function makeMagic(arm,hips,base,p,weapon){
   const spirit=guardian(base,p)
   const update=(f,time,dt,reset)=>{
     const list=f.charge?.seq||f.airQueue||''
-    const level=list.length,flashing=!!f.castFlash&&!f.action?.bare
+    const level=list.length,flashing=!!f.castFlash&&!f.action?.weapon
     const key=list[0]||f.castKey
-    g.visible=!f.close&&!f.action?.bare&&!!(level||flashing)&&!!f.hp&&!(f.id==='taren'&&f.castKey==='X'&&flashing)
+    g.visible=!f.close&&!f.action?.weapon&&!!(level||flashing)&&!!f.hp&&!(f.id==='taren'&&f.castKey==='X'&&flashing)
     if(halo)halo.visible=g.visible
     if(g.visible){
       const size=(level||f.castTier||1)
@@ -61519,7 +61714,7 @@ function makeMagic(arm,hips,base,p,weapon){
       outer.material.opacity=strength?.97:.51
       seal.visible=!!strength
     }
-    update.power=spirit(time,dt,f.hp&&!f.action?.bare&&!f.close&&(f.action?.kind==='F'||level>=3||f.castTier>=3&&f.castFlash>0||burst>=2||f.winner)?1:0,reset,f.yaw,f.motion?.[11])
+    update.power=spirit(time,dt,f.hp&&!f.action?.weapon&&!f.close&&(f.action?.kind==='F'||level>=3||f.castTier>=3&&f.castFlash>0||burst>=2||f.winner)?1:0,reset,f.yaw,f.motion?.[11])
   }
   update.palm=focus;update.left=left
   return update
@@ -61577,7 +61772,7 @@ function mage(scene,id,maps){
     lastF=f
     const menu=!f.id,air=!f.grounded
     const gesture=castMotion(f,cfg.weapon,time)
-    const action=f.action,weaponAction=action&&!action.bare&&['Q','E','R'].includes(action.kind)
+    const action=f.action,weaponAction=!!action?.weapon
     const rear=f.dash?f.dashX:f.vx||0,along=f.dash?f.dashZ:f.vz||0
     const speed=hypot(rear,along),sa=sin(f.yaw),ca=cos(f.yaw)
     const side=(rear*ca-along*sa)/max(1,speed),advance=(rear*sa+along*ca)/max(1,speed)
@@ -61615,8 +61810,8 @@ function mage(scene,id,maps){
     const follow=(action?smoothstep(cycle,0,.25)*relax:0)
     const dir=action?.stage===2?-1:1,upcut=action?.kind==='E'
     const flank=action?.kind==='R',strong=action?.heavy
-    const castF=action?.kind==='F'&&!action.bare,blast=action?.kind==='X'&&!action.bare
-    const stancePose=menu?null:readyHands(f,prep,hit,follow,guard,time,run)
+    const castF=action?.kind==='F'&&!action.weapon,blast=action?.kind==='X'&&!action.weapon
+    const stancePose=menu?null:steelPose(f,time,run,guard)
     const hands=stancePose?.w||0
     const drive=f.driveTime?clamp(f.driveTime/({spin:.373,wings:.373,rush:.283,feint:.327}[f.driveStyle]||.3),0,1):0
     const rotation=drive&&['spin','wings'].includes(f.driveStyle)?TAU*smoothstep(1-drive,0,1):0
@@ -61639,7 +61834,7 @@ function mage(scene,id,maps){
     }
     if(stancePose){
       hips.position.z+=hands*(.122*stancePose.impact-.084*stancePose.wind)
-      hips.position.x+=hands*(stancePose.sway+(stancePose.kick?.17*hit:.034*dir*prep))
+      hips.position.x+=hands*(stancePose.sway+.034*dir*prep)
     }
     if(phaseFlip){
       // Rotate the rig around its centre of mass, never its ground shadow.
@@ -61660,7 +61855,7 @@ function mage(scene,id,maps){
     if(stancePose){
       spine.rotation.x=lerp(spine.rotation.x,stancePose.pitch+inertia.lean+.155*run*advance-.246*flash,hands)
       spine.rotation.y=lerp(spine.rotation.y,stancePose.turn+inertia.swivel+.013*breath,hands)
-      spine.rotation.z+=hands*(stancePose.kick?-.34*hit:stancePose.lead*(.118*prep-.103*hit))
+      spine.rotation.z+=hands*(stancePose.lead*(.118*prep-.103*hit))
     }
     if(f.recoil&&flash){
       spine.rotation.y+=flash*(f.sideHit||1)*.38
@@ -61700,10 +61895,10 @@ function mage(scene,id,maps){
         goal.z+=reach;goal.x+=s*.31*gesture.drop
         goal.y+=(lead===s?gesture.knee:0)
       }
-      if(stancePose)legTarget(stancePose,s,goal,pole,orientation)
+      if(stancePose&&!air)bladeStep(stancePose,s,goal,pole,orientation)
       aimChain(leg,goal,pole,orientation)
       const contact=leg.patch
-      contact.visible=!air&&!f.down&&abs(gy-f.y)<.27&&!(s<0&&stancePose?.kick)
+      contact.visible=!air&&!f.down&&abs(gy-f.y)<.27
       contact.position.set(x*scale,gy-f.y+.028,z*scale+.042)
       contact.material.opacity=.76*(1-heel)
     }
@@ -61797,18 +61992,17 @@ function mage(scene,id,maps){
       if(fall||roll)goal.lerp(v(s*.493,-.044,.092),max(fall,sin(roll*PI)))
       pole.set(s*(.55+.24*attack),-.64,-.97)
       orientation.setFromEuler(tmp.set(tip,yaw,twist,'YXZ'))
-      if(stancePose)armTarget(stancePose,s,spine,goal,pole,orientation)
+      if(stancePose)readyGrip(stancePose,arm,spine,goal,pole,orientation,weapon)
       if(!armed&&gesture&&!hands&&!arm.offhand&&['spear','staff','trident','hammer','axe','scythe'].includes(cfg.weapon)){
         const spare=spine.worldToLocal(weapon.localToWorld(fold.set(0,polearm?-.326:-.203,0)))
         if(spare.distanceTo(arm.base.position)<.697)goal.lerp(spare,gesture.weight)
       }
       aimChain(arm,goal,pole,orientation)
-      holster(arm,armed?weapon:arm.offhand,spine,cfg.weapon,hands,!armed)
     }
     if(!menu){
-      const active=hands?0:max((weaponAction||blast)?min(1,.48*prep+hit+follow):0,gesture?max(.24*gesture.weight,gesture.strike):0,tuck*.47,boost*.38,drive?.82:0)
-      wake(time,active,reset&&!f.motion||hands>.6)
-      if(secondWake)secondWake(time,active*.88,reset&&!f.motion||hands>.6)
+      const active=weaponAction?min(1,.31*prep+hit+.42*follow):max(blast?min(1,.48*prep+hit+follow):0,gesture?max(.24*gesture.weight,gesture.strike):0,tuck*.47,boost*.38,drive?.82:0)
+      wake(time,weaponAction&&action.hand===1?0:active,reset&&!f.motion,weaponAction)
+      if(secondWake)secondWake(time,weaponAction&&action.hand===-1?0:active*.88,reset&&!f.motion,weaponAction)
     }
     cape(time,run,side+inertia.sway,fall,max(boost,.34*raise,.65*inertia.trail,.94*tuck))
     magic(f,time,dt,reset)
@@ -62289,7 +62483,7 @@ return {schoolShape,clanBurst,iceWall}
 // ── fire.js
 modules["fire.js"]=(()=>{
 const T=modules["vendor/three.module.js"];
-const {ARENAS,ground}=modules["terrain.js"];
+const {ARENAS,ground,terrainAt}=modules["terrain.js"];
 const {burning}=modules["breach.js"];
 const {cos,sin,PI,min,max,hypot,floor,abs,sqrt}=Math
 const simple=new T.PlaneGeometry(1,1)
@@ -62431,7 +62625,7 @@ class Bonfire{
   event(e){
     const {x,y,z,type,art}=e
     if(type==='debris'){
-      for(let j=0;j<(e.broken?9:2);j++)this.smoke(x+this.random()-.5,y*.56,z+this.random()-.5,e.broken?1.87:.81,.93)
+      for(let j=0;j<(e.broken?(e.terrace?17:9):3);j++)this.smoke(x+this.random()-.5,y*.56,z+this.random()-.5,e.broken?(e.terrace?2.95:1.87):.81,.93)
       if(!e.fiery||!e.broken)return
       this.soot(x,0,z,e.radius*2.55)
     }else if(!burning(art)||!['impact','wave','meteor','slash','damage'].includes(type))return
@@ -62452,7 +62646,7 @@ class Bonfire{
     if(s.mode==='menu')return
     this.t+=dt
     const level=ARENAS.find(a=>a.id===s.options?.stage)||ARENAS[0]
-    const terrain={...level,covers:s.props?.filter(o=>o.hp)||level.covers}
+    const terrain=terrainAt(level,s.props)
     const now=this.t
     if(dt>0){
       const ids=new Set()
@@ -63185,8 +63379,14 @@ class Sound {
       case 'block':play(829,144,.185,1.3);play(4870,1780,.16,.29,2);break
       case 'clash':play(6680,1300,.47,.71,5);play(1120,188,.23,.85);break
       case 'strike':
-        play(e.kind==='X'?643:1920,147,.142,.54)
-        if(e.heavy)play(418,112,.24,.63,2,.028)
+        if(e.art==='brenn'||e.art==='oron'){
+          play(575,82,.197,.84,3);play(1670,332,.187,.39,3,.026)
+        }else if(['ivo','reigar','mira'].includes(e.art)){
+          play(1673,268,.143,.61);play(2237,530,.097,.40,2,.034)
+        }else{
+          play(630,e.heavy?2390:4360,.139,.66);play(3400,331,.156,.41,2,.024)
+          if(e.hand===0)play(4720,452,.162,.52,3,.052)
+        }
         break
       case 'slash':
         play(570,e.heavy?2170:4850,.13,.86)
@@ -63257,8 +63457,8 @@ modules["main.js"]=await (async ()=>{
 const T=modules["vendor/three.module.js"];
 const {Duel,DEFAULTS,FIGHTERS}=modules["simulation.js"];
 const {Journey}=modules["journey.js"];
-const {beginLesson,reviewLesson}=modules["lessons.js"];
-const {ARENAS}=modules["terrain.js"];
+const {beginLesson,reviewLesson,LESSONS}=modules["lessons.js"];
+const {ARENAS,terrainAt}=modules["terrain.js"];
 const {makeInputs}=modules["bindings.js"];
 const {GameUI}=modules["ui.js"];
 const {FightTape}=modules["replay.js"];
@@ -63323,19 +63523,27 @@ function resize(){
   renderer.setSize(innerWidth,innerHeight,false)
   camera.updateProjectionMatrix();if(review.active)framePanel();else frameControls();dirty=true
 }
-function start(type=config.type,boon=null,drill=undefined,invite=null){
+function start(type=config.type,boon=null,drill=undefined,invite=null,example=null){
   if(!ready)return
   const keep=type==='practice'&&s.practice&&s.mode!=='menu'
   const keepLesson=keep&&drill===undefined
   const unit=keepLesson?s.lesson?.index:drill
   const dummy=keepLesson?s.dummy:'still',slowed=keepLesson?s.slow:false
-  reset();tape.clear();autoDetail.idle();sound.unlock()
+  reset();tape.clear();autoDetail.idle()
+  if(!example)sound.unlock()
+  else{
+    const audioReady=()=>{
+      window.removeEventListener('keydown',audioReady);window.removeEventListener('pointerdown',audioReady)
+      if(s.mode==='playing')sound.unlock()
+    }
+    window.addEventListener('keydown',audioReady);window.addEventListener('pointerdown',audioReady)
+  }
   if(type==='trial'){
     if(!boon)journey=new Journey(config)
     journey.begin(duel,boon)
   }else{
     const challenge=type==='duel'?(invite||(s.mode!=='menu'&&s.options.challenge)||null):null
-    journey=null;duel.start({...config,...challenge?.rules,type,challenge,
+    journey=null;duel.start({...config,...(example||(keep?{hero:s.options.hero,stage:s.options.stage}:null)),...challenge?.rules,type,challenge,
       rival:Number.isInteger(unit)?'auto':challenge?.rules.rival??config.rival})
     if(s.practice){
       duel.setDummy(dummy)
@@ -63452,8 +63660,14 @@ const review=new ReplayView(ui,tape,{
 })
 const invitations=new ChallengeView(ui,match=>start('duel',null,undefined,match))
 function showIncoming(){
-  if(s.mode!=='menu'||ui.setupOpen||ui.helpOpen||ui.modesOpen||!location.hash.startsWith('#duel='))return
-  invitations.open(config,null,location.hash)
+  if(s.mode!=='menu'||ui.setupOpen||ui.helpOpen||ui.modesOpen)return
+  if(location.hash.startsWith('#duel=')){invitations.open(config,null,location.hash);return}
+  // Shared training links do not overwrite a saved fighter or difficulty.
+  const lesson=location.hash.match(/^#lesson=(steel|breach|terrace)$/)?.[1]
+  if(lesson){
+    const hero={steel:'taren',breach:'kael',terrace:'brenn'}[lesson]
+    start('practice',null,LESSONS.findIndex(q=>q.id===lesson),null,{hero,stage:'garden'})
+  }
 }
 window.addEventListener('hashchange',()=>{if(ready)showIncoming()})
 sound.onUnavailable=()=>{
@@ -63574,7 +63788,7 @@ function paint(dt,view=s){
   if(rig.snap&&!review.active)frameControls()
   rig.update(s,dt,reduced)
   // Rewinding restores the support that was under a fighter's boots at the time.
-  const floor=review.active&&s.props?{...duel.arena,covers:s.props.filter(o=>o.hp>0)}:duel.arena
+  const floor=review.active?terrainAt(duel.arena,s.props):duel.arena
   for(const [key,obj] of Object.entries(actors))obj.root.visible=key===s.player.id||key===s.enemy.id
   for(const f of [s.player,s.enemy]){
     const actor=actorFor(f.id)
