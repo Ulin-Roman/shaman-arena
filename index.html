@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="theme-color" content="#10151a">
     <title>SAMURAI ARENA · Арена самураев</title>
-    <meta name="application-version" content="0.8.0">
+    <meta name="application-version" content="0.8.1">
     <meta name="description" content="Арена самураев — браузерная 3D-дуэль. Выбери самурая, освой технику клана и пройди три арены. Играй против ИИ или вдвоём за одной клавиатурой.">
     <meta property="og:type" content="website">
     <meta property="og:title" content="SAMURAI ARENA · Арена самураев">
@@ -55164,44 +55164,20 @@ function suddenFighter(owner,id){
   f.hp=f.maxHp=1
   return f
 }
-// Test a fan of landing sites against the current ruins. Prefer a clear
-// approach in front of the survivor, away from the rim and from pillars.
+// For a circular floor R the greatest horizontal separation is R + |p|.
+// All three maps have a clear outer rim. Lock the target at the instant
+// of the knockout rather than chasing the runner with a moving landing site.
 function entrance(arena,p,round){
-  const safe=(x,z)=>{
-    if(hypot(x,z)>arena.radius-.64)return false
-    for(const o of arena.covers)if(hypot(x-o.x,z-o.z)<o.r+.71)return false
-    const y=ground(arena,x,z)
-    for(const s of [-.51,.51]){
-      if(abs(ground(arena,x+s,z)-y)>.31||abs(ground(arena,x,z+s)-y)>.31)return false
-    }
-    return true
-  }
-  let best=null,score=-Infinity
-  const aim=p.yaw+sin(round*2.7)*.44
-  for(const distance of [7.6,6.3,9.2,5.1,10.6])for(let i=0;i<32;i++){
-    const a=aim+i*TAU/32,x=p.x+sin(a)*distance,z=p.z+cos(a)*distance
-    if(!safe(x,z))continue
-    const y=ground(arena,x,z),candidate={x,y,z}
-    const rank=2.7*cos(a-aim)-.41*abs(distance-7.6)-.09*hypot(x,z)-.94*abs(p.y-y)
-      +(lineClear(arena,p,candidate)?4:0)+.65*abs(sin(a))
-    if(rank<=score)continue
-    score=rank;best=candidate
-  }
-  const to=best||{x:0,y:0,z:0}
-  const a=bearing(p,to),sign=round%2?1:-1
-  let from=to
-  find:for(const d of [4.1,3.05,1.86])for(const offset of [.56,-.56,0,1.15,-1.15,1.52,-1.52]){
-    const b=a+offset*sign,x=to.x+sin(b)*d,z=to.z+cos(b)*d
-    if(!safe(x,z))continue
-    const y=ground(arena,x,z)
-    let clear=true
-    for(let i=1;i<64;i++){
-      const u=i/64
-      if(ground(arena,mix(x,to.x,u),mix(z,to.z,u))>mix(y,to.y,u)+8.4*u*(1-u)-.09){clear=false;break}
-    }
-    if(clear){from={x,y,z};break find}
-  }
-  return {from,to,age:0,duration:.91}
+  const radius=arena.radius,d=hypot(p.x,p.z)
+  const angle=d>1e-8?atan2(-p.x,-p.z):p.yaw+(round-1)*2.39996323
+  const nx=sin(angle),nz=cos(angle)
+  const x=nx*radius,z=nz*radius
+  const to={x,z,y:ground(arena,x,z)}
+  // Cross the boundary from an elevated, slightly oblique takeoff outside
+  // the playable disk. The entire arc is outside the disk until touchdown.
+  const side=round%2?1:-1
+  const from={x:x+nx*1.35+nz*side*3.1,z:z+nz*1.35-nx*side*3.1,y:to.y+1.79}
+  return {from,to,age:0,duration:.85}
 }
 const STATIONS=[18,42,68,94,122]
 const routeZone=distance=>distance<52?'Кедровый тракт':distance<104?'Мост духов':'Храм рассвета'
@@ -55225,7 +55201,7 @@ function fresh(options) {
   return {mode:'menu',time:0,totalTime:0,remaining:options.duration||Infinity,round:1,wins:[0,0],target:teams?2:options.wins,teams,
     options:{...options},player,enemy,walls:[],projectiles:[],telegraphs:[],hits:0,damage:0,longest:0,rivalHits:0,rivalDamage:0,rivalLongest:0,roundEnd:null,
     freeze:0,roundTime:0,duelId:0,practice:options.type==='practice',dummy:'still',slow:false,inspect:false,lesson:null,intro:0,finishReason:'',pendingEnd:null,path:null,
-    ladder:null,incoming:null,route:null}
+    ladder:null,incoming:null,fallen:null,route:null}
 }
 class Duel {
   constructor(options={}) {
@@ -55313,24 +55289,26 @@ class Duel {
   }
   enterHardcore(){
     const s=this.state,p=s.player
-    // Keep the survivor in place. Start the next exchange with clean inputs
-    // and no delayed damage, temporary effects or projectiles from the last.
-    const {x,z,yaw}=p
-    Object.assign(p,suddenFighter('player',p.id),{x,z,yaw,winner:false,recoil:'',sideHit:0})
-    p.y=p.ground=ground(this.arena,x,z)
+    // Never recreate the survivor. Position, jump, dash and continuous
+    // input carry through the KO. Refill resources as in the original run.
+    p.mana=100
+    for(const key in p.cooldowns)p.cooldowns[key]=0
+    p.venom=p.tickIn=p.chill=p.rooted=0
+    p.close=false
     const e=s.enemy=suddenFighter('enemy',s.ladder[s.round-1])
     e.ai.side=s.round%2?1:-1
     if(s.options.difficulty==='expert')e.ai.guardIn=.72
     const entry=s.incoming=entrance(this.arena,p,s.round)
     const {from,to,duration}=entry
     const dx=to.x-from.x,dz=to.z-from.z,n=hypot(dx,dz)||1
-    Object.assign(e,from,{ground:from.y,grounded:false,vx:dx/duration,vz:dz/duration,
+    Object.assign(e,from,{ground:ground(this.arena,from.x,from.z),grounded:false,vx:dx/duration,vz:dz/duration,
       vy:(to.y-from.y+8.4)/duration,flipX:dx/n,flipZ:dz/n})
     e.yaw=bearing(e,p)
     s.options.rival=e.id
-    s.mode='playing';s.roundEnd=null;s.finishReason='';s.roundTime=0;s.intro=duration
+    s.mode='playing';s.roundEnd=null;s.finishReason='';s.roundTime=0;s.intro=s.round===1?duration:0
     s.freeze=0;s.walls.length=0;s.projectiles.length=0;s.telegraphs.length=0
-    this.contact.length=0;this.events.length=0
+    // Keep the just-emitted hit and scenery events for the HUD and replay.
+    this.contact.length=0
     this.emit('round',e,{text:e.spec.name})
     this.emit('jump',e,{y:from.y+.05})
   }
@@ -55339,16 +55317,16 @@ class Duel {
     const {from,to,duration}=j
     j.age=min(duration,j.age+dt)
     const u=j.age/duration
-    s.time+=dt;s.intro=duration-j.age
+    if(s.fallen)this.settleFighter(s.fallen,dt)
     e.x=mix(from.x,to.x,u);e.z=mix(from.z,to.z,u)
     e.y=mix(from.y,to.y,u)+8.4*u*(1-u)
     e.ground=ground(this.arena,e.x,e.z)
     e.vy=(to.y-from.y+8.4*(1-2*u))/duration
     e.jumpTime=j.age;e.flipTime=clamp((u-.065)/.828,0,1)
-    e.yaw=bearing(e,p);p.yaw=turn(p.yaw,bearing(p,e),dt*6.7)
+    e.yaw=bearing(e,p)
     if(u<1)return
     Object.assign(e,to,{ground:to.y,grounded:true,vx:0,vy:0,vz:0,flipTime:0,flipX:0,flipZ:0,jumpTime:0,landing:.17})
-    s.incoming=null;s.intro=0
+    s.incoming=null;s.fallen=null;s.intro=0
     this.emit('land',e,{y:e.y+.045})
   }
   roundSpawn(){
@@ -55401,8 +55379,6 @@ class Duel {
       if(!s.roundTime)this.nextRound()
       return
     }
-    // The entrance is the same non-interactive beat for both combatants.
-    if(s.incoming){this.arrive(dt);return}
     const chunks=Math.ceil(dt*120)
     for(let i=0;i<chunks&&s.mode==='playing';i++)this.step(dt/chunks,input,second,i===0)
   }
@@ -55410,7 +55386,6 @@ class Duel {
     const s=this.state
     if(s.mode!=='round')return
     if(s.pendingEnd){s.mode=s.pendingEnd;return}
-    if(s.ladder){s.round++;this.enterHardcore();return}
     if(s.route){s.round++;this.roadStretch();return}
     const keep={wins:s.wins,round:s.round+1,totalTime:s.totalTime,hits:s.hits,damage:s.damage,longest:s.longest,
       rivalHits:s.rivalHits,rivalDamage:s.rivalDamage,rivalLongest:s.rivalLongest,
@@ -55440,12 +55415,23 @@ class Duel {
     s.roundEnd=index
     const [one,two]=s.wins.map(v=>v>=s.target)
     s.pendingEnd=s.ladder||s.route?(!a?'defeat':one?'victory':null):one&&two?'draw':one?'victory':two?'defeat':null
+    if(s.ladder&&!s.pendingEnd){
+      // The old enemy finishes falling alongside the new arrival. Only the
+      // last victory or the player's death may pause the run for results.
+      const old=s.fallen=s.enemy
+      old.moving=old.sprinting=old.guarding=false
+      old.vx=old.vz=old.dash=old.barrier=old.parry=old.flipTime=0
+      old.charge=old.action=null;old.airQueue=''
+      s.round++
+      this.enterHardcore()
+      return
+    }
     if(s.route&&index===0){
       s.route.cleared=s.wins[0]
       saveCheckpoint(s.options,s.route.cleared)
     }
-    s.mode='round';s.roundTime=s.pendingEnd?1.65:s.ladder?1.17:s.route?1.43:s.teams?2.45:2.17
-    s.incoming=null
+    s.mode='round';s.roundTime=s.pendingEnd?1.65:s.route?1.43:s.teams?2.45:2.17
+    s.incoming=null;s.fallen=null
     s.freeze=0
     s.telegraphs.length=0;s.projectiles.length=0
     for(const f of [s.player,s.enemy]){
@@ -55462,31 +55448,33 @@ class Duel {
     let time=elapsed*(s.roundTime>(s.pendingEnd?1.27:1.79)?.5:1)
     while(time>1e-9){
       const dt=min(1/120,time);time-=dt;s.time+=dt
-      for(const f of [s.player,s.enemy]){
-        f.hitFlash=down(f.hitFlash,dt);f.castFlash=down(f.castFlash,dt)
-        f.stun=down(f.stun,dt)
-        if(f.action&&(f.action.t+=dt)>=f.action.total)f.action=null
-        translate(this.arena,f,f.knockX*dt,f.knockZ*dt)
-        f.knockX*=exp(-7.3*dt);f.knockZ*=exp(-7.3*dt)
-        if(!f.grounded){
-          f.vy-=20.8*dt;f.y+=f.vy*dt
-          if(f.y<=f.ground){
-            f.vy=0;f.y=f.ground;f.grounded=true;f.launch=false
-            if(!f.hp)this.emit('fall',f,{y:f.y+.04})
-          }
-        }
-        f.down=f.hp?down(f.down,dt):f.grounded?.85:0
+      for(const f of [s.player,s.enemy])this.settleFighter(f,dt)
+    }
+  }
+  settleFighter(f,dt){
+    f.hitFlash=down(f.hitFlash,dt);f.castFlash=down(f.castFlash,dt)
+    f.stun=down(f.stun,dt)
+    if(f.action&&(f.action.t+=dt)>=f.action.total)f.action=null
+    translate(this.arena,f,f.knockX*dt,f.knockZ*dt)
+    f.knockX*=exp(-7.3*dt);f.knockZ*=exp(-7.3*dt)
+    if(!f.grounded){
+      f.vy-=20.8*dt;f.y+=f.vy*dt
+      if(f.y<=f.ground){
+        f.y=f.ground;f.vy=0;f.grounded=true;f.launch=false
+        if(!f.hp)this.emit('fall',f,{y:f.y+.04})
       }
     }
+    f.down=f.hp?down(f.down,dt):f.grounded?.85:0
   }
   step(dt,input,second,first) {
     const s=this.state,p=s.player,e=s.enemy
     if(s.route?.walking){this.travel(dt,input,first);return}
-    const frozen=s.freeze>0
-    const control=this.human2()?second:frozen?{}:this.brain(e,p,dt)
+    const frozen=s.freeze>0,arriving=!!s.incoming
+    const control=this.human2()?second:frozen||arriving?{}:this.brain(e,p,dt)
     this.capture(p,input,first)
     this.capture(e,control,this.human2()?first:true)
     if(frozen){s.freeze=down(s.freeze,dt);return}
+    if(arriving)this.arrive(dt)
     if(s.route?.boss)this.bossBeat(dt)
     s.intro=down(s.intro,dt)
     s.time+=dt;s.totalTime+=dt
@@ -55499,10 +55487,10 @@ class Duel {
       this.distanceMode(f,o)
     }
     this.drive(p,e,input,dt)
-    this.drive(e,p,control,dt)
+    if(!arriving)this.drive(e,p,control,dt)
     const gap=dist(p,e)
     const separation=p.close&&e.close?1.06:1.38
-    if(gap<separation&&abs(p.y-e.y)<1.55){
+    if(!arriving&&gap<separation&&abs(p.y-e.y)<1.55){
       const push=dir(bearing(p,e),(separation-gap)*.51)
       translate(this.arena,p,-push.x,-push.z)
       translate(this.arena,e,push.x,push.z)
@@ -57046,7 +57034,7 @@ const spells=SKILLS.map(k=>'<button class="skill" data-key="'+k.key+'" style="--
   '<div class="hint">'+k.description+'</div></button>').join('')
 const descriptions=()=>[
   ['Кампания','Иди вперёд по дороге до противника. Выиграй бой, чтобы открыть ворота и восстановить здоровье. Прогресс хранится отдельно для каждого героя и уровня сложности. В храме уклоняйся от трёх ударов хранителя.'],
-  ['Хардкор','У всех 1 HP. Победи остальных 11 бойцов подряд на одной арене. Первый прошедший урон смертелен даже через неполный блок. Парирование отражает снаряды. Взаимный нокаут завершает забег поражением.'],
+  ['Хардкор','У всех 1 HP. Победи 11 бойцов подряд. После нокаута продолжай двигаться — следующий соперник сразу запрыгнет на дальний край арены. Первый прошедший урон смертелен даже через неполный блок. Взаимный нокаут означает поражение.'],
   ['Вдали', 'Q → Q → Q усиливает личную атаку бойца. Между нажатиями оставляй меньше 0,43 с. То же работает с E и R. Можно и зажать одну кнопку. Смешай Q, E и R для слияния.'],
   ['Сложность', 'В дуэли оба начинают с 240 HP. Правила затрат, заряда, урона и восстановления одинаковы. Сложный ИИ запоминает приёмы и лучше выбирает момент для защиты.'],
   ['Классы','Маги стреляют дальше и сильнее, но уступают в ближнем бою. Универсалы уверенно сражаются на средней дистанции. У бойцов ближнего боя сильнее удары и длиннее рывок Shift к цели. Снаряды и приём F ограничены радиусом.'],
@@ -57482,7 +57470,7 @@ class GameUI {
       b.resource.style.transform='scaleX('+f.mana/100+')'
       b.resource.parentElement.dataset.level=available(f)
       const far=!atRange(f,fighters[1-i])
-      set(b.status,status(f,i&&local,i&&!local,far))
+      set(b.status,i&&s.incoming?'В прыжке':status(f,i&&local,i&&!local,far))
       b.status.style.color=seq?hex(SCHOOLS[f.id][seq[0]].color):f.sprinting?'#b2ffda':far?'#ffd18d':''
       for(let j=0;j<3;j++){
         const key=seq?.[j]
@@ -57527,7 +57515,7 @@ class GameUI {
         const intro=route.boss?'Хранитель храма':'Бой '+s.round+' · '+e.spec.name
         set(ann,mode==='round'?(s.pendingEnd==='victory'?'Хранитель повержен':s.pendingEnd==='defeat'?s.finishReason:'Ворота открыты'):intro)
       }else if(hard){
-        const result=s.pendingEnd==='victory'?'Все 11 побеждены':s.pendingEnd==='defeat'?s.finishReason:'Дальше · '+(FIGHTERS[s.ladder[s.round]]?.name||'')
+        const result=s.pendingEnd==='victory'?'Все 11 побеждены':s.finishReason
         set(ann,mode==='round'?result:(s.round===s.target?'Последний бой':'Бой '+s.round)+' · '+e.spec.name)
       }else set(ann,s.teams&&mode!=='round'?p.spec.name+' · '+e.spec.name:mode==='round'?(s.roundEnd===-1?'Ничья':s.finishReason+' · '+fighters[s.roundEnd].spec.name):s.path?s.path.level+' · '+s.path.name:'Раунд '+s.round)
     }
@@ -57679,6 +57667,7 @@ class FightTape {
     const frame={at:this.clock,time:s.time,remaining:s.remaining,wins:s.wins.slice(),target:s.target,round:s.round,
       options:this.options,teams:this.teams,route:s.route&&copy(s.route),mode:'playing',practice:false,inspect:true,freeze:s.freeze,
       player:pose(s.player,actors),enemy:pose(s.enemy,actors),
+      fallen:s.fallen&&pose(s.fallen,actors),incoming:s.incoming&&copy(s.incoming),
       walls:s.walls.map(copy),props:s.props?.map(copy),projectiles:s.projectiles.map(copy),telegraphs:s.telegraphs.map(copy),
       events:events.filter(e=>e.type!=='notice'&&e.type!=='round').map(copy)}
     a.push(frame)
@@ -57699,7 +57688,9 @@ class FightTape {
     position=Math.max(0,Math.min(position,this.duration))
     const i=this.index(position),a=list[i],b=list[i+1]||a
     const t=a===b?0:Math.min(1,Math.max(0,(this.origin+position-a.at)/(b.at-a.at)))
-    return {...a,time:mix(a.time,b.time,t),player:blendFighter(a.player,b.player,t),enemy:blendFighter(a.enemy,b.enemy,t),
+    const fallen=a.fallen&&b.fallen?blendFighter(a.fallen,b.fallen,t):a.fallen
+    const incoming=a.incoming&&b.incoming&&a.enemy.id===b.enemy.id?{...a.incoming,age:mix(a.incoming.age,b.incoming.age,t)}:a.incoming
+    return {...a,fallen,incoming,time:mix(a.time,b.time,t),player:blendFighter(a.player,b.player,t),enemy:blendFighter(a.enemy,b.enemy,t),
       walls:effects(a.walls,b.walls,t),projectiles:effects(a.projectiles,b.projectiles,t),telegraphs:effects(a.telegraphs,b.telegraphs,t)}
   }
   // The left boundary is open. Seeking backwards never plays sound.
@@ -60093,7 +60084,14 @@ class ArenaCamera {
     this.snap=true
   }
   update(s,dt,reduced=false) {
-    const {camera:c,center:m}=this, {player:p,enemy:e}=s
+    const {camera:c,center:m}=this, {player:p}=s
+    let e=s.enemy
+    // Reveal the distant edge progressively while the hit is still visible.
+    // The player's real position participates in every camera fit.
+    if(s.fallen&&s.incoming){
+      const t=smoothstep(s.incoming.age,0,.39),old=s.fallen
+      e={x:lerp(old.x,e.x,t),z:lerp(old.z,e.z,t),y:lerp(old.y,e.y,t),ground:lerp(old.ground,e.ground,t)}
+    }
     if(c.view?.enabled)c.clearViewOffset()
     if(s.route?.walking&&!s.inspect){
       // Look down the road while travelling. Keep the hero in the lower
@@ -64985,8 +64983,8 @@ function paint(dt,view=s){
   rig.update(s,dt,reduced)
   // Rewinding restores the support that was under a fighter's boots at the time.
   const floor=review.active?terrainAt(duel.arena,s.props):duel.arena
-  for(const [key,obj] of Object.entries(actors))obj.root.visible=key===s.player.id||key===s.enemy.id
-  for(const f of [s.player,s.enemy]){
+  for(const [key,obj] of Object.entries(actors))obj.root.visible=key===s.player.id||key===s.enemy.id||key===s.fallen?.id
+  for(const f of s.fallen?[s.player,s.fallen,s.enemy]:[s.player,s.enemy]){
     const actor=actorFor(f.id)
     actor.root.visible=true
     actor.update(f,s.time,dt,floor,camera)
