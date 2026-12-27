@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="theme-color" content="#10151a">
     <title>SAMURAI ARENA · Арена самураев</title>
-    <meta name="application-version" content="0.7.0">
+    <meta name="application-version" content="0.8.0">
     <meta name="description" content="Арена самураев — браузерная 3D-дуэль. Выбери самурая, освой технику клана и пройди три арены. Играй против ИИ или вдвоём за одной клавиатурой.">
     <meta property="og:type" content="website">
     <meta property="og:title" content="SAMURAI ARENA · Арена самураев">
     <meta property="og:locale" content="ru_RU">
-    <meta property="og:description" content="Двенадцать самураев, эстафета 2×2, три арены и десять уроков. Сразись с ИИ, посмотри повтор и отправь вызов другу.">
+    <meta property="og:description" content="Двенадцать самураев, кампания с боссом, эстафета 2×2 и Хардкор с 1 HP. Сразись с ИИ, посмотри повтор и отправь вызов другу.">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%239c3021'/%3E%3Cpath d='M16 2a14 14 0 1 1-.01 0M5 8Q16 22 27 8Q24 15 16 16 8 15 5 8ZM9 18q7-3 14 0l3 5-6-2-4 5-4-5-6 2Z M11 17l-1 5m11-5 1 5M16 6l3 4-3 2-3-2z' stroke='%23ffe0a2' fill='none' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E">
     <style>html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#0b141a}
 #duel{--gold:#ffcc90;--paper:#fff6e8;--edge:clamp(20px,4vw,92px);--rim:1px solid #e8dfc34d;position:fixed;inset:0;pointer-events:none;user-select:none;isolation:isolate;color:var(--paper);font:14px/1.45 Arial,sans-serif;font-variant-numeric:tabular-nums}
@@ -933,6 +933,102 @@ select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   .profile .animal{display:none}
 }
 
+
+/* Campaign and last-man-standing controls */
+#routes{display:grid;grid-template-columns:1fr 1.1fr;width:min(100%,305px);gap:8px;margin-top:9px}
+#routes button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;white-space:nowrap;font-size:14px;font-weight:600;letter-spacing:.015em;border:1px solid #e8c79789;background:linear-gradient(112deg,#302c22d9,#131d25d4);color:#ffe5bd;text-shadow:0 2px 6px #030607}
+#routes:not(.ordinary) #hardcore{background:linear-gradient(112deg,#7e251ed6,#311519d9);border-color:#f18a689c;color:#ffe1ce}
+#routes button:hover{filter:brightness(1.3);border-color:#ffe8b9}
+#duel #routes svg{width:21px;height:21px;color:#ffca88}
+#duel #routes:not(.ordinary) #hardcore svg{color:#ff9477}
+#routes small{font-size:10px;color:#ffa082}
+#stage:disabled{cursor:default}
+#duel #stage:disabled svg:last-child{display:none}
+#duel #warmup{margin-top:5px}
+#roster .draftTitle{flex-wrap:wrap}
+#roster #variants{order:3;flex:100%;display:grid;grid-template-columns:repeat(7,auto);width:100%}
+#roster #variants button{height:31px;padding-inline:5px;font-size:clamp(11px,.88vw,14px)}
+#roster #variants [data-mode=hardcore]{color:#ff9e80}
+#hardRule,#roadRule{display:flex;align-items:center;justify-content:center;gap:15px;flex:1;background:linear-gradient(110deg,#5d251e85,#300e1636);border:1px solid #ed815b80;color:#ffe5ce;font-weight:600;line-height:1.35}
+#hardRule b,#roadRule b{font:normal 23px Georgia,serif;color:#ff9c77;white-space:nowrap}
+#roadRule{background:linear-gradient(110deg,#6e52304d,#3f312217);border-color:#e0ba735e}
+#roadRule b{color:#ffd799}
+#slots :is(#hardRule,#roadRule) small{letter-spacing:0;font:normal 11px/1.26 Arial,sans-serif}
+#clock.hard time{font-size:clamp(22px,2.52vw,42px);line-height:1.2}
+#clock.hard small{font-size:clamp(9px,.73vw,13px);color:#ffcf9c}
+#runTrack,#roadGuide{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none}
+#runTrack{top:calc(3.1vh + clamp(70px,5.7vw,98px));display:flex;gap:5px;align-items:center}
+#runTrack i{width:7px;height:7px;transform:rotate(45deg);background:#121d29c4;border:1px solid #ffe6c78c;box-shadow:0 1px 5px #0006}
+#runTrack .cleared{background:#ffcf84;border-color:#ffeabc;box-shadow:0 0 7px #ffbd5b88}
+#runTrack .current{border-color:#ffb298;background:#ad3b24}
+#score:has(.hard) .wins{display:none}
+#roadGuide{top:13%;max-width:90vw;display:grid;gap:4px;text-align:center;padding:8px 38px;background:linear-gradient(90deg,transparent,#081521ad 18% 82%,transparent)}
+#roadGuide strong{font:normal clamp(21px,1.9vw,36px)/1.16 Georgia,serif;color:#fff4dc;white-space:nowrap}
+#roadGuide span{font-size:clamp(12px,.9vw,16px);font-weight:bold;letter-spacing:.07em;color:#ffda99}
+#battle.walking #p2,#battle.walking #p1 .readout{visibility:hidden}
+#battle.walking #skills .skill:not([data-key=Z]){display:none}
+#battle.routeBattle #p2 .topname small{color:#ffce96}
+#duel #battle.routeBattle #announcer{font-size:clamp(18px,2.2vw,38px)}
+#duel #intro .options{margin-top:clamp(15px,3.8vh,45px);margin-bottom:1.15vh}
+@media(max-width:890px),(max-height:780px){
+  #roster .draftTitle{gap:4px}
+  #roster #variants button{height:28px;padding-inline:3px;font-size:11.5px}
+  #hardRule,#roadRule{font-size:12px;gap:8px}
+}
+@media(max-width:620px){
+  #roster #variants{grid-template-columns:repeat(4,1fr)}
+  #roster #variants button{font-size:clamp(10.5px,2.94vw,13px);height:30px}
+  #roster #variants button:last-child{grid-column:span 2}
+  #roster #slots :is(#hardRule,#roadRule){flex:1.33;font-size:11px;gap:6px}
+  #roster #slots :is(#hardRule,#roadRule) b{font-size:15px}
+  #roster #slots :is(#hardRule,#roadRule) small{font-size:9px}
+  #clock.hard time{font-size:19px}
+  #clock.hard small{font-size:7px;letter-spacing:0}
+  #runTrack{gap:4px;top:calc(3.1vh + 55px)}
+  #runTrack i{width:5px;height:5px}
+  #routes{gap:5px}
+  #routes button{gap:4px;font-size:12px;min-height:39px}
+  #duel #routes svg{width:16px;height:16px}
+  #duel #routes small{display:none}
+  #duel #intro .options{margin-top:2.5vh}
+}
+@media(max-width:550px){
+  #intro{top:42%}
+  #routes{width:max(100%,196px);grid-template-columns:1fr 1fr}
+  #duel #start{font-size:13px;gap:4px}
+  #duel #roadGuide{top:15%}
+  #battle:has(.hard) .topname{gap:4px;padding-inline:2px}
+  #battle:has(.hard) .topname strong{font-size:10px}
+}
+@media(max-height:634px) and (min-aspect-ratio:6/5){
+  #roster .draftTitle{flex-wrap:nowrap}
+  #roster h3{display:none}
+  #roster #variants{order:0;flex:1;display:flex;justify-content:space-around}
+  #roster #variants button{font-size:clamp(10px,1.44vw,13px);padding-inline:3px}
+  #roster #draftRules:has([data-field=stage][hidden]) #shuffle{display:flex}
+  #slots :is(#roadRule,#hardRule) small{font-size:10px}
+  #duel #roadGuide{top:14%;padding:5px 25px;gap:2px}
+  #duel #roadGuide strong{font-size:18px}
+  #duel #roadGuide span{font-size:11px}
+  #runTrack{top:calc(1.6vh + 52px)}
+}
+@media(max-height:555px){
+  #duel #intro .options{margin:1.6vh 0 1vh}
+  #duel #routes{margin-top:5px}
+  #routes button{min-height:32px;font-size:12px}
+  #duel #warmup{margin-top:2px}
+  #duel #routes svg{width:17px;height:17px}
+  #duel #intro{top:49%}
+}
+@media(max-height:430px){
+  #duel #intro h1{font-size:min(9vw,13.2vh)}
+  #duel #intro .subtitle{display:none}
+  #duel #intro .options{margin-top:2.1vh}
+  #duel #start{min-height:34px;height:34px}
+  #duel #routes{width:244px}
+  #duel #roadGuide{top:16%}
+  #duel #announcer{top:29%}
+}
 </style>
     <style>body{margin:0;background:#10151a;color:#eee}#world{position:fixed;inset:0;width:100%;height:100%;display:block}#failure{position:fixed;z-index:10000;inset:0;padding:20vh 12vw;background:#10151a;font:20px/1.6 system-ui}</style>
     <style>
@@ -54431,6 +54527,11 @@ function translate(arena,f,dx,dz){
     return true
   }
   let tx=x+dx,tz=z+dz
+  if(arena.bounds){
+    const b=arena.bounds
+    tx=Math.max(-b.width,Math.min(b.width,tx))
+    tz=Math.max(b.front,Math.min(b.back,tz))
+  }
   const ratio=arena.radius/Math.max(arena.radius,Math.hypot(tx,tz))
   tx*=ratio;tz*=ratio
   if(canStep(tx,tz)){f.x=tx;f.z=tz}
@@ -55048,13 +55149,83 @@ function teamsFor(options){
 function localDuel(options){
   return options.type==='versus'||options.type==='relay'&&options.opponent==='local'
 }
+// A run drafts the other eleven fighters once. Do not change the player's
+// saved duel opponent, arena, round length or win target.
+function opposition(hero){
+  const ids=Object.keys(FIGHTERS).filter(key=>key!==hero)
+  for(let i=ids.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1))
+    ;[ids[i],ids[j]]=[ids[j],ids[i]]
+  }
+  return ids
+}
+function suddenFighter(owner,id){
+  const f=fighter(owner,id)
+  f.hp=f.maxHp=1
+  return f
+}
+// Test a fan of landing sites against the current ruins. Prefer a clear
+// approach in front of the survivor, away from the rim and from pillars.
+function entrance(arena,p,round){
+  const safe=(x,z)=>{
+    if(hypot(x,z)>arena.radius-.64)return false
+    for(const o of arena.covers)if(hypot(x-o.x,z-o.z)<o.r+.71)return false
+    const y=ground(arena,x,z)
+    for(const s of [-.51,.51]){
+      if(abs(ground(arena,x+s,z)-y)>.31||abs(ground(arena,x,z+s)-y)>.31)return false
+    }
+    return true
+  }
+  let best=null,score=-Infinity
+  const aim=p.yaw+sin(round*2.7)*.44
+  for(const distance of [7.6,6.3,9.2,5.1,10.6])for(let i=0;i<32;i++){
+    const a=aim+i*TAU/32,x=p.x+sin(a)*distance,z=p.z+cos(a)*distance
+    if(!safe(x,z))continue
+    const y=ground(arena,x,z),candidate={x,y,z}
+    const rank=2.7*cos(a-aim)-.41*abs(distance-7.6)-.09*hypot(x,z)-.94*abs(p.y-y)
+      +(lineClear(arena,p,candidate)?4:0)+.65*abs(sin(a))
+    if(rank<=score)continue
+    score=rank;best=candidate
+  }
+  const to=best||{x:0,y:0,z:0}
+  const a=bearing(p,to),sign=round%2?1:-1
+  let from=to
+  find:for(const d of [4.1,3.05,1.86])for(const offset of [.56,-.56,0,1.15,-1.15,1.52,-1.52]){
+    const b=a+offset*sign,x=to.x+sin(b)*d,z=to.z+cos(b)*d
+    if(!safe(x,z))continue
+    const y=ground(arena,x,z)
+    let clear=true
+    for(let i=1;i<64;i++){
+      const u=i/64
+      if(ground(arena,mix(x,to.x,u),mix(z,to.z,u))>mix(y,to.y,u)+8.4*u*(1-u)-.09){clear=false;break}
+    }
+    if(clear){from={x,y,z};break find}
+  }
+  return {from,to,age:0,duration:.91}
+}
+const STATIONS=[18,42,68,94,122]
+const routeZone=distance=>distance<52?'Кедровый тракт':distance<104?'Мост духов':'Храм рассвета'
+const routeKey=options=>'samurai-road-v1-'+options.hero+'-'+options.difficulty
+const checkpoints=new Map()
+function readCheckpoint(options){
+  const key=routeKey(options)
+  let n=checkpoints.get(key)
+  if(n===undefined)try{n=Number(localStorage.getItem(key))}catch{}
+  return Number.isInteger(n)&&n>0&&n<STATIONS.length?n:0
+}
+function saveCheckpoint(options,cleared){
+  const key=routeKey(options),n=cleared===STATIONS.length?0:cleared
+  checkpoints.set(key,n)
+  try{if(n)localStorage.setItem(key,String(n));else localStorage.removeItem(key)}catch{}
+}
 function fresh(options) {
   const foe=FIGHTERS[options.rival]&&options.rival!==options.hero?options.rival:(options.hero==='kael'?'reigar':'kael')
   const teams=options.type==='relay'?teamsFor(options):null
   const player=fighter('player',teams?teams[0][0]:options.hero),enemy=fighter('enemy',teams?teams[1][0]:foe)
   return {mode:'menu',time:0,totalTime:0,remaining:options.duration||Infinity,round:1,wins:[0,0],target:teams?2:options.wins,teams,
     options:{...options},player,enemy,walls:[],projectiles:[],telegraphs:[],hits:0,damage:0,longest:0,rivalHits:0,rivalDamage:0,rivalLongest:0,roundEnd:null,
-    freeze:0,roundTime:0,duelId:0,practice:options.type==='practice',dummy:'still',slow:false,inspect:false,lesson:null,intro:0,finishReason:'',pendingEnd:null,path:null}
+    freeze:0,roundTime:0,duelId:0,practice:options.type==='practice',dummy:'still',slow:false,inspect:false,lesson:null,intro:0,finishReason:'',pendingEnd:null,path:null,
+    ladder:null,incoming:null,route:null}
 }
 class Duel {
   constructor(options={}) {
@@ -55068,7 +55239,117 @@ class Duel {
     const s=this.state
     Object.assign(s,fresh(this.options),{mode:'playing',duelId:++this.matchId,intro:.98})
     this.events=[];this.contact.length=0
+    if(this.options.type==='campaign'){
+      const done=Number.isInteger(options.checkpoint)?clamp(options.checkpoint,0,STATIONS.length-1):0
+      const roster=['kael','aya','reigar','vesta','nox'].map(id=>id===s.player.id?'brenn':id)
+      s.route={cleared:done,walking:true,roster,station:0,boss:false,enraged:false,pulse:0}
+      s.wins[0]=done;s.target=STATIONS.length;s.round=done+1
+      s.options.duration=0;s.options.wins=s.target;s.options.stage='road';s.remaining=Infinity
+      s.props=[];this.arena={id:'road',radius:160,covers:[],decks:[],bounds:{width:6.25}}
+      Object.assign(s.player,{x:0,z:done?-(STATIONS[done-1]+6.5):0,yaw:Math.PI})
+      this.roadStretch()
+      return
+    }
+    if(this.options.type==='hardcore'){
+      s.ladder=opposition(s.player.id)
+      s.target=s.ladder.length;s.options.duration=0;s.options.wins=s.target;s.remaining=Infinity
+      s.player=suddenFighter('player',this.options.hero)
+      Object.assign(s.player,{x:-3.62,z:.87})
+      this.arena=layOut(s)
+      this.enterHardcore()
+      return
+    }
     this.roundSpawn()
+  }
+  roadStretch(){
+    const s=this.state,r=s.route,p=s.player,i=r.cleared
+    const {x,z,yaw}=p
+    Object.assign(p,fighter('player',p.id),{x,z,yaw,winner:false,recoil:'',sideHit:0})
+    r.walking=true;r.boss=i===STATIONS.length-1;r.station=STATIONS[i];r.enraged=false
+    const e=s.enemy=fighter('enemy',r.roster[i])
+    e.maxHp=e.hp=[115,150,185,215,360][i]
+    e.x=i%2?-1.35:1.35;e.z=-r.station;e.yaw=bearing(e,p)
+    if(r.boss){e.x=0;e.boss=true}
+    e.ai.side=i%2?-1:1
+    s.options.rival=e.id
+    Object.assign(this.arena.bounds,{front:-r.station-6.7,back:i?-(STATIONS[i-1]-10.5):2.4})
+    s.mode='playing';s.roundEnd=null;s.finishReason='';s.roundTime=s.intro=s.freeze=0
+    s.walls.length=s.projectiles.length=s.telegraphs.length=0
+    this.contact.length=this.events.length=0
+  }
+  travel(dt,input,first){
+    const s=this.state,r=s.route,p=s.player,e=s.enemy
+    s.time+=dt;s.totalTime+=dt
+    this.timers(p,dt)
+    const x=input.moveX||0,z=input.moveZ||0
+    if(hypot(x,z)>.05)p.yaw=turn(p.yaw,atan2(x,z),dt*12)
+    if(first)this.capture(p,{jumpPressed:input.jumpPressed,cast:(input.cast||[]).filter(k=>k==='Z')},true)
+    this.drive(p,e,{moveX:x,moveZ:z,held:{Space:input.held?.Space,Shift:input.held?.Shift}},dt)
+    e.yaw=bearing(e,p)
+    if(p.z>9.5-r.station)return
+    r.walking=false;s.intro=1.03
+    this.arena.bounds.back=10.4-r.station
+    e.ai.attackIn=1.13
+    this.emit('round',e,{text:r.boss?'Хранитель храма':e.spec.name})
+  }
+  bossBeat(dt){
+    const s=this.state,r=s.route,p=s.player,e=s.enemy
+    if(!r.enraged&&e.hp<=e.maxHp*.5){
+      r.enraged=e.enraged=true;r.pulse=.27
+      this.emit('notice',e,{text:'Гнев хранителя · уйди из кругов!'})
+    }
+    if(!r.enraged)return
+    r.pulse=down(r.pulse,dt)
+    if(r.pulse)return
+    r.pulse=6.9
+    // Three staggered strikes warn on the floor before they can deal damage.
+    const cast=++this.serial
+    for(const i of [0,-1,1]){
+      const total=i===0?1.18:i<0?1.48:1.78
+      s.telegraphs.push({cast,id:++this.serial,owner:'enemy',art:e.id,color:0xff9a50,
+        x:clamp(p.x+3.45*i,-5.7,5.7),z:p.z+i*1.1,y:0,total,remaining:total,
+        radius:i?1.97:2.44,damage:24,force:10,launch:false})
+    }
+  }
+  enterHardcore(){
+    const s=this.state,p=s.player
+    // Keep the survivor in place. Start the next exchange with clean inputs
+    // and no delayed damage, temporary effects or projectiles from the last.
+    const {x,z,yaw}=p
+    Object.assign(p,suddenFighter('player',p.id),{x,z,yaw,winner:false,recoil:'',sideHit:0})
+    p.y=p.ground=ground(this.arena,x,z)
+    const e=s.enemy=suddenFighter('enemy',s.ladder[s.round-1])
+    e.ai.side=s.round%2?1:-1
+    if(s.options.difficulty==='expert')e.ai.guardIn=.72
+    const entry=s.incoming=entrance(this.arena,p,s.round)
+    const {from,to,duration}=entry
+    const dx=to.x-from.x,dz=to.z-from.z,n=hypot(dx,dz)||1
+    Object.assign(e,from,{ground:from.y,grounded:false,vx:dx/duration,vz:dz/duration,
+      vy:(to.y-from.y+8.4)/duration,flipX:dx/n,flipZ:dz/n})
+    e.yaw=bearing(e,p)
+    s.options.rival=e.id
+    s.mode='playing';s.roundEnd=null;s.finishReason='';s.roundTime=0;s.intro=duration
+    s.freeze=0;s.walls.length=0;s.projectiles.length=0;s.telegraphs.length=0
+    this.contact.length=0;this.events.length=0
+    this.emit('round',e,{text:e.spec.name})
+    this.emit('jump',e,{y:from.y+.05})
+  }
+  arrive(dt){
+    const s=this.state,p=s.player,e=s.enemy,j=s.incoming
+    const {from,to,duration}=j
+    j.age=min(duration,j.age+dt)
+    const u=j.age/duration
+    s.time+=dt;s.intro=duration-j.age
+    e.x=mix(from.x,to.x,u);e.z=mix(from.z,to.z,u)
+    e.y=mix(from.y,to.y,u)+8.4*u*(1-u)
+    e.ground=ground(this.arena,e.x,e.z)
+    e.vy=(to.y-from.y+8.4*(1-2*u))/duration
+    e.jumpTime=j.age;e.flipTime=clamp((u-.065)/.828,0,1)
+    e.yaw=bearing(e,p);p.yaw=turn(p.yaw,bearing(p,e),dt*6.7)
+    if(u<1)return
+    Object.assign(e,to,{ground:to.y,grounded:true,vx:0,vy:0,vz:0,flipTime:0,flipX:0,flipZ:0,jumpTime:0,landing:.17})
+    s.incoming=null;s.intro=0
+    this.emit('land',e,{y:e.y+.045})
   }
   roundSpawn(){
     const s=this.state
@@ -55120,6 +55401,8 @@ class Duel {
       if(!s.roundTime)this.nextRound()
       return
     }
+    // The entrance is the same non-interactive beat for both combatants.
+    if(s.incoming){this.arrive(dt);return}
     const chunks=Math.ceil(dt*120)
     for(let i=0;i<chunks&&s.mode==='playing';i++)this.step(dt/chunks,input,second,i===0)
   }
@@ -55127,6 +55410,8 @@ class Duel {
     const s=this.state
     if(s.mode!=='round')return
     if(s.pendingEnd){s.mode=s.pendingEnd;return}
+    if(s.ladder){s.round++;this.enterHardcore();return}
+    if(s.route){s.round++;this.roadStretch();return}
     const keep={wins:s.wins,round:s.round+1,totalTime:s.totalTime,hits:s.hits,damage:s.damage,longest:s.longest,
       rivalHits:s.rivalHits,rivalDamage:s.rivalDamage,rivalLongest:s.rivalLongest,
       mode:'playing',duelId:s.duelId,intro:.98}
@@ -55148,20 +55433,26 @@ class Duel {
     const s=this.state
     if(s.practice||s.mode!=='playing')return
     const a=s.player.hp,b=s.enemy.hp
-    const index=a===b?-1:a>b?0:1
+    const index=s.ladder||s.route?(!a?1:0):a===b?-1:a>b?0:1
     if(index>=0)s.wins[index]++
     else {s.wins[0]++;s.wins[1]++}
     s.finishReason=a&&b?'Время вышло':!a&&!b?'Двойной нокаут':'Нокаут'
     s.roundEnd=index
     const [one,two]=s.wins.map(v=>v>=s.target)
-    s.pendingEnd=one&&two?'draw':one?'victory':two?'defeat':null
-    s.mode='round';s.roundTime=s.pendingEnd?1.65:s.teams?2.45:2.17
+    s.pendingEnd=s.ladder||s.route?(!a?'defeat':one?'victory':null):one&&two?'draw':one?'victory':two?'defeat':null
+    if(s.route&&index===0){
+      s.route.cleared=s.wins[0]
+      saveCheckpoint(s.options,s.route.cleared)
+    }
+    s.mode='round';s.roundTime=s.pendingEnd?1.65:s.ladder?1.17:s.route?1.43:s.teams?2.45:2.17
+    s.incoming=null
     s.freeze=0
     s.telegraphs.length=0;s.projectiles.length=0
     for(const f of [s.player,s.enemy]){
       f.charge=null;f.buffer.length=0;f.guarding=false;f.barrier=0
       f.evade=f.dash=f.dashCharge=f.parry=0;f.airQueue='';f.hang=0
-      f.moving=f.sprinting=false;f.vx=f.vz=0;f.winner=index>=0&&(f===s.player)===(index===0)
+      f.moving=f.sprinting=false;f.vx=f.vz=0
+      f.winner=!!f.hp&&(!(s.ladder||s.route)||!!s.pendingEnd)&&index>=0&&(f===s.player)===(index===0)
     }
     this.emit('end',index===1?s.enemy:s.player,{kind:s.pendingEnd||'round'})
   }
@@ -55190,11 +55481,13 @@ class Duel {
   }
   step(dt,input,second,first) {
     const s=this.state,p=s.player,e=s.enemy
+    if(s.route?.walking){this.travel(dt,input,first);return}
     const frozen=s.freeze>0
     const control=this.human2()?second:frozen?{}:this.brain(e,p,dt)
     this.capture(p,input,first)
     this.capture(e,control,this.human2()?first:true)
     if(frozen){s.freeze=down(s.freeze,dt);return}
+    if(s.route?.boss)this.bossBeat(dt)
     s.intro=down(s.intro,dt)
     s.time+=dt;s.totalTime+=dt
     s.remaining=s.practice||!s.options.duration?Infinity:max(0,s.options.duration-s.time)
@@ -55616,7 +55909,7 @@ class Duel {
     target.recoil=melee?kind:'';target.sideHit=source.action?.hand||0
     target.knockX=sin(angle)*force;target.knockZ=cos(angle)*force
     target.comboTime=0;target.combo=0;target.comboDamage=0
-    if(!blocked||!target.guarding){
+    if(!blocked||!target.guarding||!target.hp){
       if(melee){
         target.ai.pressure=min(6,target.ai.pressure+1.24)
         target.ai.reads++
@@ -55773,7 +56066,10 @@ class Duel {
     const hard=difficulty==='expert',easy=difficulty==='calm'
     const brawler=f.spec.role==='melee',mage=f.spec.role==='mage'
     const interval=easy?1.56:hard?.87:1.16
-    const distance=dist(f,o),a=bearing(f,o),edge=hypot(f.x,f.z)>this.arena.radius-2.6
+    const bounds=this.arena.bounds
+    const center={x:0,z:bounds?(bounds.front+bounds.back)/2:0}
+    const rim=bounds?min(bounds.width-abs(f.x),f.z-bounds.front,bounds.back-f.z):this.arena.radius-hypot(f.x,f.z)
+    const distance=dist(f,o),a=bearing(f,o),edge=rim<2.6
     const attack=(k)=>input.cast.push(k)
     const incomingSpeed=-(o.vx*sin(a)+o.vz*cos(a))
     const physical=distance<4.6&&(incomingSpeed>3||o.dash||f.close||o.action?.stage)
@@ -55849,7 +56145,7 @@ class Duel {
       // A retreat points along the boundary when the fighter would otherwise hit the rim.
       let away=a+Math.PI+flank*.51
       if(edge){
-        const normal=bearing(f,{x:0,z:0})
+        const normal=bearing(f,center)
         const left=normal-1.11,right=normal+1.11
         away=cos(left-a)<cos(right-a)?left:right
       }
@@ -55882,8 +56178,8 @@ class Duel {
     }
     if(bot.backOff&&distance<9.5){forward=-.81;side=flank*.35}
     if(f.close&&f.action)forward=side=0
-    if(hypot(f.x,f.z)>this.arena.radius-1.6){
-      const inwards=bearing(f,{x:0,z:0})
+    if(rim<1.6){
+      const inwards=bearing(f,center)
       forward=cos(inwards-a)*.64;side=sin(inwards-a)*.62
     }
     const climb=brawler&&!f.close&&distance>f.spec.range-.1&&(!bot.clear||bot.route?.length||o.ground>f.ground+.75)
@@ -55979,7 +56275,7 @@ class Duel {
   }
 }
 
-return {FIGHTERS,SKILLS,SKILL,SPELLS,BEATS,ROUND_LENGTH,COSTS,CAST_GAP,HOLD_GAP,SPRINT,AIR_COST,MAX_LIFE,DEFAULTS,available,rangeFor,spellName,teamsFor,localDuel,Duel}
+return {FIGHTERS,SKILLS,SKILL,SPELLS,BEATS,ROUND_LENGTH,COSTS,CAST_GAP,HOLD_GAP,SPRINT,AIR_COST,MAX_LIFE,DEFAULTS,available,rangeFor,spellName,teamsFor,localDuel,Duel,routeZone,readCheckpoint}
 })();
 
 // ── journey.js
@@ -56378,13 +56674,13 @@ return {personalIcon,schoolIcon}
 
 // ── roster.js
 modules["roster.js"]=(()=>{
-const {FIGHTERS,teamsFor,localDuel}=modules["simulation.js"];
+const {FIGHTERS,teamsFor,localDuel,readCheckpoint}=modules["simulation.js"];
 const {SCHOOLS}=modules["techniques.js"];
 const {schoolIcon,personalIcon}=modules["symbols.js"];
 const {roleTitle}=modules["arts.js"];
 const {ARENAS}=modules["terrain.js"];
 
-const formats={duel:'Против ИИ',versus:'Вдвоём',relay:'Эстафета 2×2',trial:'Путь меча'}
+const formats={duel:'Против ИИ',campaign:'Кампания',hardcore:'Хардкор',versus:'Вдвоём',relay:'Эстафета 2×2',trial:'Путь меча'}
 const slots=['hero','mate','rival','other']
 const ids=Object.keys(FIGHTERS)
 const stats=[['speed','Бег'],['force','Сила'],['range','Выстрел'],['leap','Прыжок']]
@@ -56427,6 +56723,8 @@ class Roster {
     </div>
     <div id="slots" role="group" aria-label="Кого выбрать">
       ${slots.map(key=>'<button data-slot="'+key+'"><i class="portrait"></i><span><small></small><b></b></span></button>').join('')}
+      <div id="hardRule" hidden><b>1 HP</b><span>11 соперников подряд<small>Одна арена. Без возрождений.</small></span></div>
+      <div id="roadRule" hidden><b></b><span>Дорога к храму<small>3 локации и финальный босс</small></span></div>
     </div>
     <div class="draftBody">
       <div id="faces" role="group" aria-label="12 бойцов">${ids.map(id=>'<button data-hero="'+id+'" aria-label="'+FIGHTERS[id].name+'"><i class="portrait"></i><b>'+FIGHTERS[id].name+'</b><small></small></button>').join('')}</div>
@@ -56539,14 +56837,18 @@ class Roster {
   }
   show(){
     const t=this.temp,$=this.$,relay=t.type==='relay',trial=t.type==='trial',practice=t.type==='practice',local=localDuel(t)
-    this.visible=relay?slots:trial?['hero']:['hero','rival']
+    const hard=t.type==='hardcore',road=t.type==='campaign',saved=road?readCheckpoint(t):0
+    this.visible=relay?slots:trial||hard||road?['hero']:['hero','rival']
+    $('#hardRule').hidden=!hard
+    $('#roadRule').hidden=!road
+    if(road)nameBy(this.box,'#roadRule b',saved+'/5')
     if(!this.visible.includes(this.slot))this.slot='hero'
     const names=[local?'Игрок 1':'Мой боец',local?'Запас 1':'Мой запас',local?'Игрок 2':practice?'Цель':'Соперник',local?'Запас 2':'Запас ИИ']
     const marks=[local?'P1':'ВЫ',local?'P1+':'ВЫ+',local?'P2':practice?'ЦЕЛЬ':'ИИ',local?'P2+':'ИИ+']
     for(const el of this.modes)setPressed(el,el.dataset.mode===t.type)
     for(const el of this.fields){
       const k=el.dataset.field
-      el.hidden=k==='opponent'?!relay:k==='difficulty'?(local||practice):false
+      el.hidden=k==='opponent'?!relay:k==='difficulty'?(local||practice):k==='stage'&&road
       el.value=t[k]
     }
     this.box.classList.toggle('relay',relay)
@@ -56587,7 +56889,9 @@ class Roster {
       el.parentElement.title=String(p[k]).replace('.',',')
     }
     nameBy(this.box,'#readyLine p',trial?'Три дуэли. У обоих 240 HP. После победы выбери дистанцию.':relay?'По два бойца в команде. Победитель сохраняет здоровье.':practice?(p.role==='melee'?'Начни с рывка к цели. Попробуй серию Q → Q → E.':'Нажми Q три раза для сильного выстрела.'):local?'Вдвоём за одной клавиатурой. Игрок 2 двигается стрелками.':'У обоих 240 HP и 100 энергии. Сложность меняет только тактику ИИ.')
-    nameBy(this.box,'#enterRing span',trial?'В путь':practice?'Начать':'В бой')
+    if(hard)nameBy(this.box,'#readyLine p','Первое попадание с уроном убивает. Выживи во всех 11 боях.')
+    if(road)nameBy(this.box,'#readyLine p',saved?'Пройдено боёв — '+saved+' из 5. Продолжи от последних ворот.':'Пройди кедровый лес и мост. Победи хранителя храма. После боя здоровье восстановится.')
+    nameBy(this.box,'#enterRing span',road?saved?'Продолжить':'В путь':trial?'В путь':practice?'Начать':'В бой')
   }
 }
 
@@ -56681,7 +56985,7 @@ return {difficulties,timeScore,readChallenge,inviteFor,matchResult,compareGoal,i
 
 // ── ui.js
 modules["ui.js"]=(()=>{
-const {SKILLS,SKILL,FIGHTERS,available,spellName,COSTS,localDuel,CAST_GAP}=modules["simulation.js"];
+const {SKILLS,SKILL,FIGHTERS,available,spellName,COSTS,localDuel,CAST_GAP,routeZone,readCheckpoint}=modules["simulation.js"];
 const {ARENAS}=modules["terrain.js"];
 const {bindSkill,bindStick}=modules["bindings.js"];
 const {personalIcon,schoolIcon}=modules["symbols.js"];
@@ -56698,6 +57002,8 @@ const displayKey=k=>k==='Z'&&!touchMode?'Shift':k
 const hintForDevice=t=>touchMode?t.replaceAll('Shift','Z').replaceAll('Пробел','Кнопка ↑').replaceAll('пробел','кнопку ↑').replaceAll('одной клавиши','одной кнопки'):t
 const inputInfo=()=>touchMode?'Левым пальцем веди стик. У края включается ускорение. Правым нажимай умения, удерживай C для блока и ↑ для высокого прыжка.':'Нажми Shift для рывка. Удерживай Shift после рывка для ускорения.  Зажми C для блока, пробел для высокого прыжка. Esc — пауза. B — музыка.'
 const paths = {
+  torii:'M2 5Q16 9 30 5L28 9Q16 12 4 9ZM4 15H28M10 10 8 28M22 10 24 28M16 11V15M5 28H11M21 28H27',
+  crossed:'M3 3l5 2 17 18-2 2L5 8ZM18 26l8-8M24 24l5 5M29 3l-5 2-6 7 2 2 7-6ZM13 17l-6 6 2 2 6-6M6 18l8 8M8 24l-5 5',
   Q: 'M9 18 21 6l8-3-3 8-12 12M6 15l11 11M11 21l-8 7 2 2 8-7M15 17l9-9M3 10l8-6M21 27l8-9',
   E: 'M3 29 14 9l15-6-6 15L3 29Zm0 0L29 3M14 9l2 7 7 2M4 17l4-9 5-4M15 28l9-4 4-6',
   R: 'M16 28 12 14l4-11 4 11-4 14ZM12 25 4 17 2 8l8 6 2 11Zm8 0 8-8 2-9-8 6-2 11Z',
@@ -56739,6 +57045,8 @@ const spells=SKILLS.map(k=>'<button class="skill" data-key="'+k.key+'" style="--
   '<div class="symbol">'+icon(k.key)+'<i></i><b></b></div><div class="label"><kbd>'+k.key+'</kbd><span>'+k.name+'</span></div>'+
   '<div class="hint">'+k.description+'</div></button>').join('')
 const descriptions=()=>[
+  ['Кампания','Иди вперёд по дороге до противника. Выиграй бой, чтобы открыть ворота и восстановить здоровье. Прогресс хранится отдельно для каждого героя и уровня сложности. В храме уклоняйся от трёх ударов хранителя.'],
+  ['Хардкор','У всех 1 HP. Победи остальных 11 бойцов подряд на одной арене. Первый прошедший урон смертелен даже через неполный блок. Парирование отражает снаряды. Взаимный нокаут завершает забег поражением.'],
   ['Вдали', 'Q → Q → Q усиливает личную атаку бойца. Между нажатиями оставляй меньше 0,43 с. То же работает с E и R. Можно и зажать одну кнопку. Смешай Q, E и R для слияния.'],
   ['Сложность', 'В дуэли оба начинают с 240 HP. Правила затрат, заряда, урона и восстановления одинаковы. Сложный ИИ запоминает приёмы и лучше выбирает момент для защиты.'],
   ['Классы','Маги стреляют дальше и сильнее, но уступают в ближнем бою. Универсалы уверенно сражаются на средней дистанции. У бойцов ближнего боя сильнее удары и длиннее рывок Shift к цели. Снаряды и приём F ограничены радиусом.'],
@@ -56821,6 +57129,10 @@ class GameUI {
           <button id="level" aria-label="Сложность соперника"><span></span>${icon('detail')}</button>
         </div>
         <button class="action" id="start"><span>Начать дуэль</span> ${icon('next')}</button>
+        <div id="routes">
+          <button id="campaign" title="Пройди через лес и мост к храму">${icon('torii')}<span>Кампания</span></button>
+          <button id="hardcore" title="Одна жизнь. Победи всех 11 соперников подряд.">${icon('crossed')}<span>Хардкор</span> <small>1 HP</small></button>
+        </div>
         <div id="warmup"><button id="practice">${icon('star')} Тренировка</button><button id="learn" title="Открыть первый урок (V)">Уроки ${icon('detail')}</button><button id="friend" title="Вызов другу или игра по коду">${icon('link')} Вызов</button></div>
       </section>
       <section id="fighter">
@@ -56831,6 +57143,8 @@ class GameUI {
       <footer><div class="bindings">${commands}</div><span class="touchGuide">Стик слева · атаки и прыжок справа</span><span class="tipfoot">До двух побед</span></footer>
       <section id="battle">
         <div id="score">${bar('p1')}<div id="clock"><time>75</time><small></small><small id="boon" hidden></small></div>${bar('p2')}</div>
+        <div id="runTrack" hidden aria-hidden="true">${'<i></i>'.repeat(Object.keys(FIGHTERS).length-1)}</div>
+        <div id="roadGuide" hidden><strong></strong><span></span></div>
         <div id="announcer" hidden></div>
         <div id="stick" role="group" aria-label="Бег · веди до края для ускорения"><span></span><i></i><b>Бег</b></div>
         <div id="skills">${spells}${btn('jump','Прыжок · Пробел',icon('leap'))}</div>
@@ -56931,6 +57245,8 @@ class GameUI {
     $('#dummy').onchange=e=>{actions.onDummy(e.target.value);e.target.blur()}
     const hero=step=>cycle('hero',Object.keys(FIGHTERS),step)
     const events={
+      campaign:()=>this.roster.open(config.type==='campaign'?'duel':'campaign'),
+      hardcore:()=>this.roster.open(config.type==='hardcore'?'duel':'hardcore'),
       prev:()=>hero(-1),next:()=>hero(1),level:()=>cycle('difficulty',Object.keys(titles)),format:()=>cycle('type',Object.keys(formats)),
       stage:()=>cycle('stage',ARENAS.map(a=>a.id)),choose:()=>this.roster.open(),start:()=>this.roster.open(),practice:()=>this.roster.open('practice'),learn:()=>actions.onStart('practice',null,0),
       replay:actions.onReplay,friend:()=>actions.onChallenge(false),sendDuel:()=>actions.onChallenge(true),
@@ -56965,23 +57281,34 @@ class GameUI {
     this.inputStyle()
     const $=this.$,c=this.config,v=localDuel(c),relay=c.type==='relay',p=FIGHTERS[c.hero],a=ARENAS.find(o=>o.id===c.stage)
     set($('#stage b'),a.title)
-    const path=c.type==='trial'
+    const path=c.type==='trial',hard=c.type==='hardcore',road=c.type==='campaign'
+    set($('#campaign span'),road?'Дуэль':'Кампания')
+    set($('#hardcore span'),hard?'Дуэль':'Хардкор')
+    $('#campaign').title=road?'Дуэль против ИИ':'Пройти через лес и мост к храму'
+    $('#hardcore').title=hard?'Дуэль против ИИ':'Одна жизнь. Победи всех 11 соперников подряд.'
+    $('#hardcore small').hidden=hard
+    $('#routes').classList.toggle('ordinary',hard)
+    if(road)set($('#stage b'),'Дорога к храму')
+    $('#stage').disabled=road
     set($('#format span'),formats[c.type])
-    set($('#start span'),path?'Начать путь':relay?'Собрать команды':'Начать дуэль')
+    set($('#start span'),road?(readCheckpoint(c)?'Продолжить путь':'Начать поход'):hard?'Начать забег · 1 HP':path?'Начать путь':relay?'Собрать команды':'Начать дуэль')
     for(const id of ['Hero','Rival','Stage','Type','Wins','Duration','Difficulty','Controls']){
       const key=id[0].toLowerCase()+id.slice(1)
       const el=$('#rule'+id)
       el.value=String(c[key])
-      el.closest('label').hidden=path&&['Rival','Wins','Duration'].includes(id)||v&&id==='Difficulty'||relay&&id==='Wins'
+      el.closest('label').hidden=(path||hard||road)&&['Rival','Wins','Duration'].includes(id)||v&&id==='Difficulty'||relay&&id==='Wins'||road&&id==='Stage'
     }
     for(const op of $('#ruleRival').options)op.disabled=op.value===c.hero
     set($('#characterInfo'),p.name+' · '+roleTitle(p)+'. '+p.style+'.')
     set($('#modetext'),relay?'Выбери по два бойца в каждую команду. После проигрыша на арену выходит запасной.':path?'Три дуэли. Каждый бой начинается с 240 HP у обоих. После победы выбери стартовую дистанцию.':v?'Игрок 2 использует стрелки, правый Shift и U I O J K L M. Выберите двух разных бойцов.':'У обоих 240 HP и 100 энергии. '+({calm:'ИИ чаще открывается и оставляет время на ответ.',normal:'ИИ выбирает дистанцию и время от времени парирует.',expert:'ИИ замечает повторы, обходит блок и перепрыгивает низкие атаки. Скорость каста и урон те же.'})[c.difficulty])
+    if(hard)set($('#modetext'),'У всех 1 HP. Победи 11 соперников подряд. Без таймера и возрождений. Разрушенные укрытия не восстанавливаются.')
+    if(road)set($('#modetext'),'Иди через Кедровый тракт и Мост духов к Храму рассвета. У каждых ворот игра запоминает пройденные бои.')
     set($('#level span'),titles[c.difficulty]+' ИИ')
     $('#level').hidden=v
     $('#level').title='ИИ · '+titles[c.difficulty]+'. Сложность меняет только тактику соперника. Скорость каста и урон не меняются.'
     $('#format').title='Сменить режим'
-    $('#stage').setAttribute('aria-label','Сменить арену · '+a.title)
+    $('#stage').setAttribute('aria-label',road?'Дорога к храму':'Сменить арену · '+a.title)
+    $('#stage').title=road?'Маршрут кампании':'Сменить арену'
     set($('#fighter strong'),p.name)
     set($('#fighter span'),p.style.split(' · ')[0]+' · '+p.spirit)
     set($('#fighter small'),v?'Игрок 1':roleTitle(p))
@@ -56997,7 +57324,7 @@ class GameUI {
     pressed($('#audio'),c.sound)
     pressed($('#music'),c.music)
     this.root.style.setProperty('--hero',p.accent)
-    set($('.tipfoot'),relay?'Два бойца в команде':v?'Игрок 2 · стрелки и правый Shift':path?'Три дуэли · выбор дистанции':['','До одной победы','До двух побед','До трёх побед'][c.wins])
+    set($('.tipfoot'),road?'Три локации · пять боёв':hard?'1 HP · 11 соперников подряд':relay?'Два бойца в команде':v?'Игрок 2 · стрелки и правый Shift':path?'Три дуэли · выбор дистанции':['','До одной победы','До двух побед','До трёх побед'][c.wins])
   }
   get setupOpen(){return !this.$('#setup').hidden}
   setup(open){
@@ -57041,9 +57368,12 @@ class GameUI {
   }
   update(s,playback=false){
     const $=this.$,mode=s.mode,p=s.player,e=s.enemy,local=localDuel(s.options)||s.practice&&s.dummy==='human'
+    const hard=s.options.type==='hardcore'
+    const route=s.route,walking=!!route?.walking
     if(!playback&&mode!==this.root.dataset.mode){
       this.root.dataset.mode=mode
       this.clear()
+      if(mode==='menu')this.showSettings()
       if(['paused','victory','defeat','draw'].includes(mode)){
         const paused=mode==='paused'
         set($('#caption'),paused?('Раунд '+s.round):s.finishReason+'  ·  '+s.wins.join(' — '))
@@ -57075,7 +57405,21 @@ class GameUI {
           set($('#stats'),paused?q.text:'Время '+stamp(q.time)+'   ·   Попадания '+q.hits+record)
           if(reward)set($('#rewards p'),'Далее — '+q.next+'. У обоих 240 HP. Выбери дистанцию.')
         }
-        set($('#restart'),s.path?'Начать путь заново':paused?'Заново':s.teams?'Ещё одна эстафета':'Ещё одна дуэль')
+        if(hard){
+          const lost=!paused&&mode==='defeat'
+          set($('#caption'),'Хардкор  ·  '+titles[s.options.difficulty]+' ИИ')
+          set($('#end h2'),paused?'Пауза':lost?'Поражение':'Хардкор пройден')
+          const result=lost?(!e.hp?'Двойной нокаут':'Соперник — '+e.spec.name):'Время в бою '+stamp(s.totalTime)
+          set($('#stats'),'Побеждено '+s.wins[0]+' из '+s.target+'   ·   '+result)
+        }
+        set($('#restart'),hard?'Начать заново':s.path?'Начать путь заново':paused?'Заново':s.teams?'Ещё одна эстафета':'Ещё одна дуэль')
+        if(route){
+          const won=mode==='victory',saved=readCheckpoint(s.options)
+          set($('#caption'),'Кампания · '+routeZone(-p.z))
+          set($('#end h2'),paused?'Пауза':won?'Храм освобождён':'Поражение')
+          set($('#stats'),won?'Побеждены все 5 стражей   ·   '+stamp(s.totalTime):'Пройдено боёв — '+route.cleared+' из 5'+(saved?'   ·   Прогресс сохранён':''))
+          set($('#restart'),won?'Пройти заново':saved?'От последних ворот':'С начала пути')
+        }
       }
     }
     if(!['playing','round'].includes(mode))return
@@ -57126,11 +57470,11 @@ class GameUI {
       }
       const hp=f.hp/f.maxHp
       b.side.style.setProperty('--tone',f.spec.accent)
-      set(b.actor,f.spec.name);set(b.hp,Math.ceil(f.hp))
-      set(b.who,i?(local?'P2':training?'ЦЕЛЬ':'ИИ'):(local?'P1':'ВЫ'))
+      set(b.actor,f.spec.name);set(b.hp,Math.ceil(f.hp)+(hard?' HP':''))
+      set(b.who,i?(e.boss?'БОСС':local?'P2':training?'ЦЕЛЬ':'ИИ'):(local?'P1':'ВЫ'))
       for(let j=0;j<3;j++){
         b.pips[j].classList.toggle('won',j<s.wins[i])
-        b.pips[j].hidden=training||j>=s.target
+        b.pips[j].hidden=hard||!!route||training||j>=s.target
       }
       b.life.style.transform='scaleX('+hp+')'
       b.recent.style.transform='scaleX('+hp+')'
@@ -57152,9 +57496,25 @@ class GameUI {
       b.chain.hidden=!chain&&!report
       if(chain||report)set(b.chain,(f.lastCounter?'Контр. · ':'')+(chain?'×'+f.combo+'  ·  Урон '+f.comboDamage:'Урон '+f.lastDamage))
     }
-    set($('#clock time'),!Number.isFinite(s.remaining)?'∞':Math.ceil(s.remaining))
+    $('#clock').classList.toggle('hard',hard||!!route)
+    $('#battle').classList.toggle('walking',walking&&!playback)
+    $('#battle').classList.toggle('routeBattle',!!route)
+    const guide=$('#roadGuide')
+    guide.hidden=!walking||playback
+    if(!guide.hidden){
+      const meters=Math.max(1,Math.ceil(route.station+p.z-9.5))
+      set($('#roadGuide strong'),routeZone(-p.z))
+      set($('#roadGuide span'),(touchMode?'Стик ↑':'W')+'   ·   '+(route.boss?'До босса ':'До боя ')+meters+' м')
+    }
+    const track=$('#runTrack')
+    track.hidden=!hard||playback
+    if(!track.hidden&&track.dataset.kills!==String(s.wins[0])){
+      track.dataset.kills=String(s.wins[0])
+      for(const [i,pip] of [...track.children].entries())pip.className=i<s.wins[0]?'cleared':i===s.wins[0]?'current':''
+    }
+    set($('#clock time'),hard||route?s.wins[0]+'/'+s.target:!Number.isFinite(s.remaining)?'∞':Math.ceil(s.remaining))
     $('#clock').classList.toggle('urgent',s.remaining<11)
-    set($('#clock small'),training?'Практика':s.path?'Путь '+s.path.level+'/'+s.path.max:'Раунд '+s.round)
+    set($('#clock small'),route?'Кампания':hard?'Хардкор':training?'Практика':s.path?'Путь '+s.path.level+'/'+s.path.max:'Раунд '+s.round)
     if(playback){set($('#clock small'),'Повтор');$('#boon').hidden=true;return}
     const friend=s.options.type==='duel'&&s.options.challenge
     $('#boon').hidden=!friend
@@ -57163,7 +57523,13 @@ class GameUI {
     ann.hidden=mode!=='round'&&(!s.intro||training)
     if(!ann.hidden){
       ann.classList.toggle('finish',mode==='round')
-      set(ann,s.teams&&mode!=='round'?p.spec.name+' · '+e.spec.name:mode==='round'?(s.roundEnd===-1?'Ничья':s.finishReason+' · '+fighters[s.roundEnd].spec.name):s.path?s.path.level+' · '+s.path.name:'Раунд '+s.round)
+      if(route){
+        const intro=route.boss?'Хранитель храма':'Бой '+s.round+' · '+e.spec.name
+        set(ann,mode==='round'?(s.pendingEnd==='victory'?'Хранитель повержен':s.pendingEnd==='defeat'?s.finishReason:'Ворота открыты'):intro)
+      }else if(hard){
+        const result=s.pendingEnd==='victory'?'Все 11 побеждены':s.pendingEnd==='defeat'?s.finishReason:'Дальше · '+(FIGHTERS[s.ladder[s.round]]?.name||'')
+        set(ann,mode==='round'?result:(s.round===s.target?'Последний бой':'Бой '+s.round)+' · '+e.spec.name)
+      }else set(ann,s.teams&&mode!=='round'?p.spec.name+' · '+e.spec.name:mode==='round'?(s.roundEnd===-1?'Ничья':s.finishReason+' · '+fighters[s.roundEnd].spec.name):s.path?s.path.level+' · '+s.path.name:'Раунд '+s.round)
     }
     $('#training').hidden=!training
     $('#frameView').hidden=!(s.inspect&&training)
@@ -57197,6 +57563,10 @@ class GameUI {
     $('#versusKeys').hidden=!local
     set($('#bottomLeft span'),p.close?'Ближний бой · '+STEEL[p.id].weapon:roleTitle(p.spec))
     set($('#bottomLeft small'),!atRange(p,e)?displayKey('Z')+' · Сближение с целью':p.close?(p.id==='taren'?'Q → Q → Q  ·  Два меча':'Q → Q → E  ·  Подброс'):'Q → Q → Q  ·  Заряд III')
+    if(walking){
+      set($('#bottomLeft span'),'Дорога к храму')
+      set($('#bottomLeft small'),'W A S D · движение   /   Shift · рывок')
+    }
     if(local)set($('#versusKeys'),'P2     U   I   O     J   K   L   M     /  Бег')
     this.root.classList.toggle('local',local)
     for(const {skill,el,mask,counter,name} of this.controls){
@@ -57262,6 +57632,8 @@ function blendPosition(a,b,t){
   return v
 }
 function blendFighter(a,b,t){
+  // A defeated fighter and the next arrival have different rigs.
+  if(a.id!==b.id)return copy(a)
   const out=blendPosition(a,b,t)
   out.yaw=turn(a.yaw,b.yaw,t)
   for(const key of ['ground','vx','vy','vz','landing','hitFlash','castFlash','roll','flipTime','jumpTime','driveTime','readySteel']){
@@ -57292,7 +57664,7 @@ class FightTape {
   get origin(){return this.frames.length?this.frames.at(-1).at-this.duration:0}
   capture(s,dt,events=[],actors=null){
     if(s.practice||!Number.isFinite(dt)||dt<0)return
-    if(s.round!==this.round||s.duelId!==this.duel){
+    if((!s.ladder&&s.round!==this.round)||s.duelId!==this.duel){
       this.clear();this.round=s.round;this.duel=s.duelId
       this.options={type:s.options.type,stage:s.options.stage,opponent:s.options.opponent}
       this.teams=s.teams?.map(side=>side.slice())||null
@@ -57305,7 +57677,7 @@ class FightTape {
     // Keep an extra sample just outside the requested window for interpolation.
     while(a.length>=limit||a.length>1&&a[1].at<=this.clock-seconds)a.shift()
     const frame={at:this.clock,time:s.time,remaining:s.remaining,wins:s.wins.slice(),target:s.target,round:s.round,
-      options:this.options,teams:this.teams,mode:'playing',practice:false,inspect:true,freeze:s.freeze,
+      options:this.options,teams:this.teams,route:s.route&&copy(s.route),mode:'playing',practice:false,inspect:true,freeze:s.freeze,
       player:pose(s.player,actors),enemy:pose(s.enemy,actors),
       walls:s.walls.map(copy),props:s.props?.map(copy),projectiles:s.projectiles.map(copy),telegraphs:s.telegraphs.map(copy),
       events:events.filter(e=>e.type!=='notice'&&e.type!=='round').map(copy)}
@@ -58813,12 +59185,514 @@ class RGBELoader extends DataTextureLoader {
 return {RGBELoader}
 })();
 
+// ── road.js
+modules["road.js"]=(()=>{
+const T=modules["vendor/three.module.js"]
+const {haze}=modules["glow.js"]
+const {sin,cos,abs,min,max,PI}=Math,TAU=PI*2
+const {smoothstep}=T.MathUtils
+
+// Each spray has its own twig, branches and finer needles. Build it once and
+// share the alpha-tested texture across the whole stand of Japanese cedars.
+function needles(rand){
+  const n=192,rgba=new Uint8Array(n*n*4)
+  function line(x,y,u,v,r,c){
+    const steps=Math.ceil(Math.hypot(u-x,v-y)*1.5)
+    for(let i=0;i<=steps;i++){
+      const t=i/max(1,steps),a=Math.round(x+(u-x)*t),b=Math.round(y+(v-y)*t)
+      const w=Math.round(r*(1-.79*t))
+      for(let j=b-w;j<=b+w;j++)for(let k=a-w;k<=a+w;k++){
+        if(j<0||j>=n||k<0||k>=n)continue
+        const idx=(j*n+k)*4
+        rgba[idx]=rgba[idx+1]=rgba[idx+2]=c;rgba[idx+3]=255
+      }
+    }
+  }
+  line(96,0,96,189,3,111)
+  for(let i=0;i<46;i++){
+    const y=2+i*3.94,s=i%2?1:-1
+    const w=s*(.6+.4*rand())*min(84,(190-y)*.77)
+    const rise=(190-y)*(.16+.27*rand()),c=130+rand()*74
+    line(96,y,96+w,y+rise,2,c)
+    for(let j=0;j<25;j++){
+      const t=j/25,u=96+t*w,v=y+t*rise
+      line(u,v,u+s*(6+rand()*14)*(1-t*.54),v+(j%2?1:-1)*rand()*18+7,1,min(250,c+rand()*47))
+    }
+  }
+  const tex=new T.DataTexture(rgba,n,n)
+  tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter
+  tex.generateMipmaps=true;tex.needsUpdate=true
+  return tex
+}
+
+// One hipped roof scaled to each storey. A deep, curved skirt with a raised
+// corner and an overhanging ridge gives a different silhouette on every tier.
+function roofShape(){
+  const pos=[],uv=[],ix=[]
+  const segments=48,rows=9
+  for(let side=0;side<4;side++){
+    const start=pos.length/3
+    for(let j=0;j<=rows;j++)for(let i=0;i<=segments;i++){
+      const t=j/rows,u=i/segments,r=2*u-1
+      const x=side<2?r*(.38+.62*t):(.38+.62*t)
+      const z=side<2?t:r*t
+      const y=(1-t)**2+.323*t**2*abs(r)**4+.012*sin(48*PI*u)*t
+      pos.push(side===3?-x:x,y,side===1?-z:z)
+      uv.push(u*4,t*1.6)
+      if(i*j){
+        const k=start+j*(segments+1)+i,l=k-segments-1
+        if(side===0||side===3)ix.push(l-1,k-1,k,l-1,k,l)
+        else ix.push(l-1,l,k,l-1,k,k-1)
+      }
+    }
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  g.setIndex(ix);g.computeVertexNormals()
+  return g
+}
+function buildRoad(parent,maps,{standard,addBatch,surface,prng}){
+  const rand=prng(97213),clock={value:0},batches=[]
+  const box=new T.BoxGeometry(),stone=standard(0xffffff,maps.wall,maps['wall-normal'])
+  const brass=standard(0xffcc79,null,null,.38);brass.metalness=.6
+  const timber=standard(0xffffff,maps.cedar)
+  const white=standard(0xffffff)
+  const light=new T.MeshBasicMaterial({color:0xffffff,toneMapped:false})
+  const vermilion=0xc8301c,red=0x9d2519,ink=0x1e2b30,gold=0xf5c679,grey=0xc7c8bd
+  const batch=(geo,mat,shadow=true)=>{
+    const b=addBatch(parent,geo,mat,shadow);batches.push(b);return b
+  }
+  const blocks=batch(box,stone),wood=batch(box,timber),paint=batch(box,white)
+  const trim=batch(box,brass,false),lit=batch(box,light,false)
+  const rock=batch(new T.DodecahedronGeometry(1,0),standard(0xffffff,maps.crag),false)
+  const metal=batch(new T.CylinderGeometry(1,1,1,12),brass,false)
+  const post=batch(new T.CylinderGeometry(.955,1,1,12),white)
+  const finial=batch(new T.OctahedronGeometry(1),brass,false)
+  const paper=batch(new T.CylinderGeometry(.93,1,1,10),light,false)
+  const flareMat=new T.MeshBasicMaterial({map:haze,color:0xffffff,toneMapped:false,
+    transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.66})
+  const flare=batch(new T.PlaneGeometry(),flareMat,false)
+  const shade=batch(new T.PlaneGeometry(),new T.MeshBasicMaterial({map:haze,color:0x231707,
+    transparent:true,opacity:.71,depthWrite:false}),false)
+  const tiled=(w,h,z,mat,scale,y=0)=>{
+    const g=new T.PlaneGeometry(w,h),uv=g.attributes.uv
+    for(let i=0;i<4;i++)uv.setXY(i,(uv.getX(i)-.5)*w/scale,(uv.getY(i)-.5)*h/scale)
+    const m=surface(parent,g,mat,0,y,z,false);m.rotation.x=-PI/2;return m
+  }
+  const bulb=(x,y,z,b,c=0xffd48d)=>{
+    paper(x,y,z,.237*b,.55*b,.237*b,0,0,0,c)
+    for(const s of [-1,1]){
+      metal(x,y+.27*s*b,z,.222*b,.078*b,.222*b)
+      paint(x+.145*s*b,y,z+.184*b,.026*b,.52*b,.043*b,0,0,0,ink)
+      paint(x,y+.171*s*b,z+.229*b,.372*b,.021*b,.021*b,0,0,0,ink)
+    }
+    flare(x,y,z+.257*b,2.42*b,2.42*b,1,0,0,0,c===0xffd48d?0xff8734:0x4abde9)
+  }
+  const lamp=(x,z,b=1,y=0)=>{
+    blocks(x,y+.11*b,z,.79*b,.24*b,.79*b,0,0,0,grey)
+    blocks(x,y+.61*b,z,.31*b,.93*b,.31*b,0,0,0,0xbfb8a1)
+    blocks(x,y+1.1*b,z,.78*b,.137*b,.78*b,0,0,0,grey)
+    bulb(x,y+1.45*b,z,b)
+    for(const s of [-1,1])for(const t of [-1,1])
+      paint(x+.2*s*b,y+1.45*b,z+.2*t*b,.046*b,.59*b,.046*b,0,0,0,ink)
+    for(let j=0;j<3;j++){
+      const w=(.95-j*.221)*b
+      blocks(x,y+(1.78+j*.111)*b,z,w,.135*b,w,0,0,0,0x829092)
+    }
+    finial(x,y+2.18*b,z,.131*b,.216*b,.131*b)
+    shade(x,.014,z,2.68*b,2.68*b,1,0,-PI/2)
+    flare(x,.018,z,3.8*b,3.8*b,1,0,-PI/2,0xf28936)
+  }
+
+  // The cedar road. Vary both the edges of the paving and the shade under
+  // the trees. The walkable surface and all three floor seams stay at y=0.
+  const path=standard(0xffffff,maps.slate,maps['slate-normal'])
+  path.customProgramCacheKey=()=> 'cedar-path'
+  path.onBeforeCompile=shader=>{
+    shader.uniforms.uMoss={value:maps.grass}
+    shader.fragmentShader='uniform sampler2D uMoss;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+      vec2 p=vMapUv*4.25;
+      vec3 moss=texture2D(uMoss,vMapUv*1.41).rgb;
+      float edge=abs(p.x+.44*sin(p.y*.39)+.28*cos(p.y*.741))
+        +.16*sin(p.y*2.7+p.x)+.33*cos(p.y*.13+p.x*1.7);
+      float worn=smoothstep(2.07,3.19,edge+1.27*moss.g);
+      vec3 floorColor=mix(texture2D(map,vMapUv).rgb*vec3(1.,.945,.84),moss*vec3(.69,1.18,.72),worn);
+      float shadows=.9+.091*sin(p.y*1.08-p.x*.62)+.067*cos(p.x*3.4+p.y*1.47);
+      diffuseColor.rgb*=floorColor*shadows*(1.-.49*smoothstep(5.,10.,abs(p.x)));
+    `)
+  }
+  tiled(64,72,-16,path,4.25)
+  blocks(0,-2.61,-16,64,5.19,71.96,0,0,0,0x7d8470)
+  const bark=batch(new T.CylinderGeometry(.26,1,1,8),standard(0xa19781,maps.cedar))
+  const leaves=new T.MeshLambertMaterial({map:needles(prng(501)),side:T.DoubleSide,alphaTest:.32,emissive:0x061208})
+  const spray=batch(new T.PlaneGeometry(1,1),leaves)
+  function cedar(x,y,z,height){
+    const r=height*.027
+    bark(x,y+height*.48,z,r,height,r,rand()*TAU)
+    if(y===0)shade(x,.019,z,r*14,r*14,1,0,-PI/2)
+    const layers=height>10?8:6
+    for(let j=0;j<layers;j++){
+      const t=j/layers,h=height*(.35+.64*t),yaw=rand()*TAU
+      const color=new T.Color().setHSL(.324+rand()*.067,.28+rand()*.18,.175+.153*t+rand()*.074,T.SRGBColorSpace)
+      for(let n=0;n<7;n++){
+        const a=yaw+n*TAU/7,l=height*(.215-.154*t)*(.73+.43*rand())
+        const pitch=1.94-.94*t+.21*rand(),dx=sin(a)*sin(pitch),dz=cos(a)*sin(pitch)
+        if(n%2===0&&j<5)bark(x+dx*l*.31,y+h+cos(pitch)*l*.31,z+dz*l*.31,r*.21,l*.7,r*.21,a,pitch)
+        spray(x+dx*l*.451,y+h+cos(pitch)*l*.451,z+dz*l*.451,l*.878,l*1.14,1,a,pitch,.21*(rand()-.5),color)
+        spray(x+dx*l*.42,y+h+cos(pitch)*l*.42,z+dz*l*.42,l*.628,l*1.07,1,a,pitch-.27,(n%2?1:-1)*1.05,color)
+        if(j<5){
+          const end=h+cos(pitch)*l*.86
+          spray(x+dx*l*.841,y+end-l*.119,z+dz*l*.841,l*.631,l*.533,1,a,2.17+rand()*.45,rand()-.5,color)
+        }
+      }
+    }
+  }
+  const blade=new T.BufferGeometry()
+  blade.setAttribute('position',new T.Float32BufferAttribute([-.067,0,0,.067,0,0,-.045,.56,.05,.045,.56,.05,0,1,.337],3))
+  blade.setIndex([0,1,2,2,1,3,2,3,4]);blade.computeVertexNormals()
+  const grass=batch(blade,new T.MeshLambertMaterial({color:0xffffff,side:T.DoubleSide,emissive:0x161b06}),false)
+  for(const s of [-1,1]){
+    for(let i=0;i<38;i++){
+      const z=15-65*(i+rand())/38,x=s*(8.41+rand()*14.16)
+      cedar(x,0,z,8+rand()*10)
+      if(i%3===0)rock(s*(13+rand()*8),-.54,z,5,3+rand()*4,5,rand(),rand()*.4,0,0x617c73)
+    }
+    for(let i=0;i<110;i++){
+      const x=s*(7.08+rand()*4.95),z=14-rand()*64,h=.23+rand()**3*1.81
+      rock(x,.08,z,min(abs(x)-6.4,h*1.4),h,h*1.35,rand()*TAU,rand()*.34,0,0x85917a)
+    }
+    for(let i=0;i<1150;i++){
+      const z=13-rand()*64,x=s*(3.46+rand()*6.68),size=(.118+.332*rand())*(abs(x)<6.31?.46:1)
+      const col=[0x658047,0x8caa5d,0xafba67,0x588349][i%4]
+      for(let k=0;k<6;k++)grass(x+rand()*.18,0,z+rand()*.18,size,size*(.71+.53*rand()),size,rand()*TAU,rand()*.43,0,col)
+    }
+    for(let i=0;i<9;i++)lamp(s*7.04,5-6.42*i,1.06+.16*(i%2))
+  }
+
+  // A lacquered causeway over the gorge. Pilings continue below the water.
+  const lake=standard(0x578897,null,maps['stone-normal'],.245)
+  lake.normalScale.set(.27,.18);lake.metalness=.28
+  lake.onBeforeCompile=shader=>{
+    shader.uniforms.uWaterTime=clock
+    shader.vertexShader='uniform float uWaterTime;\n'+shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+      vNormalMapUv.x+=.035*uWaterTime+.045*cos(3.14*uv.y+uWaterTime*.49);
+      vNormalMapUv.y+=.018*uWaterTime;
+    `)
+  }
+  tiled(155,132,-80,lake,8.65,-5.7)
+  const boards=new T.BoxGeometry(),plankUV=boards.attributes.uv
+  for(let i=0;i<plankUV.count;i++)plankUV.setXY(i,plankUV.getX(i)*3.25,plankUV.getY(i)*.56)
+  const deck=batch(boards,timber,false)
+  wood(0,-.38,-78,14.7,.49,52,0,0,0,0x522d22)
+  for(let j=0;j<104;j++){
+    const z=-52.25-j*.5
+    const spread=2.22+rand()*4.36
+    for(const s of [-1,1]){
+      const w=s<0?spread+3.46:11.2-spread
+      deck(s*(7.33-w/2),-.079,z,w-.016,.158,.487,0,0,0,j%3?0xffdda8:0xe6bc94)
+    }
+  }
+  for(const s of [-1,1]){
+    for(let j=0;j<17;j++){
+      const x=s*(15+rand()*25),z=-55-47*rand(),h=2+rand()**2*13
+      rock(x,-6.8,z,1.9+rand()*2.2,h,3.2,rand()*TAU,.2*rand(),.32*rand(),0x60818b)
+    }
+    for(const y of [.28,.78,1.18]){
+      paint(s*7.09,y,-78,.17,.155,52,0,0,0,vermilion)
+      if(y>1)paint(s*7.09,y+.11,-78,.245,.096,52,0,0,0,ink)
+    }
+    for(const x of [6.36,6.52])trim(s*x,.003,-78,.04,.008,52)
+    for(let i=0;i<=26;i++){
+      const x=s*7.09,z=-52-i*2
+      paint(x,.69,z,.262,1.6,.262,0,0,0,vermilion)
+      trim(x,1.42,z,.31,.095,.31)
+      paint(x,1.52,z,.29,.135,.29,0,0,0,ink)
+      if(i%2===0){
+        post(x,-3.73,z,.389,7.44,.389,0,0,0,red)
+        bulb(x,1.976,z,1.28,0x95edff)
+        paint(x,2.39,z,.89,.113,.89,0,0,0,ink)
+        finial(x,2.59,z,.175,.273,.175)
+        flare(x,.016,z,4.81,4.81,1,0,-PI/2,0x4995bd)
+      }
+    }
+  }
+
+  // The summit court. The main stair starts beyond the finish so there is no
+  // invisible step, column or railing inside the lane used by the fighters.
+  const patio=standard(0xe4d8c2,maps.slate,maps['slate-normal'])
+  tiled(26,64,-136,patio,4.87)
+  blocks(0,-4.36,-136,25.86,8.69,63.96,0,0,0,0x93989b)
+  const tile=standard(0x456470,maps.slate,maps['slate-normal'],.61)
+  tile.side=T.DoubleSide
+  const roof=batch(roofShape(),tile)
+  const stoneForm=batch(new T.IcosahedronGeometry(1,1),standard(0xc0c1ad,maps.crag))
+  const point=batch(new T.ConeGeometry(1,1,7),standard(0xc0c1ad,maps.crag))
+  function pagoda(x,y,z,scale,tiers){
+    const b=(fn,dx,dy,dz,w,h,d,c=0xffffff,rz=0)=>fn(x+dx*scale,y+dy*scale,z+dz*scale,w*scale,h*scale,d*scale,0,0,rz,c)
+    b(blocks,0,-6,0,17.4,12,10.96,0x98989b)
+    b(blocks,0,-.16,0,18.19,.47,11.38,0xc2c0b9)
+    for(let i=0;i<tiers;i++){
+      const h=i*4.77,w=9.91-i*1.52,d=6.66-i*.94
+      const sx=(w-2.33)/3,front=d-1.41
+      b(wood,0,h+2.01,0,sx*6.02,4.01,front*1.46,0x794634)
+      b(paint,0,h+3.99,front,w*1.85,.485,.41,red)
+      b(trim,0,h+3.791,front+.23,w*1.85,.085,.065)
+      for(let j=-3;j<=3;j++){
+        const px=j*sx
+        b(post,px,h+2.03,front,.222,4.03,.222,vermilion)
+        b(metal,px,h+.41,front,.284,.21,.284)
+        b(paint,px,h+3.51,front,.761,.53,.78,red)
+        b(trim,px,h+3.74,front,.97,.114,1.08)
+        if(j===3)continue
+        const cx=px+sx*.5
+        b(lit,cx,h+1.995,front-.794,sx*.925,2.52,.083,i?0xf9af5d:0xf6be78)
+        for(let l=-2;l<=2;l++){
+          b(paint,cx+l*sx*.181,h+1.96,front-.726,.073,2.66,.08,ink)
+          b(paint,cx,h+1.98+l*.491,front-.713,sx,.066,.094,ink)
+        }
+      }
+      for(const sign of [-1,1]){
+        for(let j=-2;j<2;j++){
+          b(post,sign*sx*3,h+2,front*j*.5,.204,4,.204,vermilion)
+        }
+        b(paint,sign*sx*3,h+3.92,0,.49,.42,front*2.39,red)
+        b(trim,sign*w*.397,h+6.78,0,.53,.13,.72,0xffffff,sign*.62)
+        b(finial,sign*w*.426,h+7.035,0,.152,.428,.12,0xffffff,-sign*.43)
+        b(paint,sign*w*.86,h+4.585,d-.09,w*.31,.178,.245,ink,sign*.236)
+        bulb(x+sign*sx*2.54*scale,y+(h+3.067)*scale,z+(front+.442)*scale,1.53*scale)
+      }
+      b(paint,0,h+4.307,d-.09,w*1.46,.173,.244,ink)
+      b(trim,0,h+4.267,d+.045,w*1.46,.058,.094)
+      b(roof,0,h+4.34,0,w,2.19,d)
+      b(paint,0,h+6.59,0,w*.81,.259,.53,ink)
+      b(trim,0,h+6.745,0,w*.82,.061,.41)
+    }
+    const cap=(tiers-1)*4.77+6.71
+    b(metal,0,cap+1.59,0,.083,3.55,.083)
+    for(let j=0;j<7;j++){
+      const w=.636-j*.064
+      b(metal,0,cap+.263+j*.356,0,w,.133,w)
+    }
+    b(finial,0,cap+3.41,0,.231,.56,.231)
+  }
+  pagoda(0,2.19,-153.13,1.12,3)
+  for(let i=0;i<13;i++)blocks(0,.086+i*.169,-142.78-i*.307,11.3,.178,.34,0,0,0,i%2?0xa9aea9:0xc2c1ba)
+  for(const s of [-1,1]){
+    pagoda(s*19.8,-1.11,s<0?-128:-137,.912,s<0?3:4)
+    for(let i=0;i<38;i++){
+      const z=-107-rand()*47,h=4+rand()*7
+      rock(s*(12.67+rand()*7.32),-3.98,z,3.48,h,3.82,rand(),rand()*.37,.12,0x969da4)
+      if(i%5===0)cedar(s*(12+rand()*4),-.91,z,7.2+rand()*4)
+    }
+    for(const x of [5.82,6.11])trim(s*x,.003,-123,.039,.008,38)
+    for(let j=0;j<16;j++){
+      const z=-105.1-j*2.43
+      blocks(s*9.31,.273,z,.59,.65,2.417,0,0,0,grey)
+      blocks(s*9.31,.69,z,.807,.204,2.417,0,0,0,0x99a3a5)
+      if(j%3===0)lamp(s*7.26,z,1.29)
+    }
+    for(const z of [-115.68,-132.75]){
+      // Seated shrine foxes: paired paws, a raised brush and a red votive bib.
+      const x=s*8.01
+      blocks(x,.614,z,2.18,1.22,2.43,0,0,0,0x969da4)
+      blocks(x,1.32,z,2.41,.211,2.68,0,0,0,grey)
+      stoneForm(x,2.01,z-.36,.782,.696,.826)
+      stoneForm(x,2.61,z,.62,1.24,.553,0,.27)
+      stoneForm(x+s*.594,2.44,z-.984,.345,1.155,.335,0,-.51,-s*.25)
+      const yaw=-.533*s
+      stoneForm(x,3.824,z+.365,.637,.59,.548,yaw)
+      stoneForm(x-s*.243,3.636,z+.815,.316,.231,.478,yaw)
+      post(x,3.258,z+.205,.626,.23,.541,yaw,.24,0,vermilion)
+      finial(x-s*.134,3.008,z+.733,.15,.241,.15)
+      for(const side of [-1,1]){
+        stoneForm(x+.31*side,2.02,z+.512,.165,.732,.178,0,-.1)
+        stoneForm(x+.31*side,1.536,z+.676,.24,.14,.351)
+        point(x+.343*side,4.404,z+.302+.142*s*side,.244,.806,.257,yaw,.1,-.28*side)
+        lit(x+.226*side-s*.229,3.884,z+.837+.126*s*side,.175,.057,.044,yaw,0,side*.274,0xffcf74)
+      }
+    }
+  }
+  // Silk standards carry a gold sun crest and a pair of silk selvages.
+  const banner=new T.PlaneGeometry(1.46,4.54,10,26)
+  const silk=standard(0xffffff,null,maps['weave-normal'])
+  silk.side=T.DoubleSide
+  silk.onBeforeCompile=shader=>{
+    shader.uniforms.uBanner=clock
+    shader.vertexShader='uniform float uBanner;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+      vec3 transformed=position;
+      float loose=1.-uv.y,phase=instanceMatrix[3].z*2.13+uBanner*2.;
+      transformed.z+=loose*(.45+.32*sin(phase-loose*5.+uv.x*2.))+.084*sin(uv.x*13.+phase+loose*3.);
+      transformed.x+=.23*loose*loose*sin(phase*.6);
+      transformed.y+=.171*loose*loose*(sin(phase)+1.-abs(uv.x*2.-1.));`)
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      vec2 uv0=vNormalMapUv;
+      vec2 p=(uv0-vec2(.5,.64))*vec2(1.,3.1);
+      float d=length(p);
+      float emblem=max(1.-smoothstep(.247,.255,d),1.-smoothstep(.011,.019,abs(d-.337)));
+      float hem=1.-smoothstep(.008,.015,abs(abs(uv0.x-.5)-.43));
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.96,.61,.176),max(emblem,hem));`)
+  }
+  const flags=batch(banner,silk,false)
+  for(const s of [-1,1])for(const z of [-108.95,-118.67,-126.73,-136.21,-141.22]){
+    const x=s*8.038
+    post(x,3.24,z,.061,6.49,.061,0,0,0,ink)
+    metal(x,6.364,z,.061,1.87,.061,0,0,PI/2)
+    finial(x,6.69,z,.125,.312,.125)
+    flags(x,4.078,z+.103,1,1,1,-s*.245,0,0,s<0?0x981d12:0x183a50)
+  }
+
+  // Gold sun wheels mark the centre of each duelling ground.
+  const rings=batch(new T.RingGeometry(.977,1,88),brass,false)
+  for(const d of [18,42,68,94,122]){
+    for(const r of [1.32,1.46,2.53])rings(0,.012,-d,r,r,1,0,-PI/2)
+    for(let i=0;i<24;i++){
+      const a=i/24*TAU
+      trim(sin(a)*1.95,.009,-d+cos(a)*1.95,.048,.009,i%3?.232:.71,a)
+    }
+  }
+
+  // Leaves caught in the grass, with a much sparser drift over the path.
+  const leaf=new T.OctahedronGeometry(1,0)
+  const litter=batch(leaf,white,false)
+  const colors=[0xd28632,0xc64f20,0xffc963,0x986633]
+  for(let i=0;i<815;i++){
+    const z=8-rand()*59,x=(i%2?1:-1)*(.35+6.32*Math.sqrt(rand()))
+    const size=.032+rand()*.067
+    litter(x,.01,z,size,.006,size*.46,rand()*TAU,0,0,colors[i%4])
+  }
+  const drift=standard(0xffffff);drift.side=T.DoubleSide
+  drift.onBeforeCompile=shader=>{
+    shader.uniforms.uDrift=clock
+    shader.vertexShader='uniform float uDrift;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+      vec3 particle=instanceMatrix[3].xyz;
+      float fall=uDrift*(.49+.15*sin(particle.x*1.53)),a=particle.z+fall;
+      float h=mod(particle.y-fall,7.5);
+      float fade=smoothstep(.03,.61,h)*(1.-smoothstep(6.6,7.5,h));
+      vec3 p=mat3(instanceMatrix)*transformed;
+      p.xy=mat2(cos(2.*a),sin(2.*a),-sin(2.*a),cos(2.*a))*p.xy;
+      vec3 center=vec3(particle.x+1.57*cos(a),h,particle.z+.61*sin(3.*a));
+      vec4 mvPosition=modelViewMatrix*vec4(center+p*fade,1.);
+      gl_Position=projectionMatrix*mvPosition;
+    `)
+  }
+  const sweep=batch(leaf,drift,false)
+  for(let i=0;i<161;i++)sweep(rand()*18-9,rand()*7.5,8-rand()*59,.064,.012,.033,rand()*TAU,rand(),0,colors[i%4])
+  const wisps=new T.MeshBasicMaterial({map:haze,depthWrite:false,transparent:true,
+    toneMapped:false,blending:T.AdditiveBlending,opacity:.87})
+  wisps.onBeforeCompile=shader=>{
+    shader.uniforms.uClock=clock
+    shader.vertexShader='uniform float uClock;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+      vec3 p=instanceMatrix[3].xyz;
+      float a=p.x*3.+p.z*1.47+uClock;
+      p.x+=.51*sin(.91*a);
+      p.y+=.36*cos(a*.82);
+      p.z+=.51*sin(a*.51);
+      vec4 mvPosition=modelViewMatrix*vec4(p,1.);
+      mvPosition.xy+=position.xy*(.17+.083*sin(a*2.9));
+      gl_Position=projectionMatrix*mvPosition;
+    `)
+  }
+  const motes=batch(new T.PlaneGeometry(),wisps,false)
+  for(let i=0;i<225;i++){
+    const d=rand()*138
+    motes((i%2?1:-1)*(2.68+rand()*6.1),.64+rand()*3.24,-d,1,1,1,0,0,0,d>52&&d<104?0x9feaff:0xffe69f)
+  }
+
+  // The five torii carry two sliding lattice doors. Keep the signs on the
+  // pillars, so they remain visible when the cross beams leave the camera.
+  const gates=[]
+  for(const [index,d] of [25.5,49.5,75.5,101.5,129.5].entries()){
+    const z=-d,c=index<2?red:vermilion
+    const lintel=standard(0xffffff);lintel.transparent=true
+    const beam=addBatch(parent,box,lintel)
+    beam(0,5.51,z,16.91,.331,.546,0,0,0,c)
+    beam(0,6.86,z,15.58,.659,.94,0,0,0,c)
+    beam(0,7.26,z,13.3,.223,1.23,0,0,0,ink)
+    beam(0,7.416,z,13.3,.083,1.26,0,0,0,gold)
+    beam(0,6.15,z+.38,1.291,1.859,.219,0,0,0,gold)
+    beam(0,6.15,z+.52,1.154,1.731,.154,0,0,0,ink)
+    for(let j=0;j<=index;j++)
+      beam(0,6.15+(.5*index-j)*.263,z+.61,.47,.074,.025,0,0,0,gold)
+    // Shimenawa rope and suspended zigzag paper streamers.
+    for(let i=-16;i<=16;i++){
+      const t=i/16,y=4.42+.813*t*t,x=t*6.92
+      beam(x,y,z+.092,.448,.081,.088,0,0,.235*t,0xcc9659)
+      if(i%4||abs(i)===16)continue
+      for(let j=0;j<4;j++)beam(x-.086*(j%2),y-.089-j*.147,z+.125,.139,.213,.013,0,0,j%2?.493:-.493,0xffefd7)
+    }
+    const doors=[]
+    for(const s of [-1,1]){
+      const x=s*7.19
+      blocks(x,.301,z,1.124,.61,1.15,0,0,0,grey)
+      post(x,3.67,z,.361,6.276,.361,0,0,-s*.04,c)
+      post(x,.964,z,.407,.731,.407,0,0,0,ink)
+      for(const y of [1.36,5.03,6.33])metal(x+s*.04*(y-3.67),y,z,.409,.117,.409)
+      beam(s*7.95,7.475,z,2.739,.263,1.232,0,0,s*.164,ink)
+      beam(s*7.95,7.625,z,2.739,.082,1.246,0,0,s*.164,gold)
+      beam(s*8.40,6.968,z,1.482,.487,.984,0,0,s*.199,c)
+      beam(s*7.29,6.462,z,1.561,.233,1.13,0,0,0,gold)
+      paint(x,4.11,z+.559,.099,1.734,.101,0,0,0,ink)
+      bulb(x,3.161,z+.559,1.968)
+      const pane=new T.Group();pane.position.set(x,0,z);parent.add(pane)
+      const slats=addBatch(pane,box,white)
+      for(let i=0;i<21;i++){
+        const h=3.62+.301*cos(i*PI/20)
+        slats(-s*(i+.54)*.342,h/2,0,.119,h,.169,0,0,0,c)
+      }
+      for(const y of [.26,1.01,2.88,3.28]){
+        slats(-s*3.59,y,.11,7.178,.171,.171,0,0,0,ink)
+        slats(-s*3.59,y+.081,.203,7.178,.037,.036,0,0,0,gold)
+      }
+      slats(-s*7.058,1.771,.061,.233,3.456,.293,0,0,0,c)
+      for(let j=0;j<4;j++){
+        const u=(j+.37)*PI/8
+        slats(-s*(7.19-.911*cos(u)),1.92+.911*sin(u),.241,.097,.428,.132,0,0,s*u,gold)
+        slats(-s*(7.19-.911*cos(u)),1.92-.911*sin(u),.241,.097,.428,.132,0,0,-s*u,gold)
+      }
+      for(let j=0;j<12;j++){
+        const u=(j+.5)*PI/12
+        slats(-s*(7.19-.329*sin(u)),1.92+.66*cos(u),.243,.666*sin(u),.189*sin(u),.072,0,0,0,gold)
+      }
+      for(let j=0;j<4;j++){
+        const u=(j+.5)*PI/4
+        slats(-s*(7.19-.435*sin(u)),1.92+.435*cos(u),.311,.088,.317,.043,0,0,-s*u,red)
+      }
+      slats.commit()
+      doors.push(pane)
+    }
+    const cross=beam.commit()
+    gates.push({d,index,cross,doors,opened:null})
+  }
+  for(const item of batches)item.commit()
+  return function update(time,playerDistance,cleared,cameraZ=6.8-playerDistance){
+    clock.value=time
+    flareMat.opacity=.507+.056*sin(time*4.27)+.048*cos(time*6.67)
+    for(const g of gates){
+      if(cleared<=g.index)g.opened=null
+      else if(g.opened===null||time<g.opened)g.opened=time<.5||playerDistance>=g.d?time-1.2:time
+      const open=g.opened===null?0:smoothstep(time-g.opened,0,1.19)
+      for(const pane of g.doors){
+        pane.visible=open<1
+        pane.scale.x=1-open*.981
+      }
+      const behind=smoothstep(playerDistance-g.d,-1.6,1.01)
+      const between=smoothstep(cameraZ+g.d,-1,1)
+      g.cross.material.opacity=1-behind*between
+      g.cross.visible=g.cross.material.opacity>.01
+    }
+  }
+}
+return {buildRoad}
+})();
+
 // ── world.js
 modules["world.js"]=(()=>{
 const T=modules["vendor/three.module.js"];
 const {breakables}=modules["fractures.js"];
 const {landmarks}=modules["places.js"];
 const {grow}=modules["foliage.js"];
+const {buildRoad}=modules["road.js"];
 const {RGBELoader}=modules["vendor/RGBELoader.js"];
 const {ARENAS,ground}=modules["terrain.js"];
 const {abs,PI,pow,cos,sin,hypot,max,min}=Math,TWO=2*PI
@@ -59077,12 +59951,23 @@ async function buildWorld(scene,progress) {
   sun.shadow.mapSize.set(2048,2048)
   sun.shadow.bias=-.0002;sun.shadow.normalBias=.023
   const bounce=new T.HemisphereLight(0xd5ebff,0xa48b73,.81)
-  scene.add(sun,bounce)
-  farMountains(scene,maps)
+  const mountains=new T.Group()
+  scene.add(sun,bounce,sun.target,mountains)
+  farMountains(mountains,maps)
   let current,high=true,density=.015
   const layouts={}
   function setArena(id){
     if(current)current.parent.visible=false
+    if(id==='road'){
+      if(!layouts.road){
+        const parent=new T.Group();scene.add(parent)
+        const road=buildRoad(parent,maps,{standard,addBatch,surface,prng})
+        layouts.road={parent,road}
+      }
+      current=layouts.road;current.parent.visible=true
+      return
+    }
+    mountains.position.z=sun.target.position.z=0
     const arena=ARENAS.find(a=>a.id===id)||ARENAS[0]
     const garden=arena.id==='garden'
     if(!layouts[id]){
@@ -59109,8 +59994,26 @@ async function buildWorld(scene,progress) {
     bounce.intensity=peak?.98:garden?.91:.73
     bounce.color.set(peak?0xd4e7ff:garden?0xeaf0ff:0x90b9ef)
   }
-  function update(time,viewDistance=0,props=null){
+  const skyMist=new T.Color(),lateMist=new T.Color(0xe4c7a6)
+  const forest=new T.Color(0xb5c9b9),mist=new T.Color(0x89b4c6)
+  const morning=new T.Color(0xffe6bc),dusk=new T.Color(0xffad6a)
+  const day=new T.Color(0xe3f4ff),evening=new T.Color(0xbdccff)
+  function update(time,viewDistance=0,props=null,route=null,distance=0,cameraZ=0){
     if(!current)return
+    if(current.road){
+      const bridge=T.MathUtils.smoothstep(distance,40,61),temple=T.MathUtils.smoothstep(distance,86,111)
+      mountains.position.z=-distance
+      sun.target.position.z=-distance
+      sun.position.set(-19,26-9*temple,-distance-13)
+      sun.color.copy(morning).lerp(dusk,temple);sun.intensity=3.56-.57*bridge+.68*temple
+      skyMist.copy(forest).lerp(mist,bridge).lerp(lateMist,temple)
+      scene.fog.color.copy(skyMist)
+      scene.fog.density=(.026-.006*bridge)*min(1,18/max(1,viewDistance))
+      scene.backgroundIntensity=.88-.22*bridge+.42*temple
+      bounce.color.copy(day).lerp(evening,bridge);bounce.intensity=.93
+      current.road(time,distance,route?.cleared||0,cameraZ)
+      return
+    }
     current.props(time,props);current.shade(time,props)
     // Pulling the camera back on a portrait screen must not turn fighters into fog.
     scene.fog.density=density*Math.min(1,17.4/Math.max(1,viewDistance))
@@ -59126,7 +60029,7 @@ async function buildWorld(scene,progress) {
       cloth.geometry.computeVertexNormals()
     }
   }
-  return {setArena,sun,maps,update,setQuality(value){high=value;if(current)current.grass.mesh.visible=high}}
+  return {setArena,sun,maps,update,setQuality(value){high=value;if(current?.grass)current.grass.mesh.visible=high}}
 }
 
 return {buildWorld}
@@ -59137,7 +60040,7 @@ modules["camera.js"]=(()=>{
 const T=modules["vendor/three.module.js"];
 
 const {damp,lerp,clamp,smoothstep}=T.MathUtils
-const {cos,sin,abs,max,min}=Math
+const {cos,sin,abs,max,min,hypot}=Math
 
 // Both feet and the top of each fighter must stay within the playable frame.
 // Fit a perspective frustum in camera space, including the fighters' depth.
@@ -59192,6 +60095,26 @@ class ArenaCamera {
   update(s,dt,reduced=false) {
     const {camera:c,center:m}=this, {player:p,enemy:e}=s
     if(c.view?.enabled)c.clearViewOffset()
+    if(s.route?.walking&&!s.inspect){
+      // Look down the road while travelling. Keep the hero in the lower
+      // third of the frame and ease out to the two-fighter shot on approach.
+      this.heading=this.wanted=0
+      const narrow=smoothstep(1/c.aspect,1,2.1)
+      const depth=6.8+1.23*narrow
+      const follow=(a,b,k)=>this.snap?b:damp(a,b,k,dt)
+      m.x=follow(m.x,p.x*.88,11)
+      m.y=follow(m.y,1.36+p.y*.46,9)
+      m.z=follow(m.z,p.z-3.7,14)
+      this.pitch=follow(this.pitch,Math.atan2(1.84,depth+3.7),7)
+      this.distance=follow(this.distance,hypot(depth+3.7,1.84),8)
+      c.position.set(m.x,m.y+sin(this.pitch)*this.distance,m.z+cos(this.pitch)*this.distance)
+      c.lookAt(m)
+      c.fov=follow(c.fov,49+narrow*6,7)
+      if(this.bounds)c.setViewOffset(c.aspect*1000,1000,0,(this.bounds.bottom-this.bounds.top)*470,c.aspect*1000,1000)
+      c.updateProjectionMatrix();c.updateMatrixWorld()
+      this.snap=false;this.kick=0
+      return
+    }
     if(!s.inspect){
       if(!this.drag)this.wanted=damp(this.wanted,0,3.8,dt)
       this.heading=damp(this.heading,this.wanted,12,dt)
@@ -59236,7 +60159,7 @@ class ArenaCamera {
     const jitter=reduced?0:this.kick
     c.position.set(m.x+sa*r*cp,m.y+sp*r,m.z+ca*r*cp)
     c.lookAt(m.x+sin(this.frame*161)*jitter,m.y+cos(this.frame*121)*jitter*.72,m.z)
-    c.fov=fov
+    c.fov=s.route?follow(c.fov,fov,9):fov
     if(this.panel||this.bounds)c.setViewOffset(c.aspect*1000,1000,0,(bottom-top)*500,c.aspect*1000,1000)
     else c.updateProjectionMatrix()
     c.updateMatrixWorld()
@@ -59438,14 +60361,158 @@ function grip(p,id,arm,s,pose){
   return {x,y,z,tip,yaw,twist}
 }
 
-return {momentum,grip}
+// One cycle is the distance from a footfall to the next footfall of the
+// same boot. A planted foot travels backwards in model space. On the way
+// forward the heel lifts first, then the knee, and the toe clears the floor.
+function gait(scale,brute,agile){
+  const {smoothstep}=T.MathUtils
+  const feet=[-1,1].map(s=>({s,locked:false,ax:0,az:0,dx:0,dz:0}))
+  let prevX=0,prevZ=0,vx=0,vz=0,distance=0,rate=0,compression=0
+  const out={feet,phase:0,drive:0,roll:0,load:0,advance:0,side:0,landing:0}
+  function update(f,dt,reset,run,yaw,weight,recorded){
+    const dx=f.x-prevX,dz=f.z-prevZ
+    prevX=f.x;prevZ=f.z
+    const ca=cos(yaw),sa=sin(yaw)
+    if(recorded){
+      ;[distance,vx,vz,rate,compression]=recorded
+    }else{
+      if(reset){distance=0;vx=0;vz=0;rate=0;compression=0}
+      const walking=f.moving&&f.grounded&&!f.dash&&!f.driveTime&&!f.down
+      // Exclude the displacement of attacks, collisions and teleports.
+      const travel=walking&&!reset&&dt>0?min(hypot(dx,dz),dt*hypot(f.vx,f.vz)):0
+      if(dt>0){
+        const speed=travel/(scale*dt)
+        const k=travel/max(.00001,hypot(dx,dz))/(dt*scale)
+        vx=damp(vx,dx*k,29,dt);vz=damp(vz,dz*k,29,dt)
+        const length=1.36+(brute?2.54:agile?2.24:2.38)*smoothstep(speed,0,8.2)+.84*smoothstep(speed,7.8,13)
+        rate=damp(rate,length,22,dt)
+        if(travel)distance+=travel/(scale*max(length,1.36))
+        // Land over several frames, then extend the knees. This also handles
+        // falls from broken platforms with no preceding jump animation.
+        const pressure=clamp((f.landing||0)*6.7,0,1)
+        compression=damp(compression,pressure,pressure>compression?34:17,dt)
+      }
+    }
+    const speed=hypot(vx,vz),m=max(.6,speed)
+    const side=(vx*ca-vz*sa)/m,advance=(vx*sa+vz*ca)/m
+    const lateral=abs(side),pace=smoothstep(speed,1.4,9)
+    const length=max(1.36,rate),span=lerp(.57,.81,pace)*(1-.32*lateral)
+    const support=clamp(span/length,.135,.54)
+    const strength=run*weight*smoothstep(speed,0,.82)
+    out.landing=compression*(brute?1.26:agile?.89:1)
+    out.side=side;out.advance=advance;out.phase=distance*PI*2
+    out.drive=0;out.roll=0;out.load=0
+    for(const foot of feet){
+      const s=foot.s,u=(distance+(s<0?.5:0))%1
+      const flight=clamp((u-support)/(1-support),0,1)
+      const contact=clamp(u/support,0,1)
+      const lift=sin(PI*flight)**2
+      // Ease into toe-off and touch-down with the same backwards velocity
+      // as the support phase, without exceeding the two-bone reach.
+      const reach=u<support?span*(.5-contact):
+        span*(smoothstep(flight,0,1)-.5)-(length-span)*flight*(1-flight)*(1-2*flight)*Math.exp(-10*flight*(1-flight))
+      const footRoll=sin(2*PI*(u-support*.5))
+      const toe=.72*lift*(1.44-flight)*advance-.1*sin(PI*flight*2)*lateral
+      foot.x=reach*side*strength
+      foot.z=reach*advance*strength
+      foot.lift=lift*(.126+.21*pace)*(1-.31*lateral)*strength
+      foot.pitch=toe*strength
+      foot.plant=u<support&&strength>.42
+      foot.bend=(.05+.19*lateral)*side*strength
+      foot.swing=lift*strength
+      out.drive+=s*reach*strength/(span*1.25)
+      out.roll+=s*cos(2*PI*(u-support*.5))*strength*.5
+      out.load+=footRoll*footRoll*strength*.5
+    }
+    return out
+  }
+  // Keep the pivot of each planted foot fixed through small changes of yaw
+  // and speed. Relax the correction during swing, a dash or an attack.
+  function plant(foot,f,yaw,dt,reset,free,point,recorded){
+    const ca=cos(yaw),sa=sin(yaw)
+    const x=f.x+scale*(ca*point.x+sa*point.z),z=f.z+scale*(ca*point.z-sa*point.x)
+    if(recorded){
+      const i=foot.s<0?5:7
+      foot.dx=recorded[i];foot.dz=recorded[i+1];foot.locked=false
+    }else if(reset){
+      foot.locked=false;foot.dx=foot.dz=0
+    }else if(dt>0){
+      if(foot.plant&&free){
+        if(!foot.locked){foot.ax=x+foot.dx;foot.az=z+foot.dz}
+        const dx=foot.ax-x,dz=foot.az-z
+        const k=min(1,.125*scale/max(.0001,hypot(dx,dz)))
+        foot.dx=dx*k;foot.dz=dz*k;foot.locked=true
+      }else{
+        foot.locked=false
+        foot.dx=damp(foot.dx,0,33,dt);foot.dz=damp(foot.dz,0,33,dt)
+      }
+    }
+    point.x+=(ca*foot.dx-sa*foot.dz)/scale
+    point.z+=(ca*foot.dz+sa*foot.dx)/scale
+  }
+  const snapshot=()=>[distance,vx,vz,rate,compression,feet[0].dx,feet[0].dz,feet[1].dx,feet[1].dz]
+  return {update,plant,snapshot}
+}
+
+// Presentation poses are wrist targets in chest space. The starting guard
+// and the final acknowledgement use the same weapon-specific grip.
+//            lift   x      y     z     tip    yaw    roll   turn   nod
+const salutes={
+  kael:   [ .55, -.266,.306,.418, .83, -.86,  .28, -.39, .16],
+  reigar: [ .67, -.339,.126,.361, .48, -.99,  .27, -.27, .10],
+  sera:   [ .59, -.412,.333,.309, .66,-1.34, -.66, -.36, .12],
+  oron:   [ .74, -.286,.241,.455, .73,-1.33,  .42, -.24, .20],
+  taren:  [ .46, -.317,.347,.389, .74,-1.08,  .38, -.43, .14],
+  mira:   [ .72, -.383,.084,.331, .41,-1.04, -.32, -.21, .11],
+  brenn:  [ .82, -.336,.243,.392, .83,-1.19,  .43, -.31, .19],
+  aya:    [ .54, -.489,.533,.339, .92,-1.15, -.62, -.51, .12],
+  ivo:    [ .68, -.383,.132,.279, .57,-1.28,  .25, -.28, .15],
+  vesta:  [ .49, -.351,.273,.392, .85,-1.31, -.38, -.61, .14],
+  zahir:  [ .56, -.398,.366,.377, .72,-1.51,  .61, -.43, .17],
+  nox:    [ .76, -.381,.171,.293, .62,-1.02, -.49, -.33, .11]
+}
+function salute(id,time,menu,win,quiet,aspect){
+  if(quiet||(!menu&&win<.001))return null
+  const p=salutes[id],t=menu?time%9.6:win
+  const {smoothstep}=T.MathUtils
+  const lift=menu?smoothstep(t,.28,.28+p[0])*(1-smoothstep(t,1.56,2.52)):smoothstep(t,.14,.97)
+  const bow=menu?smoothstep(t,.83,1.28)*(1-smoothstep(t,1.34,2.04)):sin(PI*smoothstep(t,.41,1))
+  const wind=menu?sin(PI*smoothstep(t,0,.49)):sin(PI*lift)
+  const arc=sin(PI*lift)*(menu&&t>1.5?-.6:1)
+  const idle=menu?sin(time*1.41+p[0]*9):0
+  const dual=id==='aya'||id==='taren',narrow=menu&&aspect<1.17
+  return {p,lift,bow,wind,arc,idle,dual,narrow,
+    turn:p[7]*lift+.077*wind+.047*idle,tilt:p[8]*bow-.063*lift,
+    shift:-.051*lift+.031*idle,drop:.039*wind+.029*bow}
+}
+function present(h,s,pose){
+  const {p,lift,bow,wind,arc,idle,dual,narrow}=h
+  const main=s===-1
+  if(!main&&!dual){
+    // The free hand draws towards the heart and settles before the blade.
+    pose.x=lerp(pose.x,.111,lift)+.04*wind
+    pose.y=lerp(pose.y,.339,lift)+.012*idle
+    pose.z=lerp(pose.z,.279,lift)
+    pose.twist+=.69*lift
+    return
+  }
+  const w=main?lift:lift*(.81+.19*lift)
+  pose.x=lerp(pose.x,-s*p[1],w)+s*(.074*arc+.034*wind+.012*idle)
+  pose.y=lerp(pose.y,p[2]-(main?0:.119),w)-.048*wind+.034*arc+.011*idle
+  pose.z=lerp(pose.z,p[3],w)+.091*arc+.009*idle
+  pose.tip=lerp(pose.tip,p[4]+(main?0:.309),w)+.17*wind-.117*bow+.028*idle
+  pose.yaw=lerp(pose.yaw,-s*p[5]*(narrow?.71:1),w)+s*(.268*arc+.035*idle)
+  pose.twist=lerp(pose.twist,-s*p[6],w)+s*.51*arc
+}
+
+return {momentum,grip,gait,salute,present}
 })();
 
 // ── steel-motion.js
 modules["steel-motion.js"]=(()=>{
 const T=modules["vendor/three.module.js"];
 const {STEEL}=modules["brawl.js"];
-const {sin,cos,min,max,PI}=Math
+const {sin,cos,min,max,abs}=Math
 const {lerp,smoothstep}=T.MathUtils
 // Weapon paths in pelvis space. Each row describes the entry, impact and
 // follow-through inclinations, lateral arc, hand height, trunk pitch and step.
@@ -59515,6 +60582,46 @@ const paths={
 const supports=new Set(['pole','staff','axe','hammer','trident','longhook'])
 const axis=new T.Vector3(0,1,0),twist=new T.Quaternion()
 const centre=new T.Vector3(),elbow=new T.Vector3(),q=new T.Quaternion(),q2=new T.Quaternion(),euler=new T.Euler()
+// The second contact on a haft stays behind the weapon hand throughout a cut.
+// In spine space the hilt has to fit in both arms' reach spheres. Project from
+// their midpoint and soften the last few centimetres before an elbow locks.
+const half=new T.Vector3(),mid=new T.Vector3(),ray=new T.Vector3(),forward=new T.Vector3(0,0,1)
+function reachHilt(arm,target,rotation,grip){
+  const shoulder=arm.base.position
+  mid.copy(shoulder)
+  let clearance=.138
+  if(grip){
+    mid.x=-mid.x
+    half.set(0,grip,.019).applyQuaternion(rotation)
+    clearance=.173+max(0,-half.z)
+    mid.sub(half).lerp(shoulder,.5)
+  }
+  // Both wrists clear the chest even when the shoulders are turned into a cut.
+  const gap=clearance-target.z
+  target.z+=.5*(gap+Math.sqrt(gap*gap+.0016))
+  half.subVectors(shoulder,mid)
+  ray.subVectors(target,mid)
+  const length=ray.length()
+  if(length<.0001)return
+  ray.multiplyScalar(1/length)
+  const along=abs(half.dot(ray)),reach=arm.len1+arm.len2-.004
+  const limit=Math.sqrt(max(0,reach*reach-half.lengthSq()+along*along))-along
+  const start=limit-.065
+  if(length>start)target.copy(mid).addScaledVector(ray,limit-.065*Math.exp((start-length)/.065))
+}
+// Hermite segments share a nonzero tangent at the strike. A full stop belongs
+// at maximum extension, not at contact. Recover by the first legal combo input.
+function arcTime(a,load,exit){
+  if(!a)return {wind:0,impact:0,through:0,carry:0,bend:0}
+  const before=a.wind*(1-load),after=(a.recover-a.wind)*exit
+  const u=min(1,max(0,(a.t-load*a.wind)/before))
+  const v=min(1,max(0,(a.t-a.wind)/after))
+  const swing=u*u*(3-2*u),through=v*v*(3-2*v)
+  const wind=smoothstep(a.t,0,a.wind*load)*(1-swing)
+  const impact=swing*(1-smoothstep(a.t,a.wind+after,a.recover))
+  const bend=1.22*(before*u*u*(u-1)+after*v*(1-v)*(1-v))/(before+after)
+  return {wind,impact,through,carry:through*impact,bend}
+}
 function steelPose(f,time,run,guard){
   const a=f.action?.weapon?f.action:null
   const w=a?1:f.readySteel??(f.close?1:0)
@@ -59522,25 +60629,31 @@ function steelPose(f,time,run,guard){
   const kit=STEEL[f.id],dual=['dual','fans'].includes(kit.grip),pole=supports.has(kit.grip)
   const move=a?paths[a.profile]:null
   const lead=a?.hand||-1,side=lead*(move?.[3]<0?-1:1)
-  const beat=a?min(1,a.t/a.wind):0
-  const recovery=a?max(0,(a.t-a.wind)/(a.total-a.wind)):0
-  const wind=smoothstep(beat,0,.465)*(1-smoothstep(beat,.465,1))
-  const through=smoothstep(recovery,0,.39)
-  const relax=1-smoothstep(recovery,.31,.978)
-  const sweep=smoothstep(beat,.465,1)
-  const impact=sweep*relax
-  const carry=impact*through
-  const exert=move?.[3]||0
-  const base=pole?-.193:dual?-.055:-.284
-  const turn=base+side*((.317+.114*Math.abs(exert))*wind-(.229+.102*Math.abs(exert))*impact-.359*carry)
-  const pitch=.115+.064*guard+(move?move[6]*impact:0)-wind*(a?.heavy?.168:.044)
-  const drop=.119+.082*guard+wind*(a?.kind==='E'?.183:.073)+impact*(a?.kind==='E'?-.079:.023)
-  const sway=side*(.06*wind-.07*impact)+.009*sin(time*4.68)*(1-run)
-  const step=move?move[7]*impact:0
-  return {a,move,kit,w,lead,dual,pole,wind,impact,carry,through,guard,step,sway,turn,pitch,drop,run}
+  const mass=kit.grip==='axe'||kit.grip==='hammer'?1:pole?.57:dual?.08:.32
+  const weight=.69*mass+(a?.heavy?.31:0)
+  const thrust=!!move&&abs(move[3])<.24&&move[0]>.8
+  const load=(thrust?.315:.352)+.085*weight,exit=(thrust?.21:.303)+.13*weight
+  // The hips start the cut, the wrists lead the edge and the blade finishes last.
+  const {wind,impact,carry,through,bend}=arcTime(a,load-.075,exit-.061)
+  const wrist=arcTime(a,load,exit)
+  const edge=arcTime(a,load+.084,exit+.062)
+  const exert=abs(move?.[3]||0)
+  const breath=sin(time*(2.94-.69*mass)+kit.bias*15)*(1-run)*(1-.67*guard)*(1-wind-impact)
+  const base=(pole?-.193:dual?-.055:-.284)+.021*breath
+  const coil=.295+.124*exert+.081*weight,drive=.249+.103*exert,finish=thrust?.072:.285+.088*weight
+  const turn=base+side*(coil*wind-drive*impact-finish*carry-(coil+drive+finish)*bend)
+  const pitch=.115+.064*guard+(move?move[6]*impact:0)-wind*(a?.heavy?.142:.046)+carry*.075*mass-.013*breath
+  const drop=.119+.082*guard+wind*(a?.kind==='E'?.161:.057+.042*weight)+impact*(a?.kind==='E'?-.065:.022)+.041*mass*carry-.009*breath
+  const sway=side*(.068*wind-.054*impact-.024*carry)+.009*sin(time*4.68)*(1-run)
+  const plant=a?smoothstep(a.t,a.wind*.23,a.wind*.94):0
+  const release=a?smoothstep(a.t,a.wind+(a.recover-a.wind)*exit,a.recover):0
+  const step=move?move[7]*plant*(1-release):0
+  const lift=4*(plant*(1-plant)+.54*release*(1-release))*(thrust?.077:.056)
+  const grip=pole?(kit.grip==='hammer'?-.224:kit.grip==='axe'?-.234:-.308):0
+  return {a,move,kit,w,lead,dual,pole,wind,impact,carry,through,guard,step,sway,turn,pitch,drop,run,wrist,edge,lift,grip,thrust,breath}
 }
 function readyGrip(c,arm,spine,position,pole,orientation,weapon){
-  const s=arm.s,{a,move,kit,wind,guard:g,dual,pole:long,impact:m,carry:t,w}=c
+  const s=arm.s,{a,move,kit,wind,guard:g,dual,pole:long,impact:m,w}=c
   const side=-s
   const active=a&&(s===-1&&!dual||dual&&(a.hand===s||!a.hand))
   const hook=kit.grip==='hook'||kit.grip==='longhook'
@@ -59550,27 +60663,30 @@ function readyGrip(c,arm,spine,position,pole,orientation,weapon){
   let yaw=dual?s*(fans?1.13:.81):long?-1.27:-.67,tilt=fans?.69:long?.54:.689,roll=kit.bias
   if(long){x-=.037;y+=.061;z-=.064}
   if(s>0&&!dual&&!long){x=.251;y=.46;z=.307;yaw=-.48;tilt=.641}
+  y+=.016*c.breath;tilt-=.035*c.breath
   if(g){
-    x=lerp(x,dual?s*.231:long?s*.263:s*.186,g)
-    y=lerp(y,dual?.242+s*.092:.29,g);z=lerp(z,.435+s*.039,g)
-    yaw=lerp(yaw,dual?-s*1.081:long?1.566:1.14,g)
-    tilt=lerp(tilt,fans?.653:long?1.349:.95,g);roll+=s*.31*g
+    // Keep the butt on the supporting hand's side in a two-handed high guard.
+    x=lerp(x,dual?s*.231:long?c.grip*.5:s*.186,g)
+    y=lerp(y,dual?.242+s*.092:long?.448:.29,g);z=lerp(z,long?.491:.435+s*.039,g)
+    yaw=lerp(yaw,dual?-s*1.081:long?-1.498:1.14,g)
+    tilt=lerp(tilt,fans?.653:long?1.302:.95,g);roll+=s*.31*g
   }
   if(active){
     const [opening,contact,exit,arc,high,mid]=move
-    const reverse=arc<0,sign=reverse?-s:s,poke=Math.abs(arc)<.24&&opening>.8
+    const reverse=arc<0,sign=reverse?-s:s,poke=c.thrust
     const both=dual&&!a.hand
     const bias=both?s*(a.kind==='X'?.15:.213):0
     const hookBias=hook?-.256:0
     const exitX=reverse&&dual?s*.511:-sign*(long?.21:.313)
     const startX=poke?-.296:sign*(Math.abs(arc)>.72?.523:.225)
-    const drive=(rest,from,hit,finish)=>rest+(from-rest)*wind+(hit-rest)*m+(finish-hit)*t
-    x=drive(x,startX,s*(both?.19:.073)+hookBias*.385,exitX)
-    y=drive(y,high,mid+bias+kit.bias*.4,mid+.34*cos(exit)+bias)
-    z=drive(z,poke?-.092:opening<0?.117:.203,long?poke?.65:.561:.63,both?.46:.39)
-    yaw=drive(yaw,s*arc,side*(both?.406:.114)+hookBias,reverse&&dual?s*1.84:-s*arc*.76)
-    tilt=drive(tilt,opening,contact+bias*(both?1.95:1),exit)
-    roll=drive(roll,-s*arc*.33,hook?-.43:fans?s*.81:long?.26:1.077*side,-s*.826)
+    const drive=(p,rest,from,hit,finish)=>rest+(from-rest)*p.wind+(hit-rest)*p.impact+(finish-hit)*p.carry+(finish-from)*p.bend
+    const trail=4*c.wrist.wind*c.wrist.impact
+    x=drive(c.wrist,x,startX,s*(both?.19:.073)+hookBias*.385,exitX)+sign*.087*trail
+    y=drive(c.wrist,y,high,mid+bias+kit.bias*.4,mid+.34*cos(exit)+bias)+.042*trail
+    z=drive(c.wrist,z,poke?.076:opening<0?.147:.203,long?poke?.65:.561:.63,both?.46:.39)+(poke?0:.106*trail)
+    yaw=drive(c.edge,yaw,s*arc,side*(both?.406:.114)+hookBias,reverse&&dual?s*1.84:-s*arc*.76)
+    tilt=drive(c.edge,tilt,opening,contact+bias*(both?1.95:1),exit)
+    roll=drive(c.edge,roll,-s*arc*.33,hook?-.43:fans?s*.81:long?.26:1.077*side,-s*.826)
   }else if(a){
     x+=s*.146*m;z-=.25*m;y+=.22*wind
     if(dual){yaw+=s*.29*m;tilt+=.37*m;z+=.144*m}
@@ -59581,34 +60697,36 @@ function readyGrip(c,arm,spine,position,pole,orientation,weapon){
   if(s>0&&long){
     // Put the free hand on the same physical haft as the principal wrist.
     // Offset from the actual constrained hilt to prevent detached grips.
-    const distance=kit.grip==='hammer'?-.224:kit.grip==='axe'?-.234:-.308
-    centre.set(0,distance,0)
+    centre.set(0,c.grip,0)
     spine.worldToLocal(weapon.localToWorld(centre))
-    if(centre.distanceTo(arm.base.position)>.645){
-      centre.set(0,-distance*.82,0)
-      spine.worldToLocal(weapon.localToWorld(centre))
-    }
     position.lerp(centre,w)
     weapon.getWorldQuaternion(q2)
     spine.getWorldQuaternion(q).invert()
     orientation.slerp(q.multiply(q2),w)
   }else{
-    position.lerp(centre.set(x,y,z).applyQuaternion(q),w)
+    centre.set(x,y,z).applyQuaternion(q)
     orientation.slerp(q.multiply(q2),w)
+    reachHilt(arm,centre,orientation,c.grip)
+    position.lerp(centre,w)
   }
   if(arm.offhand){
     arm.offhand.rotation.x*=1-w;arm.offhand.rotation.y*=1-w;arm.offhand.rotation.z*=1-w
     arm.offhand.scale.setScalar(lerp(arm.offhand.scale.x,1,w))
   }
-  pole.lerp(elbow.set(s*.8,-.81+.34*wind,-.37),w)
+  // Transport a perpendicular elbow direction with the wrist ray. A fixed
+  // pole can become parallel to that ray, flipping the elbow on reverse cuts.
+  ray.subVectors(position,arm.base.position).normalize()
+  q.setFromUnitVectors(forward,ray)
+  pole.lerp(elbow.set(s*.68,-.91+.28*wind,0).applyQuaternion(q),w)
 }
 function bladeStep(c,s,position,pole,orientation){
   if(!c.a)return
   const front=s===-c.lead
-  position.z+=c.step*(front?.64:-.37)
-  position.x+=s*.058*c.impact
+  position.z+=c.step*(front?.68:-.12)
+  position.y+=front?c.lift:.029*c.carry
+  position.x+=s*(front?.046:.011)*c.impact
   pole.x+=s*.079*c.wind
-  orientation.slerp(q.setFromEuler(euler.set(.079*c.carry,s*(front?.16:.71),0,'YXZ')),c.impact)
+  orientation.slerp(q.setFromEuler(euler.set(front?-.11*c.lift:.24*c.carry,s*(front?.16:.71),0,'YXZ')),c.impact)
 }
 
 return {steelPose,readyGrip,bladeStep}
@@ -61607,7 +62725,7 @@ return {looks,palette,suit}
 modules["characters.js"]=(()=>{
 const T=modules["vendor/three.module.js"];
 const {v,joint,PI,TAU,costumeShader,aimChain}=modules["forge.js"];
-const {momentum,grip}=modules["motion.js"];
+const {momentum,grip,gait,salute,present}=modules["motion.js"];
 const {readyGrip,bladeStep,steelPose}=modules["steel-motion.js"];
 const {castMotion,channel}=modules["choreography.js"];
 const {bladeWake,edgeHeight}=modules["weapon-motion.js"];
@@ -61714,7 +62832,7 @@ function makeMagic(arm,hips,base,p,weapon){
       outer.material.opacity=strength?.97:.51
       seal.visible=!!strength
     }
-    update.power=spirit(time,dt,f.hp&&!f.action?.weapon&&!f.close&&(f.action?.kind==='F'||level>=3||f.castTier>=3&&f.castFlash>0||burst>=2||f.winner)?1:0,reset,f.yaw,f.motion?.[11])
+    update.power=spirit(time,dt,f.hp&&(f.enraged||!f.action?.weapon&&!f.close&&(f.action?.kind==='F'||level>=3||f.castTier>=3&&f.castFlash>0||burst>=2||f.winner))?1:0,reset,f.yaw,f.motion?.[11])
   }
   update.palm=focus;update.left=left
   return update
@@ -61749,6 +62867,7 @@ function mage(scene,id,maps){
   const {arms,legs,weapon,cape,look}=suit(hips,spine,head,id,mat)
   const motion=momentum(head,look,mat)
   const agile=['taren','vesta','aya'].includes(id),brute=['brenn','oron'].includes(id)
+  const steps=gait(cfg.build,brute,agile),stepStart=12+motion.snapshot().length
   const caster=['mira','ivo','zahir','sera'].includes(id)
   const stance=brute?.049:caster?-.036:agile?.015:0
   const restYaw=id==='vesta'?-.56:agile?-.394:caster?-.061:-.205
@@ -61765,12 +62884,18 @@ function mage(scene,id,maps){
   let lastF=null,raise=0,windSpell=0,angleY=0
   const flipAxis=v(),spinQuat=new T.Quaternion(),fold=v()
   const goal=v(),pole=v(),orientation=new T.Quaternion(),tmp=new T.Euler()
+  const hipInverse=new T.Quaternion(),localFoot=v()
+  for(const leg of legs){
+    leg.target=v();leg.bend=v();leg.angle=new T.Quaternion()
+  }
   return {root,palm:magic.palm,offPalm:magic.left,hilt:weapon,
-    motion:()=>[stride,run,guard,flash,fall,boost,leap,win,raise,windSpell,angleY,magic.power||0,...motion.snapshot()],
+    motion:()=>[stride,run,guard,flash,fall,boost,leap,win,raise,windSpell,angleY,magic.power||0,...motion.snapshot(),...steps.snapshot()],
     update(f,time,dt,arena,camera){
     const reset=f!==lastF
     lastF=f
     const menu=!f.id,air=!f.grounded
+    const scale=cfg.build*(f.boss?1.12:1)
+    if(body.scale.x!==scale)body.scale.setScalar(scale)
     const gesture=castMotion(f,cfg.weapon,time)
     const action=f.action,weaponAction=!!action?.weapon
     const rear=f.dash?f.dashX:f.vx||0,along=f.dash?f.dashZ:f.vz||0
@@ -61778,20 +62903,25 @@ function mage(scene,id,maps){
     const side=(rear*ca-along*sa)/max(1,speed),advance=(rear*sa+along*ca)/max(1,speed)
     const response=(x,y,n=18)=>reset?y:damp(x,y,n,dt)
     if(reset){stride=0;angleY=f.yaw}
-    run=response(run,f.moving&&f.grounded&&!f.dash?min(1,speed/6):0,14)
+    run=response(run,f.moving&&f.grounded&&!f.dash?min(1,speed/2.5):0,18)
     guard=response(guard,f.guarding?1:0,26)
-    win=response(win,f.winner&&f.grounded?1:0,3.8)
+    win=response(win,f.winner&&f.grounded&&!action?1:0,3.6)
     flash=response(flash,f.hitFlash?min(1,f.hitFlash*10):0,34)
     boost=response(boost,f.dash?1:0,21)
     leap=response(leap,air&&!f.launch?1:0)
     fall=response(fall,f.down?min(1,f.down*5):f.launch?.67:0,12)
     raise=response(raise,f.charge||f.airQueue||f.castFlash>.1?1:0,18)
     windSpell=response(windSpell,f.castFlash?min(1,f.castFlash*7):0,27)
-    stride+=dt*(8.1+min(12.4,speed)*1.12)
     if(f.motion){
       ;[stride,run,guard,flash,fall,boost,leap,win,raise,windSpell,angleY]=f.motion
     }
-    const landing=(f.landing||0)*5.88*(brute?1.26:agile?.89:1)
+    if(!f.motion)angleY+=Math.atan2(sin(f.yaw-angleY),cos(f.yaw-angleY))*(1-Math.exp(-dt*38))
+    if(action?.kind==='R')angleY=f.yaw
+    const recorded=f.motion?.length>=stepStart+9?f.motion.slice(stepStart):null
+    const step=steps.update(f,dt,reset,run,angleY,(1-boost)*(1-fall)*(1-leap),recorded)
+    stride=step.phase
+    const landing=step.landing
+    const display=salute(id,time,menu,win,f.reduced,f.aspect)
     const phaseFlip=air&&!f.launch&&!f.roll?(f.flipTime||0):0
     const tuck=phaseFlip?Math.pow(sin(PI*phaseFlip),.78):0
     const rotateBy=TAU*(.33*phaseFlip+.67*smoothstep(phaseFlip,0,1))
@@ -61799,34 +62929,37 @@ function mage(scene,id,maps){
     const twistAir=tuck*(id==='aya'?.78:id==='vesta'?.56:id==='taren'?-.42:.15)
     const inertia=motion.update(f,time,dt,reset,speed,advance,side,boost,run,landing,f.motion)
     const breath=sin(time*(brute?2.16:agile?2.99:2.54)+cfg.build*1.58)
-    const swing=sin(stride)*run
+    const swing=step.drive*step.advance
     const roll=f.roll?(1-f.roll/.4):0
     const fallStage=air?clamp(.5-(f.vy||0)/12,0,1):0
     const acted=action?clamp(action.t/action.wind,0,1.001):0
     const cycle=action?clamp((action.t-action.wind)/(action.total-action.wind),0,1):0
     const relax=1-smoothstep(cycle,.09,1)
-    const prep=smoothstep(acted,0,.49)*(1-smoothstep(acted,.49,.94))
-    const hit=action?smoothstep(acted,.54,1)*relax:0
-    const follow=(action?smoothstep(cycle,0,.25)*relax:0)
+    const stancePose=menu?null:steelPose(f,time,run,guard)
+    if(stancePose)stancePose.w*=1-smoothstep(win,0,.72)
+    const prep=stancePose?.a?stancePose.wind:smoothstep(acted,0,.49)*(1-smoothstep(acted,.49,.94))
+    const hit=stancePose?.a?stancePose.impact:action?smoothstep(acted,.54,1)*relax:0
+    const follow=stancePose?.a?stancePose.carry:action?smoothstep(cycle,0,.25)*relax:0
     const dir=action?.stage===2?-1:1,upcut=action?.kind==='E'
     const flank=action?.kind==='R',strong=action?.heavy
     const castF=action?.kind==='F'&&!action.weapon,blast=action?.kind==='X'&&!action.weapon
-    const stancePose=menu?null:steelPose(f,time,run,guard)
     const hands=stancePose?.w||0
     const drive=f.driveTime?clamp(f.driveTime/({spin:.373,wings:.373,rush:.283,feint:.327}[f.driveStyle]||.3),0,1):0
     const rotation=drive&&['spin','wings'].includes(f.driveStyle)?TAU*smoothstep(1-drive,0,1):0
     const plunge=drive&&['rush','feint'].includes(f.driveStyle)?sin(PI*drive):0
     const attack=weaponAction?(prep+hit):0
-    const crouch=(menu?0:f.close?.112:.068)+.085*guard+.091*landing+.076*run+.13*boost+.088*attack+.108*(upcut?prep:0)
+    const crouch=(menu?0:.068+.044*(f.readySteel||0))+.085*guard+.074*run+.13*boost+.088*attack+.108*(upcut?prep:0)
     const weight=inertia.bend+.046*landing+.023*Number(brute)+.022*Number(agile)*Number(!!f.close)
-    const hipHeight=.954-(stancePose?lerp(crouch,stancePose.drop+.068*run+.05*guard,hands):crouch)+.044*abs(swing)+.0065*breath-weight-(gesture?.drop||0)-.127*plunge
+    const hipHeight=.954-(stancePose?lerp(crouch,stancePose.drop+.068*run+.05*guard,hands):crouch)+.068*step.load+.009*breath-weight-(gesture?.drop||0)-.127*plunge-.101*landing
     root.position.set(f.x,f.y,f.z)
-    if(!f.motion)angleY+=Math.atan2(sin(f.yaw-angleY),cos(f.yaw-angleY))*(1-Math.exp(-dt*38))
-    if(flank)angleY=f.yaw
     root.rotation.y=angleY+rotation+(gesture?.spin||0)
     // A knockback rotates about the hips. Foot targets are kept in hip space during a roll.
-    hips.position.set(.033*swing+.055*side*boost-.15*inertia.bank,lerp(hipHeight,.165+Number(air)*.46,fall),.027*run+.093*inertia.lean+.021*hit)
-    hips.rotation.set(-1.48*fall+roll*TAU,.061*swing+.026*inertia.swivel,fall*.125+inertia.bank*.22,'YXZ')
+    hips.position.set(.043*step.roll+.055*side*boost-.15*inertia.bank,lerp(hipHeight,.165+Number(air)*.46,fall),.027*run+.093*inertia.lean+.021*hit)
+    hips.rotation.set(-1.48*fall+roll*TAU,-.113*swing+.026*inertia.swivel,fall*.125+inertia.bank*.22+.051*step.roll,'YXZ')
+    if(display){
+      hips.position.x+=display.shift;hips.position.y-=display.drop
+      hips.rotation.y+=.21*display.turn
+    }
     if(gesture){
       hips.position.x+=gesture.sway;hips.position.z+=gesture.heel*.44
       hips.rotation.y+=gesture.turn*.27
@@ -61861,11 +62994,19 @@ function mage(scene,id,maps){
       spine.rotation.y+=flash*(f.sideHit||1)*.38
       spine.rotation.x+=flash*(f.recoil==='X'?.496:-.103)
     }
-    spine.rotation.x+=.294*plunge
+    spine.rotation.x+=.294*plunge+.051*landing
+    if(display){
+      spine.rotation.y+=display.turn;spine.rotation.x+=display.tilt
+      spine.rotation.z-=display.shift*.73
+    }
     head.rotation.set(tuck*.31-tilt*.57+.027*breath+.135*flash-.124*win,-.69*spine.rotation.y+(menu?-.238+.069*sin(time*.855):.03)+inertia.swivel*.8,-.27*spine.rotation.z)
     if(f.recoil&&flash){
       head.rotation.y-=.53*(f.sideHit||1)*flash
       head.rotation.x+=flash*(f.recoil==='E'?-.42:.17)
+    }
+    if(display){
+      head.rotation.x+=.193*display.bow-.043*display.lift
+      head.rotation.y-=.19*display.turn
     }
     // Keep soles on the shared terrain heightfield while leaving an edge or climbing stairs.
     const deltaY=(f.ground||0)-f.y+.028
@@ -61874,21 +63015,26 @@ function mage(scene,id,maps){
     shadow.position.y=deltaY-.003
     shadow.material.opacity=.92/(1+abs(deltaY))
     shadow.scale.set(1+.27*fall,1+.84*fall,1)
-    for(const leg of legs){
-      const s=leg.s,phase=stride+(s<0?PI:0)
-      const push=sin(phase)*run,heel=max(0,-cos(phase))*run
-      const x=s*((menu?.18:.24)+stance+.027*guard+.044*attack)+push*.28*side+.084*s*boost
-      const z=lerp(s*(menu?(agile?.202:.134):caster?.17:agile?.294:.244),push*(f.sprinting?.494:.406)*advance,run)+s*.216*boost+s*(.163-.202*fallStage)*leap
-      const scale=cfg.build
-      const wx=f.x+(x*ca+z*sa)*scale,wz=f.z+(z*ca-x*sa)*scale
-      const gy=arena?ground(arena,wx,wz):0
-      const height=clamp((gy-f.y)/scale,-.108,.17)
-      const y=.091+height+.229*heel*heel+leap*(.082*(1-fallStage)+(s===1?.252-.22*fallStage:.017+.071*fallStage))+.13*boost*(s<0?1:0)
-      goal.set(x,y-hips.position.y,z)
-      if(tuck)goal.lerp(fold.set(s*(brute?.271:.184),s===1?-.195:-.336,s===1?.138:-.132),tuck)
-      if(fall||roll)goal.lerp(v(s*.235,-.85,.048+s*.11),max(fall,sin(roll*PI)))
-      pole.set((.4-.17*tuck)*s,.08+.57*tuck,1)
-      orientation.setFromEuler(tmp.set(-.51*heel+.114*leap+.11*landing-.89*tuck,s*.235-.12,0,'YXZ'))
+    const heading=root.rotation.y,c=cos(heading),sn=sin(heading)
+    const stable=!air&&!f.down&&!f.roll&&fall<.05
+    const free=stable&&!action&&!gesture&&!f.dash&&!f.driveTime&&!f.stun
+    const approach=air?smoothstep(f.y-(f.ground||0),0,.76):0
+    const spread=run*(1-boost)*(1-fall)*(1-leap)*(1-.81*attack)
+    // Both feet are planned first. Lower the pelvis if a planted leg would
+    // have to stretch beyond its physical length on a descending surface.
+    let supportY=hips.position.y
+    for(let i=0;i<legs.length;i++){
+      const leg=legs[i],s=leg.s,foot=step.feet[i]
+      const width=lerp((menu?.18:.24)+stance,.139+stance*.45+.064*abs(step.side),spread)
+      const bias=lerp(menu?(agile?.202:.134):caster?.17:agile?.294:.244,.144*abs(step.side),spread)
+      const x=s*(width+.027*guard+.044*attack+.084*boost)+foot.x
+      const z=s*(bias+.216*boost+(.163-.202*fallStage)*leap)+foot.z
+      const hop=leap*approach*(.082*(1-fallStage)+(s===1?.252-.22*fallStage:.017+.071*fallStage))
+      goal.set(x,.098+foot.lift+hop+.13*boost*(s<0?1:0),z)
+      pole.set((.4-.17*tuck)*s+foot.bend,.08+.57*tuck,1)
+      const pitch=foot.pitch+.19*leap*approach-.89*tuck
+      const toeOut=lerp(s*.235-.12,s*.081+.32*step.side,spread)
+      orientation.setFromEuler(tmp.set(pitch,toeOut,0,'YXZ'))
       if(gesture&&f.grounded){
         const lead=gesture.heel>0?1:-1
         const reach=gesture.heel*(lead===s?.83:-.19)
@@ -61896,11 +63042,46 @@ function mage(scene,id,maps){
         goal.y+=(lead===s?gesture.knee:0)
       }
       if(stancePose&&!air)bladeStep(stancePose,s,goal,pole,orientation)
-      aimChain(leg,goal,pole,orientation)
+      steps.plant(foot,f,heading,dt,reset,free,goal,recorded)
+      const wx=f.x+(goal.x*c+goal.z*sn)*scale,wz=f.z+(goal.z*c-goal.x*sn)*scale
+      const gy=arena?ground(arena,wx,wz):0
+      if(stable&&abs(gy-f.y)<.43){
+        goal.y+=clamp((gy-f.y)/scale,-.237,.248)
+        // Match the sole to a ramp without tipping it over a vertical edge.
+        if(arena&&abs(gy-f.y)>.001){
+          const a=heading+toeOut
+          const h=ground(arena,wx+.16*sin(a),wz+.16*cos(a))-gy
+          if(abs(h)<.117)orientation.multiply(spinQuat.setFromAxisAngle(fold.set(1,0,0),-Math.atan2(h,.16)*(1-foot.swing)))
+        }
+      }
+      if(stable){
+        const reach=leg.len1+leg.len2-.009
+        localFoot.copy(leg.base.position).applyQuaternion(hips.quaternion).add(hips.position)
+        const d2=(goal.x-localFoot.x)**2+(goal.z-localFoot.z)**2
+        const cap=goal.y+Math.sqrt(max(.26,reach*reach-d2))-(localFoot.y-hips.position.y)
+        supportY=min(supportY,cap)
+      }
+      leg.target.copy(goal);leg.bend.copy(pole);leg.angle.copy(orientation)
       const contact=leg.patch
       contact.visible=!air&&!f.down&&abs(gy-f.y)<.27
-      contact.position.set(x*scale,gy-f.y+.028,z*scale+.042)
-      contact.material.opacity=.76*(1-heel)
+      contact.position.set(goal.x*scale,gy-f.y+.028,goal.z*scale+.042)
+      contact.material.opacity=.76*(1-smoothstep(goal.y-(gy-f.y)/scale,.104,.29))
+    }
+    hips.position.y=max(hips.position.y-.125,supportY)
+    hipInverse.copy(hips.quaternion).invert()
+    for(const leg of legs){
+      const s=leg.s
+      goal.copy(leg.target).sub(hips.position)
+      orientation.copy(leg.angle)
+      // Take out the hips' counter-rotation only on the ground. During a
+      // somersault the entire folded pose rotates with the pelvis.
+      if(stable){
+        goal.applyQuaternion(hipInverse)
+        orientation.premultiply(hipInverse)
+      }
+      if(tuck)goal.lerp(fold.set(s*(brute?.271:.184),s===1?-.195:-.336,s===1?.138:-.132),tuck)
+      if(fall||roll)goal.lerp(fold.set(s*.235,-.85,.048+s*.11),max(fall,sin(roll*PI)))
+      aimChain(leg,goal,leg.bend,orientation)
     }
     for(const arm of arms){
       const s=arm.s,armed=s===-1
@@ -61972,6 +63153,19 @@ function mage(scene,id,maps){
         arm.offhand.scale.setScalar(.82-.56*raise)
       }
       ;({x,y,z,tip,yaw,twist}=grip({menu,aspect:f.aspect,run,guard,boost,raise,prep,hit,follow,weaponAction,action,castF,blast,win,time},id,arm,s,{x,y,z,tip,yaw,twist}))
+      if(display){
+        const pose={x,y,z,tip,yaw,twist}
+        present(display,s,pose)
+        ;({x,y,z,tip,yaw,twist}=pose)
+        if(arm.offhand){
+          arm.offhand.rotation.x*=1-display.lift
+          arm.offhand.rotation.z*=1-.76*display.lift
+        }
+      }
+      const freeArm=(1-max(guard,raise,boost,hands,win,tuck,attack))
+      y+=freeArm*(.048*max(0,-s*swing)+.066*landing)
+      x+=freeArm*(s*.081*landing-.064*step.side*step.drive)
+      twist+=freeArm*(.154*swing+.097*step.roll)
       if(gesture){
         ;({x,y,z,tip,yaw,twist}=channel(gesture,cfg.weapon,s,{x,y,z,tip,yaw,twist},arm.offhand))
         yaw-=(spine.rotation.y+hips.rotation.y)*gesture.weight*gesture.reach*.92
@@ -61989,7 +63183,7 @@ function mage(scene,id,maps){
         if(twin&&arm.offhand)arm.offhand.rotation.set(.41*(1-w),-.23-.116*w,-1.03+.74*w)
       }
       goal.set(x,y+.122*flash,z-.26*flash)
-      if(fall||roll)goal.lerp(v(s*.493,-.044,.092),max(fall,sin(roll*PI)))
+      if(fall||roll)goal.lerp(fold.set(s*.493,-.044,.092),max(fall,sin(roll*PI)))
       pole.set(s*(.55+.24*attack),-.64,-.97)
       orientation.setFromEuler(tmp.set(tip,yaw,twist,'YXZ'))
       if(stancePose)readyGrip(stancePose,arm,spine,goal,pole,orientation,weapon)
@@ -63455,7 +64649,7 @@ return {AutoDetail}
 // ── main.js
 modules["main.js"]=await (async ()=>{
 const T=modules["vendor/three.module.js"];
-const {Duel,DEFAULTS,FIGHTERS}=modules["simulation.js"];
+const {Duel,DEFAULTS,FIGHTERS,readCheckpoint}=modules["simulation.js"];
 const {Journey}=modules["journey.js"];
 const {beginLesson,reviewLesson,LESSONS}=modules["lessons.js"];
 const {ARENAS,terrainAt}=modules["terrain.js"];
@@ -63544,6 +64738,7 @@ function start(type=config.type,boon=null,drill=undefined,invite=null,example=nu
   }else{
     const challenge=type==='duel'?(invite||(s.mode!=='menu'&&s.options.challenge)||null):null
     journey=null;duel.start({...config,...(example||(keep?{hero:s.options.hero,stage:s.options.stage}:null)),...challenge?.rules,type,challenge,
+      checkpoint:type==='campaign'?readCheckpoint(config):0,
       rival:Number.isInteger(unit)?'auto':challenge?.rules.rival??config.rival})
     if(s.practice){
       duel.setDummy(dummy)
@@ -63726,6 +64921,7 @@ window.addEventListener('keydown',e=>{
   if(code==='Enter'&&e.target.tagName!=='BUTTON'){
     if(s.mode==='paused')pause()
     else if(s.mode==='round'){
+      if(s.ladder||s.route)return
       duel.nextRound();journey?.finish(s);syncSound()
       if(s.mode==='playing'){rig.reset();tape.clear()}
       fx.reset();ui.update(s);reset();dirty=true
@@ -63769,7 +64965,7 @@ window.addEventListener('pointermove',e=>{
     orbit.x=e.clientX;orbit.y=e.clientY;dirty=true
   }else if(rig.drag)rig.nudge(e.movementX)
 })
-const model={x:0,z:0,y:0,yaw:0,ground:0,grounded:true,moving:false,hp:240}
+const model={x:0,z:0,y:0,yaw:0,ground:0,grounded:true,moving:false,hp:240,reduced}
 function paint(dt,view=s){
   const s=view
   if(s.mode==='menu'){
@@ -63797,7 +64993,7 @@ function paint(dt,view=s){
   }
   fx.update(s,dt,actors)
   ui.project(dt,camera,vector)
-  world.update(s.time,rig.distance,s.props)
+  world.update(s.time,rig.distance,s.props,s.route,-s.player.z,camera.position.z)
 }
 function frame(now){
   const still=s.inspect&&s.mode==='playing'
@@ -63820,7 +65016,11 @@ function frame(now){
     if(wasMode!==s.mode)syncSound()
     const events=duel.drainEvents()
     if(!s.practice)recorded=events
-    if(s.mode==='playing'&&wasMode==='round'){fx.reset();rig.reset();reset()}
+    if(s.mode==='playing'&&wasMode==='round'){
+      fx.reset()
+      if(!s.ladder&&!s.route)rig.reset()
+      reset()
+    }
     for(const ev of events){
       fx.event(ev)
       sound.event(ev)
