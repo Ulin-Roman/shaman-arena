@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="theme-color" content="#10151a">
     <title>SAMURAI ARENA · Арена самураев</title>
-    <meta name="application-version" content="0.9.0">
+    <meta name="application-version" content="0.9.1">
     <meta name="description" content="Арена самураев — браузерная 3D-дуэль. Выбери самурая, освой технику клана и пройди три арены. Играй против ИИ или вдвоём за одной клавиатурой.">
     <meta property="og:type" content="website">
     <meta property="og:title" content="SAMURAI ARENA · Арена самураев">
@@ -1081,6 +1081,374 @@ select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   #duel #roadGuide{top:16%}
   #duel #announcer{top:29%}
 }
+/* The tournament scroll */
+#duel{
+ --ink:#1d2927;--cinnabar:#a9281b;--sheet:#f6ead1;--grain:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMTYiIGhlaWdodD0iMjE2Ij4KPGZpbHRlciBpZD0iZiI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9Ii42NyAuMzkiIG51bU9jdGF2ZXM9IjMiIHN0aXRjaFRpbGVzPSJzdGl0Y2giLz48ZmVDb2xvck1hdHJpeCB0eXBlPSJtYXRyaXgiIHZhbHVlcz0iMCAwIDAgMCAuMzAgIDAgMCAwIDAgLjIgIDAgMCAwIDAgLjEgIC40OSAuNDIgMCAwIC0uMzYiLz48L2ZpbHRlcj4KPHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsdGVyPSJ1cmwoI2YpIiBvcGFjaXR5PSIuNTUiLz48L3N2Zz4=");
+ --wash:polygon(.6% 14%,6% 7%,1% 5%,36% 2%,72% 5%,93% 0,98% 5%,96% 12%,100% 11%,99% 21%,99.7% 26%,98.3% 57%,99% 66%,97% 83%,99.6% 88%,90% 92%,96% 96%,70% 94%,45% 99%,15% 96%,1.3% 100%,2% 94%,.1% 92%,1% 79%,.5% 68%,1.8% 35%,0 30%,1.4% 19%);
+ --rag:polygon(0 0,99.5% 0,98% 1%,99% 2%,96% 7%,97% 6%,95.3% 12%,97% 11%,93% 21%,94% 21%,91% 29%,92.2% 26%,90% 34%,91% 33%,90.4% 35%,91% 37%,89.5% 43%,90.3% 45%,89% 52%,90% 50%,88.5% 58%,89.5% 57%,87% 68%,88% 67%,86.4% 74%,87% 73%,86% 77%,85% 77%,84% 82%,86% 78%,83% 92%,83% 94%,81% 98%,82.5% 96%,81% 100%,0 100%);
+}
+#duel button:focus-visible{outline:2px solid #da5134;outline-offset:3px}
+#duel[data-mode=menu]{--sheetW:clamp(535px,53vw,1050px);--menuLeft:clamp(40px,6.7vw,145px);--menuW:clamp(312px,31vw,570px)}
+#duel[data-mode=menu] .shade{background:linear-gradient(180deg,#0716147a,transparent 23% 64%,#071513bd 97%)}
+#duel[data-mode=menu] .shade:before,#duel[data-mode=menu] .shade:after{content:'';position:absolute;inset:0 auto 0 0;width:var(--sheetW);clip-path:var(--rag)}
+#duel[data-mode=menu] .shade:before{transform:translateX(1.05vw) skew(-.63deg);opacity:.83;background:repeating-linear-gradient(99deg,#212926 0 3px,#26322feb 6px 9px,#38403c77 10px 11px)}
+#duel[data-mode=menu] .shade:after{background:var(--grain),url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NjAgMzE1IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj4KPGRlZnM+CiA8cGF0aCBpZD0icGluZSIgZD0iTTIyIDEwNGwxLTIzLTQtMUwzIDg3bDctOS04IDEgMTEtNy04IDIgMTEtOS0xMSA0IDktMTEtOCAyIDctNS00LTEgOS04LTcgMSAzLTQtNSAxIDgtNy00IDEgNy0xMS03IDMgNi03LTIgMUwyNCAwbDYgMjMtMy0xIDcgMTEtNi00IDMgNyA3IDVoLTZsNiA3LTktNCA4IDktNCAyIDkgNi0xMS0yIDkgMTAtOS00IDEyIDEyLTYtMSAxMSA4LTE1LTUgNCA1LTExLTQgMSAyNHoiLz4KIDxnIGlkPSJmb3Jlc3QiPjx1c2UgaHJlZj0iI3BpbmUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMTEpIHNjYWxlKC42IC45MikiLz48dXNlIGhyZWY9IiNwaW5lIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxOSAxKSBzY2FsZSguNjUgMS4wNikiLz48dXNlIGhyZWY9IiNwaW5lIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0NSAzMikgc2NhbGUoLjU3IC43KSIvPjx1c2UgaHJlZj0iI3BpbmUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU5IDIwKSBzY2FsZSguNTQgLjkxKSIvPjx1c2UgaHJlZj0iI3BpbmUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDgwIDQwKSBzY2FsZSguNTEgLjYyKSIvPjwvZz4KIDxwYXRoIGlkPSJjbG91ZCIgZD0iTTAgMGgxNTJsLTI3IDQgMTU2IDEtMTMgM0g0NEwyMSA2aDY0eiIvPgo8L2RlZnM+CjxwYXRoIGZpbGw9IiM4YjgwNmMiIG9wYWNpdHk9Ii4yMSIgZD0iTTAgMTA4bDM2IDggOS05IDUzLTUgMjMgMTAgMzQtNyA1NiAyMSA5LTUgNTQgMTIgODUtMjIgMTIgNyAyMi00IDQyLTE5IDE4LTMgNDItMjggMzItOCAxMy05IDM2IDIgMjYgMTkgMjMgMTEgMTUtNiA2OCAzMyAxMS01IDQxIDE2djk0SDAiLz4KPHBhdGggZmlsbD0iIzRhNTU1MCIgb3BhY2l0eT0iLjI4IiBkPSJNMCAxNjFsNTEtMzMgNDIgMjEgNi0zIDY4IDM3IDg5LTEwIDg3IDUgNzgtMzEgNDUtMTIgNzAtNTUgMTYtMTAgMTMtMTYgMTcgMiAxNS01IDkgMTIgMzMgMjQgMTEgNCA3MSA1MyAzOSAxdjcySDB6Ii8+CjxwYXRoIGZpbGw9IiNmZmY1ZGYiIGQ9Ik00NzMgMTQybDY2LTYzIDI1LTI2IDIwIDEgMTQtNCA4IDE0IDI5IDIwIDE1IDktMjgtMTAgMjEgMjEtNDgtMzYgMTMgMjktMjAtMjAgMSAxMy0xMy0yNS0xMCAxOCAyLTE3LTM1IDQ1IDEyLTI0eiIvPgo8cGF0aCBmaWxsPSIjMzg0NzQ2IiBvcGFjaXR5PSIuNDMiIGQ9Ik0wIDE2M2w0OS03IDM2LTE5IDQ1IDIzIDE3LTMgNDMgMjMgNjEgNSAxMiA3IDk0LTEgMjktNCA0Mi0xIDc5LTE5IDIzLTIxIDU4LTE5IDM2LTMgMTgtMTUgMzMgMTIgNTMtNTkgMzIgMTl2MTQ0SDB6Ii8+CjxnIGZpbGw9IiMyODNkM2UiIG9wYWNpdHk9Ii41Ij48dXNlIGhyZWY9IiNmb3Jlc3QiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDggMTI5KSBzY2FsZSguNjYgLjQ4KSIvPjx1c2UgaHJlZj0iI2ZvcmVzdCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTc3IDExNikgc2NhbGUoLjUxIC4yOCkiLz48dXNlIGhyZWY9IiNmb3Jlc3QiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY4MSA1OCkgc2NhbGUoMS4xIC43KSIvPjwvZz4KPGcgZmlsbD0iI2YzZTdkMiIgb3BhY2l0eT0iLjgyIj48dXNlIGhyZWY9IiNjbG91ZCIgeD0iOTUiIHk9IjE1OCIvPjx1c2UgaHJlZj0iI2Nsb3VkIiB4PSIzNzYiIHk9IjE0MiIvPjx1c2UgaHJlZj0iI2Nsb3VkIiB4PSIyNzAiIHk9IjE4NSIvPjx1c2UgaHJlZj0iI2Nsb3VkIiB4PSI0ODgiIHk9IjE3NCIvPjxwYXRoIGQ9Ik0wIDE5OGg3NTB2MTIwSDB6Ii8+PC9nPgo8cGF0aCBkPSJNNTEgMjExbDM0NC03LTQ1IDUgMTYwIDEtMTA1IDQtNzctMi03NSA0LTI3LTN6bTE0NCAxMGwyNDAtMi0zMCA0LTMyLTItNzAgNXptMTAyIDE2bDI1OS02LTI5IDMtNTMgNCA1MyA0eiIgZmlsbD0iIzYyNzE3MSIgb3BhY2l0eT0iLjUiLz4KPGcgZmlsbD0iIzI5M2QzYiI+PHVzZSBocmVmPSIjZm9yZXN0IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjQgNTMpIHNjYWxlKDEuNTMgMS42NikiLz48dXNlIGhyZWY9IiNmb3Jlc3QiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwMiAxMzkpIHNjYWxlKC45NCAuODMpIi8+PHVzZSBocmVmPSIjZm9yZXN0IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNjMgMTU4KSBzY2FsZSguNzUgLjc0KSIvPjx1c2UgaHJlZj0iI2ZvcmVzdCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjE2IDE5Mykgc2NhbGUoLjUxIC40MSkiLz4KPHVzZSBocmVmPSIjZm9yZXN0IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1NzUgMTI4KSBzY2FsZSguODMgMSkiLz48dXNlIGhyZWY9IiNmb3Jlc3QiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY1NCA0Nykgc2NhbGUoMS40IDEuOSkiLz4KPHBhdGggZD0iTTAgMTY2bDE2NiA0OCA0MS0xIDEyMiA0MiAzOSAxIDg4IDIzIDEwNS0zIDE5OS0yNHY2M0gwek00NDcgMjM3bDU2LTEwIDg1LTYgNTUtMzIgMTE3LTM3djkwbC0xNDItMiAzNyA4LTEwOS0zIDE5LTR6Ii8+PC9nPgo8ZyBmaWxsPSIjMTkyZDJjIj48cGF0aCBkPSJNMCAyMDlsMTEyLTUgMTA5IDUyIDkzIDkgNDYgMTUgMTA5IDggNjYtMTMgNjctNiAxNTgtNjF2MTA3SDB6Ii8+PHVzZSBocmVmPSIjZm9yZXN0IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMCAxMTQpIHNjYWxlKDEuMzEgMS4yMykiLz48dXNlIGhyZWY9IiNmb3Jlc3QiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY3OSA4OCkgc2NhbGUoMS4xNyAxLjY2KSIvPjwvZz48L3N2Zz4=") left bottom/95% min(26vh,21vw) no-repeat,radial-gradient(ellipse at 38% 38%,#fff5df,#f0e2c6 73%,#d9c6a1)}
+#duel[data-mode=menu] #stage{color:var(--ink);text-shadow:none;gap:12px}
+#duel[data-mode=menu] #stage :is(svg,small){color:var(--cinnabar)}
+#duel #stage svg:first-child{width:32px;height:32px;transform:rotate(-6deg);stroke-width:1.75}
+#duel #stage b{font-weight:bold;letter-spacing:.1em}
+#duel #stage:hover b{color:var(--cinnabar)}
+#duel nav,#duel #quick{color:#fff4db;background:#17221ff2 var(--grain);border:none;clip-path:var(--wash);padding:3px 12px;backdrop-filter:none}
+#duel #intro{left:var(--menuLeft);width:var(--menuW);top:47.5%;color:var(--ink)}
+#duel #intro .eyebrow{font:bold clamp(10px,.92vw,16px)/1.4 Arial,sans-serif;letter-spacing:.34em;color:#982d21}
+#duel #intro .eyebrow em{height:2px;width:2.55em;background:currentColor}
+#duel #intro h1{margin:.22em 0 .32em -.035em;font:900 italic min(6.7vw,10.8vh,133px)/.79 Georgia,'Times New Roman',serif;color:#192725;letter-spacing:-.05em;text-transform:uppercase;text-shadow:1px 1px #fff3d4a0;transform:rotate(-2.2deg)}
+#duel #intro h1 span{margin:.1em 0 0 .045em;font-size:.81em;color:inherit;letter-spacing:-.054em}
+#duel #intro h1 i{width:1.66em;height:1.66em;top:-.31em;right:-.26em;background:var(--grain),linear-gradient(20deg,#b92515,#e74a2e);box-shadow:none;opacity:.97;transform:rotate(-2deg);border-radius:49% 52% 48% 51%}
+#duel #intro h1 i:after{border:2px solid #ce3626;border-bottom-color:transparent;border-right-color:transparent}
+#duel #intro h1 i:before{content:'';position:absolute;left:62%;top:-21%;width:92%;height:64%;background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMTEyIiBmaWxsPSIjMTgyMjI0Ij48cGF0aCBpZD0iYiIgZD0iTTAgMTBRMTggNyAyNyAxNlEzOCA3IDU2IDhRMzkgOSAyOSAyMUwyNiAyMVExOSAxMSAwIDEwIi8+PHVzZSBocmVmPSIjYiIgeD0iOTEiIHk9IjM4IiB0cmFuc2Zvcm09InJvdGF0ZSgtMTYgMTIwIDMxKSIvPjx1c2UgaHJlZj0iI2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI3IDQxKSByb3RhdGUoMTMpIHNjYWxlKC43MSkiLz48dXNlIGhyZWY9IiNiIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNjIgMjIpIHJvdGF0ZSgtMTcpIHNjYWxlKC41MikiLz48dXNlIGhyZWY9IiNiIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3MSA3Nykgcm90YXRlKDMpIHNjYWxlKC41NSkiLz48L3N2Zz4=") center/100% no-repeat}
+#duel #intro .options{width:100%;margin:1vh 0 .6vh;gap:1em;justify-content:space-between}
+#duel #intro .options button{gap:4px;padding:.42em .3em;font:bold clamp(13px,1vw,20px)/1.25 Arial,sans-serif;letter-spacing:.012em;color:#3a3329;border:0}
+#duel #intro .options button svg{color:var(--cinnabar)}
+#duel #intro .options button:hover,#duel #warmup button:hover{color:var(--cinnabar);text-decoration:underline;text-underline-offset:.35em}
+#duel .action,#duel #start{background:var(--grain),linear-gradient(98deg,#902619,#be2d1c 70%,#a62616);border:0;box-shadow:none;color:#fff4dc;clip-path:var(--wash);font:700 clamp(18px,1.56vw,29px)/1 Georgia,'Times New Roman',serif}
+#duel #start{width:104%;margin-left:-2%;height:clamp(46px,7.6vh,85px);padding-inline:7%}
+#duel .action:focus-visible,#duel .action:hover{filter:brightness(1.21);transform:translateY(-2px)}
+#duel #routes{width:100%;grid-template-columns:1fr 1fr;gap:0;margin-top:1vh}
+#duel #intro #routes button{height:clamp(38px,5.6vh,64px);min-height:0;font:700 clamp(15px,1.28vw,23px)/1 Georgia,serif;background:none;border:0;color:var(--ink);letter-spacing:0;text-shadow:none;transition:color .16s}
+#duel #intro #routes button:hover{color:var(--cinnabar)}
+#duel #intro #routes svg{color:var(--cinnabar);width:1.35em;height:1.35em;stroke-width:2}
+#duel #intro #routes small{color:inherit;font:700 .62em/1.26 Arial,sans-serif;letter-spacing:.11em;text-transform:uppercase}
+#duel #intro #routes #fencing{grid-column:span 2;clip-path:var(--wash);width:104%;margin:.6vh auto 0 -2%;height:clamp(42px,6.7vh,72px);color:var(--sheet);background:var(--ink) var(--grain);padding:0 7%;gap:.6em}
+#duel #intro #routes #fencing:hover{background:#40352d}
+#duel #intro #fencing svg{color:var(--sheet)}
+#duel #intro #fencing small{margin-left:auto;color:#f5ca91}
+#duel #intro #warmup{width:100%;margin-top:1.4vh;gap:1%;justify-content:space-between}
+#duel #intro #warmup button{color:var(--ink);gap:.33em;font-weight:600;font-size:clamp(12px,.99vw,18px)}
+#duel #intro #warmup button:hover{color:var(--cinnabar)}
+#duel #intro #warmup svg{color:var(--cinnabar);width:1.2em;height:1.2em}
+#duel #learn:before{display:none}
+#duel #fighter{background:none;bottom:10%;gap:16px}
+#duel #fighter>div{isolation:isolate;position:relative;padding:.7em 1.55em .78em}
+#duel #fighter>div:before{content:'';position:absolute;z-index:-1;inset:0 -6%;background:#162321ed var(--grain);clip-path:var(--wash)}
+#duel #fighter small{color:#efc580;letter-spacing:.18em}
+#duel #fighter strong{font-weight:bold;font-style:italic;line-height:1.08;letter-spacing:-.025em}
+#duel #fighter :is(#next,#prev){border:none;background:#172420df;border-radius:49% 53% 44% 51%;box-shadow:0 0 0 1px #f4e3bf;min-width:32px;min-height:32px}
+#duel #fighter :is(#next,#prev):hover{background:var(--cinnabar);color:white}
+#duel #fighter #choose{clip-path:var(--wash);background:var(--sheet) var(--grain);color:var(--ink);border:none;box-shadow:none;padding-inline:1.3em}
+#duel #fighter #choose b{color:var(--cinnabar);border-color:#b13423}
+#duel #fighter #choose:hover{background:#fffaf0;color:var(--cinnabar)}
+#duel[data-mode=menu] footer{padding:0;bottom:2.3vh;border:none;color:#fff4dd;width:max-content;max-width:96vw;left:auto;right:3%}
+#duel[data-mode=menu] footer>span{display:none}
+#duel .bindings kbd{border:0;background:#1a2625e6;border-radius:50px;color:#f9e8cb}
+#duel[data-mode=menu] footer .bindings{gap:1.4vw}
+#duel[data-mode=menu] footer .bindings small{font-size:12px}
+#duel[data-mode=menu] footer :is(.bindings>span):first-child{margin-left:1em}
+/* Fighter selection and rulebook */
+#duel :is(#roster,aside,#artInfo,#duelLink){--gold:#a02e1e;--rim:1px solid #6f563945;border:none;background:var(--grain),radial-gradient(ellipse at 38% 30%,#fff5df,#ecdfc3);color:var(--ink);box-shadow:0 12px 95px #000b,inset 0 0 0 4px #f7eedc,inset 0 0 0 5px #74644369;scrollbar-color:#963b2a #ddceae}
+#duel :is(#artInfo,#roster,#duelLink,aside) h3{color:var(--ink);font-weight:bold;font-style:italic;letter-spacing:-.02em;text-shadow:none}
+#duel :is(#artInfo,#roster,#duelLink,aside) h3:before{content:'';display:inline-block;width:.68em;height:.68em;border-radius:49% 52% 47%;background:var(--cinnabar) var(--grain);margin-right:.35em}
+#duel :is(#artInfo,#roster,#duelLink,aside) :is(.dismiss,#close,.leave){border:0;color:#9e291c;font-weight:bold}
+#duel #roster #variants{grid-template-columns:repeat(8,auto)}
+#duel #roster #variants button{color:var(--ink);border-color:#77665461;grid-column:auto}
+#duel #roster #variants button:is(:hover,[aria-pressed=true]){color:var(--sheet);clip-path:var(--wash);background:var(--cinnabar) var(--grain);border:none}
+#duel #roster #fenceChoices{display:flex;align-items:center;justify-content:center;gap:6%;color:var(--ink);border-bottom:1px solid #77665461;padding-bottom:4px}
+#duel #fenceChoices button{font-weight:bold;font-size:clamp(12px,1vw,17px);padding:4px 0}
+#duel #fenceChoices button:before{content:'';display:inline-block;width:.6em;height:.6em;margin-right:.45em;border-radius:50%;border:1px solid #a68e67}
+#duel #fenceChoices button:is([aria-pressed=true],:hover){color:var(--cinnabar)}
+#duel #fenceChoices button[aria-pressed=true]:before{background:var(--cinnabar);border-color:var(--cinnabar)}
+#duel #roster #slots button{border:1px solid #6d594433;background:#b39d6c14;gap:9px}
+#duel #roster #slots button:is([aria-pressed=true],:hover){border-color:var(--cinnabar);background:#c64e2912}
+#duel #roster #slots button:after{background:var(--cinnabar)}
+#duel #roster #slots :is(#hardRule,#roadRule){background:transparent;color:var(--ink);border:0}
+#duel #roster #slots small{color:#5d4e3e}
+#duel #roster #slots b{color:#972a1d;font-weight:bold}
+#duel #roster #slots .portrait{border-color:#815a35}
+#duel #roster #faces button{border:none;background:#d3bc94;box-shadow:none}
+#duel #roster #faces button .portrait{filter:sepia(.44) saturate(.77)}
+#duel #roster #faces button:is([aria-pressed=true],:hover) .portrait{filter:none}
+#duel #roster #faces button:after{background:linear-gradient(transparent 62%,#12221ff5)}
+#duel #roster #faces button[aria-pressed=true]{box-shadow:0 0 0 1px var(--sheet),0 0 0 3px var(--cinnabar)}
+#duel #roster #faces button b{font-weight:bold}
+#duel #roster #faces button small{color:#fff4db;clip-path:var(--wash);background:#263933}
+#duel #roster #faces button small.foe{background:#a22d1e}
+#duel #roster .profile{background:linear-gradient(#2c3a36,#192724);color:var(--sheet);border:none}
+#duel #roster .identity{background:linear-gradient(transparent,#192724 58%);text-shadow:0 1px 3px #0f1916}
+#duel #roster .identity :is(small,.animal){color:#efc888}
+#duel #roster :is(.traits,#specials){background:#192724}
+#duel #roster .traits div{color:var(--sheet)}
+#duel #roster .traits em{background:#e5b16b;clip-path:var(--wash)}
+#duel #roster #specials :is(i,b,svg){color:#eed8b0}
+#duel #roster #specials:hover{background:#842a1f}
+#duel #roster #draftRules :is(select,button),#duel aside :is(select,button:not(#close)){color:var(--ink);background:#ad89541c;border:1px solid #6c4a315c}
+#duel #roster #draftRules button:hover,#duel aside :is(select,button):hover{color:var(--cinnabar)}
+#duel #roster :is(#readyLine p,#saveDraft){color:#513f31}
+#duel #roster #readyLine{border-color:#68543a55}
+#duel #roster #saveDraft:hover{color:var(--cinnabar)}
+#duel #roster #enterRing{white-space:nowrap;gap:9px;font-size:clamp(15px,1.4vw,20px)}
+#duel #artInfo :is(b,small),#duel aside :is(b,strong){color:var(--cinnabar)}
+#duel #artInfo div{border-color:#6d563848}
+#duel #artInfo p,#duel #duelLink :is(.howto,.fighters b,#conditions,label,small,.linkTabs button),#duel aside p{color:#2c332e}
+#duel #duelLink input{color:var(--ink);background:#fff7;border:1px solid #604b3563}
+#duel #duelLink .linkTabs button[aria-pressed=true]{color:var(--cinnabar);border-color:currentColor}
+#duel #end h2{color:#fff2d6;font-weight:bold;font-style:italic;letter-spacing:-.025em}
+#duel #end .eyebrow{color:#ebc999}
+#duel #end .eyebrow:before{content:'';display:block;width:1em;height:1em;border-radius:52% 49% 47%;background:#c73522}
+#duel #end .action{font-size:clamp(17px,1.42vw,24px)}
+#duel #loading{background:var(--grain),#202d2a;color:var(--sheet);font-style:italic}
+@media(min-height:635px) and (min-width:741px){
+ #duel #roster{--grid:min(61vh,52vw,590px);--space:clamp(8px,1.3vh,17px);--pad:clamp(11px,1.9vh,23px)}
+ #duel #roster.bladeDraft{--space:clamp(7px,1.06vh,14px)}
+ #duel #roster.bladeDraft #faces button{aspect-ratio:1.04}
+ #duel #roster #variants button{font-size:clamp(11px,min(1.05vw,1.63vh),14px)}
+}
+@media(max-width:740px) and (min-height:501px){
+ #duel #roster #variants{grid-template-columns:repeat(4,1fr)}
+ #duel #roster.bladeDraft{--space:clamp(6px,1vh,11px)}
+ #duel #roster.bladeDraft #faces button{aspect-ratio:1.1}
+ #duel #roster #fenceChoices{gap:4%}
+ #duel #roster #fenceChoices button{font-size:clamp(10px,2.9vw,13px)}
+ #duel #roster #slots button{gap:4px}
+}
+@media(max-height:634px) and (min-aspect-ratio:6/5){
+ #duel #roster.bladeDraft{grid-template-rows:auto auto 1fr auto auto;--grid:min(45vw,calc((100vh - 106px) * 1.27))}
+ #duel #roster.bladeDraft #fenceChoices{grid-column:1;grid-row:2;gap:4%;padding:0}
+ #duel #roster.bladeDraft #fenceChoices button{font-size:clamp(9px,1.4vw,14px)}
+ #duel #roster.bladeDraft #slots{grid-column:2;grid-row:2}
+ #duel #roster.bladeDraft #slots button{height:clamp(32px,9vh,55px);padding:0 2px}
+ #duel #roster.bladeDraft #slots .portrait{display:none}
+ #duel #roster.bladeDraft #slots small{font-size:9px;white-space:nowrap;letter-spacing:0}
+ #duel #roster.bladeDraft #slots b{font-size:14px}
+ #duel #roster.bladeDraft #slots #hardRule{font-size:11px}
+ #duel #roster.bladeDraft #hardRule small{display:none}
+ #duel #roster #variants button{padding-inline:.4em;font-size:clamp(9.25px,1.36vw,13px)}
+ #duel #roster #enterRing{font-size:14px}
+}
+#duel #intro h1 i{mask-image:none}
+#duel #intro h1 i:after{background:linear-gradient(179deg,transparent 58%,#fff0d942 58.2% 58.9%,transparent 59% 68%,#fff0d999 68.2% 69%,transparent 69.3%);transform:none}
+#duel #intro #routes #hardcore svg{color:var(--cinnabar)}
+#duel #intro #routes #fencing svg{color:var(--sheet)}
+#duel #intro #routes #fencing small{color:#f5ca91}
+#duel #intro .options{flex-direction:row;align-items:center}
+@media(min-aspect-ratio:94/100) and (max-width:1000px){
+ #duel[data-mode=menu]{--menuLeft:5vw;--menuW:36vw;--sheetW:56vw}
+ #duel #intro h1{font-size:min(7.5vw,10.8vh)}
+ #duel #fighter{padding-inline:0;gap:12px}
+ #duel #fighter>div{padding-inline:1em}
+ #duel #intro #warmup button{font-size:clamp(10px,1.4vw,13px)}
+ #duel #intro #routes button{font-size:clamp(11px,1.74vw,16px)}
+ #duel #intro .options button{font-size:clamp(10px,1.48vw,14px)}
+ #duel #intro .options{gap:0}
+ #duel[data-mode=menu] footer{display:none}
+}
+@media(max-aspect-ratio:939/1000){
+ #duel[data-mode=menu]{--menuW:min(86vw,51vh);--menuLeft:calc(50vw - var(--menuW)/2);--sheetW:100vw}
+ #duel[data-mode=menu] header{top:2.4vh}
+ #duel[data-mode=menu] .shade:before,#duel[data-mode=menu] .shade:after{clip-path:polygon(0 0,58% 0,53% 8%,55% 7%,49% 18%,51% 17%,45% 28%,46% 28%,42% 34%,44% 33%,38% 42%,37% 46%,31% 55%,43% 55.8%,46% 55%,64% 57%,71% 56.4%,69% 57%,93% 57%,100% 56%,100% 100%,0 100%)}
+ #duel[data-mode=menu] .shade:before{transform:translate(1.3vw,-.5vh) skewX(-1deg)}
+ #duel[data-mode=menu] .shade:after{background-size:auto,100% 12.4%,auto}
+ #duel[data-mode=menu] #intro{display:flex;flex-direction:column;justify-content:flex-end;transform:none;top:0;bottom:8%}
+ #duel #intro .eyebrow{display:flex;position:absolute;top:16.5vh;left:-3vw;font-size:min(2.2vw,1.5vh);letter-spacing:.18em;gap:.44em}
+ #duel #intro .eyebrow em{width:1.55em}
+ #duel #intro h1{margin:0;position:absolute;top:20vh;left:-3vw;font-size:min(8vw,5.5vh)}
+ #duel #intro h1 i{right:-.06em;top:-.21em}
+ #duel #intro .options{height:5.7vh;margin:0}
+ #duel #intro .options button{font-size:clamp(11px,min(3.55vw,1.85vh),19px)}
+ #duel #intro #start{height:7vh;min-height:0;font-size:clamp(16px,2.4vh,24px)}
+ #duel #intro #routes{margin:0}
+ #duel #intro #routes button,#duel #intro #routes #fencing{height:6.8vh;margin-block:0;font-size:clamp(14px,2.07vh,21px)}
+ #duel #intro #routes small{display:block}
+ #duel #intro #warmup{margin-top:.7vh}
+ #duel #intro #warmup button{min-height:4.7vh;font-size:clamp(11px,min(3.4vw,1.7vh),18px)}
+ #duel #fighter{left:66%;top:50.4%;bottom:auto;transform:translate(-50%,-50%);padding:0;gap:2.7vw}
+ #duel #fighter>div{min-width:0;padding:5px 1.6vw}
+ #duel #fighter #choose{font-size:clamp(11px,1.47vh,16px);min-width:0;height:clamp(29px,4.2vh,44px);margin-top:.25em;padding:0 1em}
+ #duel #fighter #choose b,#duel[data-mode=menu] footer,#duel #fighter small{display:none}
+ #duel #fighter span{display:block;max-width:35vw;font-size:min(2.75vw,1.25vh)}
+ #duel #fighter strong{font-size:clamp(18px,2.9vh,32px);margin:0}
+ #duel #fighter :is(#next,#prev){width:clamp(31px,8.6vw,42px);height:clamp(31px,8.6vw,42px)}
+ #duel #roster .draftTitle h3{font-size:clamp(15px,4.65vw,22px)}
+}
+@media(max-aspect-ratio:939/1000) and (max-height:680px){
+ #duel #fighter span{display:none}
+ #duel #intro #routes button{font-size:13px}
+ #duel #roster.bladeDraft #faces button{aspect-ratio:1.24}
+ #duel #roster.bladeDraft .draftTitle h3{display:none}
+ #duel #roster.bladeDraft #variants{flex:1;order:-1}
+}
+@media(max-height:500px) and (min-aspect-ratio:94/100){
+ #duel #intro{top:52%}
+ #duel #intro .eyebrow,#duel[data-mode=menu] footer{display:none}
+ #duel #intro #routes button,#duel #intro #routes #fencing{height:9vh}
+ #duel #intro #start{min-height:0;height:10.4vh;font-size:4.5vh}
+ #duel #intro #routes,#duel #intro #warmup{margin-top:.5vh}
+ #duel #intro #warmup button{min-height:8vh}
+ #duel #fighter{bottom:4%;gap:1.65vw}
+ #duel #fighter>div{min-width:0;padding:.3em .65em}
+ #duel #fighter #choose{font-size:clamp(10px,1.49vw,13px);padding-inline:1em}
+ #duel #intro #warmup svg,#duel #fighter #choose b{display:none}
+ #duel #fighter strong{font-size:5.5vh}
+ #duel #intro #routes small{display:none}
+}
+@media(max-width:740px) and (min-aspect-ratio:94/100){
+ #duel #fighter{left:72%}
+ #duel #intro #warmup svg,#duel #intro #routes small{display:none}
+ #duel #intro #routes button{font-size:1.88vw;gap:2px}
+ #duel #intro #warmup button{font-size:1.57vw}
+ #duel #intro .options button{font-size:1.6vw}
+ #duel #intro .options button svg{display:none}
+ #duel #intro #start{font-size:2.5vw;gap:0}
+ #duel #intro #routes #fencing{justify-content:center}
+}
+/* A short list of techniques written onto a single piece of paper. */
+#duel #skills .skill .symbol{border:none;background:none;box-shadow:none;border-radius:49% 53% 48% 52%}
+#duel #skills .symbol svg{color:var(--ink);filter:none;stroke-width:2.1}
+#duel #skills .symbol svg.inkMove{width:93%;height:93%}
+#duel #skills .symbol i{background:#25171059;border-radius:50%}
+#duel #skills .symbol b{color:#fff9e6;font:bold clamp(13px,1vw,19px) Arial,sans-serif}
+#duel #skills .symbol:before{content:'';position:absolute;inset:0;border:1.6px solid #39372899;border-right-color:transparent;border-bottom-width:3px;border-radius:48% 53% 49% 51%;transform:rotate(-31deg);pointer-events:none}
+#duel #skills .symbol:has(svg.inkMove):before{border-color:transparent}
+#duel #skills .skill:is(.active,.coach,:hover,:focus-visible) .symbol:before{border-color:#b02a1c;border-left-color:transparent}
+#duel #skills .skill.coach .symbol{background:#eeb76fa8}
+#duel #skills .skill .hint{color:var(--sheet);text-shadow:none;background:#142421f5 var(--grain);border:none;border-left:3px solid #d44c2d;font-weight:400;line-height:1.4;z-index:8}
+#duel #skills .skill:hover,#duel #skills .skill:focus-visible{z-index:7}
+#duel[data-touch=false] #skills{--seal:clamp(16px,min(2vw,2.4vh),26px);--sz:clamp(38px,min(4.5vw,7.15vh),82px);display:grid;grid-template-rows:1fr 1fr;grid-auto-flow:column;column-gap:clamp(4px,.75vw,18px);row-gap:0;align-items:center;bottom:2.2vh;isolation:isolate;width:max-content}
+#duel[data-touch=false].local #skills{bottom:calc(2.4vh + 24px)}
+#duel[data-touch=false] #skills:before{content:'';position:absolute;inset:-13% -6% -15% -7%;background:var(--grain),linear-gradient(95deg,#e3d1a9,#fff1d2 19%,#f2dfb9 91%,#d1b790);clip-path:var(--wash);z-index:-1}
+#duel[data-touch=false] #skills .skill{display:flex;align-items:center;padding:0;gap:.27em;min-width:0;margin:0;color:var(--ink);text-shadow:none;justify-content:flex-start}
+#duel[data-touch=false] #skills .skill .label{display:flex;align-items:center;gap:.36em;white-space:nowrap;line-height:1}
+#duel[data-touch=false] #skills .skill .label span{width:auto;margin:0;font:700 clamp(11px,min(.93vw,1.81vh),18px)/1.18 Georgia,'Times New Roman',serif}
+#duel[data-touch=false] #skills .skill .label kbd,#duel[data-touch=true] #skills .skill .label kbd{border:0;background:#a83020 var(--grain);color:#fff4db;box-shadow:none;border-radius:12% 6% 14% 7%;transform:rotate(-3deg);text-shadow:none}
+#duel[data-touch=false] #skills .skill .label kbd{font:bold calc(.7 * var(--seal))/1.1 Georgia,serif;position:static;min-width:var(--seal);height:var(--seal);display:grid;place-items:center;padding:0 .29em}
+#duel[data-touch=false] #skills .skill:is(.active,:hover,.coach) .label{color:#b52416}
+#duel[data-touch=false] #skills .skill:is(.active,.coach) .label kbd{background:var(--ink)}
+#duel[data-touch=false] #skills .skill:nth-child(-n+3){grid-row:1/3;min-width:calc(var(--sz) * 1.26);flex-direction:column;gap:3px;justify-content:center}
+#duel[data-touch=false] #skills .skill:nth-child(-n+3) .symbol{width:var(--sz);height:var(--sz)}
+#duel[data-touch=false] #skills .skill:nth-child(n+4){border-left:1px solid #947a4d75;padding-inline-start:min(1vw,18px);align-self:stretch}
+#duel[data-touch=false] #skills .skill:nth-child(n+4) .symbol{width:calc(.64 * var(--sz));height:calc(.64 * var(--sz));margin:0}
+#duel[data-touch=false] #skills .skill:nth-child(n+4) .symbol:before{display:none}
+#duel[data-touch=false] #skills .skill:nth-child(n+4) .symbol svg{width:85%;height:85%}
+#duel[data-touch=false] #skills .skill:nth-child(n+4) .symbol svg.inkMove{width:100%;height:100%}
+#duel[data-touch=false] #skills .skill:is(:nth-child(5),:nth-child(7)) .hint{bottom:calc(200% + 24px)}
+#duel[data-touch=false] #battle.walking #skills{display:flex}
+#duel[data-touch=false] #battle.walking #skills:before{inset:-25% -22%}
+#duel[data-touch=false] #battle.walking #skills .skill[data-key=Z]{border:0;padding:0}
+#duel[data-touch=false] #battle.walking #skills .skill:not([data-key=Z]){display:none}
+#duel[data-touch=true] #skills .skill .symbol,#duel[data-touch=true] #skills #jump{background:var(--grain),#faebcdf2;color:var(--ink);border:none;box-shadow:0 2px 6px #0006}
+#duel[data-touch=true] #skills .skill.coach .symbol{background:#fcc678}
+#duel[data-touch=true] #skills .skill .symbol:before{inset:4%;border:2px solid #2b342fcf;border-top-color:transparent;border-bottom-width:3px}
+#duel[data-touch=true] #skills .skill .symbol svg.inkMove{width:79%;height:79%}
+#duel[data-touch=true] #skills .skill .symbol svg:not(.inkMove){width:60%;height:60%}
+#duel[data-touch=true] #skills .skill.active .symbol,#duel[data-touch=true] #skills .skill:active .symbol{background:#fad498}
+#duel[data-touch=true] #skills .skill.active .symbol:before{border-color:var(--cinnabar)}
+#duel[data-touch=true] #skills #jump{color:var(--sheet);background:var(--cinnabar) var(--grain);border-radius:46% 52%}
+#duel[data-touch=true] #stick{border:2px solid #fff3d3cc;border-left:5px solid #fff3d3cc;background:#14272387;box-shadow:none}
+#duel[data-touch=true] #stick span{background:var(--grain),#f6e8cdde;border:2px solid var(--ink);box-shadow:none}
+#duel[data-touch=true] #stick.fast span{background:#bd3927;border-color:var(--sheet)}
+#duel #battle .topname b{font-style:italic;font-weight:700;letter-spacing:0;text-transform:none;color:#fff4e0}
+#duel #battle .wins i,#duel #runTrack i{transform:none;border-radius:49% 52%;box-shadow:none}
+#duel #battle .wins i.won,#duel #runTrack i.cleared{background:#d0412d;border-color:#ffc4ad}
+#duel #runTrack i.current{background:#fffad2}
+#duel #battle .frame{border:none;clip-path:var(--wash);background:#f7ecd4;padding:1px}
+#duel #battle .life{padding:0;clip-path:none;background:#172422}
+#duel #battle .life i{inset:0;clip-path:var(--wash);background:#d3452c var(--grain);box-shadow:none}
+#duel #battle .danger .life i{background:#f73425}
+#duel #battle .spirit{box-shadow:none;clip-path:var(--wash);margin-inline:1.45%}
+#duel #clock{isolation:isolate}
+#duel #clock:before{content:'';position:absolute;z-index:-1;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-12deg);width:clamp(48px,5.5vw,110px);aspect-ratio:1;border-radius:48% 52% 50% 49%;background:#a1281bd9 var(--grain);border-bottom:2px solid #d05b40;border-left:3px solid #d05b40}
+#duel #clock time{font-weight:bold;font-style:italic;font-size:clamp(24px,3vw,63px);color:var(--sheet);text-shadow:none}
+#duel #clock.urgent time{color:#ffdc80}
+#duel #clock small{font-weight:bold;letter-spacing:0;font-size:clamp(8px,.72vw,15px)}
+#duel #clock.hard time{font-size:clamp(18px,2.09vw,42px)}
+#duel #battle.fencing .side{background:none;border:none;isolation:isolate}
+#duel #battle.fencing .side:before{content:'';position:absolute;z-index:-1;inset:-4% -2% -2%;background:#13201cd9 var(--grain);clip-path:var(--wash)}
+#duel #battle.fencing .readout{border-color:#dbb47c69;color:#fff5da}
+#duel #battle.fencing .readout:after{background:#ef9c65;box-shadow:none;clip-path:var(--wash)}
+#duel #battle.fencing #announcer.finish{top:21%;font-weight:bold;font-style:italic;font-size:clamp(17px,2.1vw,34px);letter-spacing:0;text-transform:none;color:var(--sheet);padding:6px 6vw}
+#duel #battle #lesson{background:#192723ed var(--grain);border:0;box-shadow:none;border-left:4px solid #b43625}
+#duel #battle #training :is(button,select),#duel #battle #lesson button{background:#192723e8 var(--grain);border:none;color:var(--sheet);clip-path:var(--wash)}
+#duel #battle #training button:hover,#duel #battle #lesson button:hover{background:#a92d1d}
+#duel #battle #versusKeys{bottom:1.2vh;color:var(--sheet)}
+@media(max-height:575px),(max-width:890px){
+ #duel[data-touch=false] #battle #skills{--sz:clamp(30px,min(4.7vw,8.5vh),43px);--seal:14px;column-gap:4px}
+ #duel[data-touch=false] #skills .skill:nth-child(n+4) .label span{display:none}
+ #duel[data-touch=false] #battle #skills .skill:nth-child(-n+3) .label span{font-size:10px}
+ #duel #clock:before{width:clamp(42px,5.5vw,58px)}
+ #duel #battle.fencing #announcer.finish{top:23%}
+}
+@media(min-width:891px) and (max-width:1100px){
+ #duel[data-touch=false] #skills .skill:nth-child(n+4) .label span{display:none}
+}
+@media(max-width:680px){
+ #duel #battle .topname b{font-size:13px}
+ #duel #clock time{font-size:22px}
+ #duel #clock.hard time{font-size:17px}
+ #duel #clock small{font-size:7px}
+ #duel #battle #skills .skill .label span{display:none}
+}
+#duel #intro .options{display:flex}
+#duel #loading{font-size:clamp(22px,3vw,42px);letter-spacing:0}
+#duel #setup #apply{background:var(--grain),var(--cinnabar);color:var(--sheet);border:0}
+#duel #setup #characterInfo{color:var(--cinnabar)}
+#duel #setup aside select option,#duel #draftRules option{color:var(--ink);background:var(--sheet)}
+#duel #artInfo .action{position:static;font-size:17px}
+#duel #artInfo #basics .inkMove{color:var(--ink);float:left;width:44px;height:44px;margin:0 12px 0 0}
+#duel #artInfo #basics div:has(svg){display:flow-root}
+#duel #artInfo #basics div:has(svg) p{margin-left:56px}
+#duel #roster.bladeDraft #specials{background:var(--sheet) var(--grain);box-shadow:inset 0 0 0 1px #17231e}
+#duel #roster.bladeDraft #specials:hover{background:#ffefd0}
+#duel #roster.bladeDraft #specials :is(i,b){color:var(--cinnabar);border-color:#9e291c69}
+#duel #roster.bladeDraft #specials .inkMove{width:clamp(19px,2.1vw,30px);height:clamp(19px,2.1vw,30px);color:var(--ink)}
+#duel #roster.bladeDraft #specials span{gap:1px}
+#duel #roster.bladeDraft #specials{padding-inline:3px}
+#duel #artInfo[open]{display:flex;flex-direction:column;overflow:hidden}
+#duel #artInfo .descriptions{overflow-y:auto;overscroll-behavior:contain;padding-right:6px;min-height:0;scrollbar-color:#963b2a #ddceae;scrollbar-width:thin}
+#duel #artInfo .action{flex-shrink:0}
+#duel .veil aside .helptop{position:sticky;top:0;z-index:2;background:var(--sheet) var(--grain);box-shadow:0 -30px var(--sheet);padding:4px 0}
+#duel footer .bindings{white-space:nowrap}
+#duel #battle.fencing #p1 .readout small,#duel #battle.fencing #p2 .readout small{color:#ffac91}
+@media(min-aspect-ratio:94/100) and (max-height:490px){
+ #duel #clock{margin-top:0}
+ #duel[data-mode=menu] .shade:after{background-size:auto,93% 21%,auto}
+}
+@media(max-aspect-ratio:939/1000){
+ #duel #fighter{width:max-content;max-width:95vw;gap:2.5vw;left:65%;top:49.6%}
+ #duel #fighter>div{flex:none;padding-inline:1.75vw;min-width:clamp(114px,34vw,178px);max-width:42vw}
+ #duel #fighter #choose{padding-inline:.84em;font-size:clamp(10px,2.99vw,15px)}
+ #duel #fighter span{max-width:37vw;text-wrap:pretty;line-height:1.1;margin:.2em 0}
+ #duel[data-mode=menu] .shade:after{background-size:auto,100% 10.1%,auto}
+ #duel #intro .options{gap:.5em}
+ #duel #intro #warmup button{font-size:clamp(11px,min(3.35vw,1.8vh),18px)}
+}
+@media(max-height:634px) and (min-aspect-ratio:6/5){
+ #duel #roster.bladeDraft #specials .inkMove{width:20px;height:20px}
+}
+@media(max-width:560px){
+ #duel #artInfo #basics .inkMove{width:34px;height:34px}
+ #duel #artInfo #basics div:has(svg) p{margin-left:46px}
+ #duel #artInfo h3{margin:.25em 0 .4em;font-size:20px}
+ #duel #roster.bladeDraft #specials .inkMove{width:20px;height:20px}
+}
+#duel #duelLink .fighters b{font-style:italic;font-weight:bold}
+#duel #duelLink #copyCode{background:#952b1f var(--grain);color:var(--sheet);clip-path:var(--wash);border:0}
+#duel #duelLink #objective,#duel #duelLink .linkTabs{border-color:#74453551}
+#duel .veil aside .helptop{box-shadow:0 -16px var(--sheet)}
+#duel #artInfo #basics div:has(svg) p{font-size:clamp(13px,1vw,15px)}
+#duel #battle.fencing #announcer:not(.finish){font-weight:bold;font-style:italic;letter-spacing:0;text-transform:none}
+@media(min-aspect-ratio:94/100) and (max-width:740px) and (max-height:430px){
+ #duel #fighter{width:max-content;padding:0;gap:12px}
+ #duel #fighter>div{flex:none}
+ #duel #fighter strong{font-size:18px}
+ #duel #intro #routes button{font-size:12px}
+ #duel #intro .options button,#duel #intro #warmup button{font-size:10px}
+ #duel #intro #routes svg{display:none}
+}
+@media(min-width:1450px) and (min-aspect-ratio:94/100){
+ #duel[data-mode=menu]{--menuW:min(31vw,56vh,570px)}
+ #duel #roster.bladeDraft #specials .inkMove{width:min(1.86vw,3.3vh,28px);height:min(1.86vw,3.3vh,28px)}
+}
+#duel #artInfo .magicGlyph{float:left;width:44px;height:44px;padding:4px;color:var(--ink);margin:0 12px 0 0}
+@media(max-width:560px){#duel #artInfo .magicGlyph{width:34px;height:34px}}
 </style>
     <style>body{margin:0;background:#10151a;color:#eee}#world{position:fixed;inset:0;width:100%;height:100%;display:block}#failure{position:fixed;z-index:10000;inset:0;padding:20vh 12vw;background:#10151a;font:20px/1.6 system-ui}</style>
     <style>
@@ -55148,7 +55516,7 @@ const HOLD_GAP=.36
 const SPRINT=1.5
 const AIR_COST=8
 const MAX_LIFE=240
-const DEFAULTS={type:'duel',combat:'blade',stage:'garden',hero:'kael',difficulty:'normal',wins:2,duration:75,rival:'auto'}
+const DEFAULTS={type:'duel',combat:'classic',stage:'garden',hero:'kael',difficulty:'normal',wins:2,duration:75,rival:'auto',fencingType:'duel'}
 const cd={Z:1.05,X:3.9,F:7.5}
 const {sin,cos,hypot,abs,min,max,atan2,round,exp}=Math
 const TAU=2*Math.PI
@@ -55377,6 +55745,7 @@ function bladeInput(duel,f,o,input,x,z,size,disabled,dt){
 function bladeAdvance(duel,f,dt){
   const a=f.action
   if(!a)return
+  if(a.contactHold>0){a.contactHold=down(a.contactHold,dt);return}
   const start=a.t
   a.t+=dt
   if(a.t>=a.total){f.action=null;return}
@@ -55428,18 +55797,32 @@ function bladeImpact(duel,h){
   }
   const fatal=zone==='body'||zone==='head'
   const repeat=!fatal&&b[zone]
-  to.recoil=zone;to.sideHit=a.hand;to.hitFlash=.16
-  bladeRecoil(to,angle,fatal?6.6:2.55,fatal?.25:repeat?.43:.24)
+  const blunt=from.id==='brenn'||from.id==='ivo'
+  const bladeHit=blunt?'blunt':a.key==='R'?'thrust':'cut'
+  const sever=fatal&&bladeHit==='cut'?(zone==='head'?'head':a.key==='E'?'arm':''):''
+  const side=a.key==='E'?1:-1
+  if(fatal&&bladeHit==='thrust')a.contactHold=.09
+  to.recoil=zone;to.sideHit=a.hand;to.hitFlash=blunt?.13:.075
+  bladeRecoil(to,angle,fatal?(blunt?4.3:bladeHit==='thrust'?1.22:2.25):2.55,fatal?.25:repeat?.43:.24)
+  const text=fatal?(sever==='head'?'Обезглавливание':sever==='arm'?'Отсечение руки':
+    (blunt?'Удар':bladeHit==='thrust'?'Укол':'Разруб')+(zone==='head'?' в голову':' в корпус')):
+    zone==='leg'?'Ранена нога':'Ранена рука'
   if(fatal){
-    to.hp=0;to.vy=2.4;to.grounded=false;to.launch=true
+    // The impact belongs to the fallen fighter, not to the next active opponent.
+    to.death={age:0,kind:bladeHit,zone,sever,side,yaw:angle,x:to.x,y:to.y,z:to.z,
+      ground:to.ground,facing:to.yaw,text}
+    to.hp=0;to.vy=min(0,to.vy);to.launch=false
     to.flipTime=to.flipX=to.flipZ=0
   }else b[zone]=true
   const s=duel.state
   from.hits++;from.damage+=Number(fatal)
   if(from===s.player){s.hits++;s.damage+=Number(fatal)}
   else{s.rivalHits++;s.rivalDamage+=Number(fatal)}
-  const text=({head:'В голову',body:'В корпус',leg:'Ранена нога',arm:'Ранена рука'})[zone]
-  duel.emit('damage',to,{kind:a.key,weapon:from.id,melee:true,yaw:angle,y,zone,text,amount:Number(fatal),color:fatal?0xffba70:0xffdc9e})
+  const across=zone==='arm'||sever==='arm'?side*.27:0
+  const depth=bladeHit==='thrust'?.14:.05
+  duel.emit('damage',to,{kind:a.key,weapon:from.id,melee:true,yaw:angle,zone,text,
+    x:to.x+cos(to.yaw)*across-sin(angle)*depth,z:to.z-sin(to.yaw)*across-cos(angle)*depth,
+    y:sever==='head'?to.y+1.49:y,ground:to.ground,bladeHit,sever,side,fatal,amount:Number(fatal),color:0x9c2020})
 }
 function bladeResolve(duel,p,e,dt,arriving){
   bladeAdvance(duel,p,dt)
@@ -55621,6 +56004,12 @@ class Duel {
   }
   start(options={}) {
     this.options={...this.options,...options}
+    if(options.type&&!Object.hasOwn(options,'combat'))this.options.combat='classic'
+    if(this.options.type==='fencing'){
+      const variant=this.options.fencingType
+      this.options.type=['duel','versus','hardcore'].includes(variant)?variant:'duel'
+      this.options.combat='blade'
+    }
     const s=this.state
     Object.assign(s,fresh(this.options),{mode:'playing',duelId:++this.matchId,intro:.98})
     this.events=[];this.contact.length=0
@@ -55732,7 +56121,7 @@ class Duel {
     const {from,to,duration}=j
     j.age=min(duration,j.age+dt)
     const u=j.age/duration
-    if(s.fallen)this.settleFighter(s.fallen,dt)
+    if(s.fallen&&!s.fallen.death)this.settleFighter(s.fallen,dt)
     e.x=mix(from.x,to.x,u);e.z=mix(from.z,to.z,u)
     e.y=mix(from.y,to.y,u)+8.4*u*(1-u)
     e.ground=ground(this.arena,e.x,e.z)
@@ -55741,7 +56130,8 @@ class Duel {
     e.yaw=bearing(e,p)
     if(u<1)return
     Object.assign(e,to,{ground:to.y,grounded:true,vx:0,vy:0,vz:0,flipTime:0,flipX:0,flipZ:0,jumpTime:0,landing:.17})
-    s.incoming=null;s.fallen=null;s.intro=0
+    s.incoming=null;s.intro=0
+    if(!s.fallen?.death)s.fallen=null
     this.emit('land',e,{y:e.y+.045})
   }
   roundSpawn(){
@@ -55833,6 +56223,7 @@ class Duel {
     if(index>=0)s.wins[index]++
     else {s.wins[0]++;s.wins[1]++}
     s.finishReason=a&&b?'Время вышло':!a&&!b?'Двойной нокаут':s.player.blade?((a?s.enemy:s.player).recoil==='head'?'Удар в голову':'Удар в корпус'):'Нокаут'
+    if(!!a!==!!b)s.finishReason=(a?s.enemy:s.player).death?.text||s.finishReason
     s.roundEnd=index
     const [one,two]=s.wins.map(v=>v>=s.target)
     s.pendingEnd=s.ladder||s.route?(!a?'defeat':one?'victory':null):one&&two?'draw':one?'victory':two?'defeat':null
@@ -55866,23 +56257,30 @@ class Duel {
   // Finish the physical motion of a decisive hit while the score is shown.
   settle(elapsed){
     const s=this.state
-    let time=elapsed*(s.roundTime>(s.pendingEnd?1.27:1.79)?.5:1)
+    const speed=s.roundTime>(s.pendingEnd?1.27:1.79)?.5:1
+    let time=elapsed*speed
     while(time>1e-9){
       const dt=min(1/120,time);time-=dt;s.time+=dt
-      for(const f of [s.player,s.enemy])this.settleFighter(f,dt)
+      for(const f of [s.player,s.enemy])this.settleFighter(f,dt,dt/speed)
     }
   }
-  settleFighter(f,dt){
+  settleFighter(f,dt,realDt=dt){
+    if(f.death){
+      const old=f.death.age
+      f.death.age=min(1.65,old+realDt)
+      if(f.grounded&&old<.53&&f.death.age>=.53)this.emit('fall',f,{y:f.ground+.04,bladeFall:true})
+    }
     f.hitFlash=down(f.hitFlash,dt);f.castFlash=down(f.castFlash,dt)
     f.stun=down(f.stun,dt)
-    if(f.action&&(f.action.t+=dt)>=f.action.total)f.action=null
+    if(f.action?.contactHold>0)f.action.contactHold=down(f.action.contactHold,realDt)
+    else if(f.action&&(f.action.t+=dt)>=f.action.total)f.action=null
     translate(this.arena,f,f.knockX*dt,f.knockZ*dt)
     f.knockX*=exp(-7.3*dt);f.knockZ*=exp(-7.3*dt)
     if(!f.grounded){
       f.vy-=20.8*dt;f.y+=f.vy*dt
       if(f.y<=f.ground){
         f.y=f.ground;f.vy=0;f.grounded=true;f.launch=false
-        if(!f.hp)this.emit('fall',f,{y:f.y+.04})
+        if(!f.hp&&(!f.death||f.death.age>=.53))this.emit('fall',f,{y:f.y+.04,bladeFall:!!f.death})
       }
     }
     f.down=f.hp?down(f.down,dt):f.grounded?.85:0
@@ -55899,6 +56297,10 @@ class Duel {
     this.capture(p,input,first)
     this.capture(e,control,this.human2()?first:true)
     if(frozen){s.freeze=down(s.freeze,dt);return}
+    if(s.fallen?.death){
+      this.settleFighter(s.fallen,dt)
+      if(s.fallen.death.age>=1.54)s.fallen=null
+    }
     if(arriving)this.arrive(dt)
     if(s.route?.boss&&!p.blade)this.bossBeat(dt)
     s.intro=down(s.intro,dt)
@@ -56739,7 +57141,7 @@ class Journey{
     this.bracket=rivals(this.hero)
     this.places=this.bracket.map((_,i)=>stages[(n+i)%stages.length])
     this.difficulty=options.difficulty||DEFAULTS.difficulty
-    this.combat=options.combat==='classic'?'classic':'blade'
+    this.combat=options.combat==='blade'?'blade':'classic'
     this.max=this.bracket.length
     this.index=0;this.cleared=0;this.health=this.combat==='blade'?1:MAX_LIFE
     this.time=0;this.hits=0;this.record=null
@@ -57269,6 +57671,89 @@ return {personalIcon,schoolIcon}
 
 // ── roster.js
 modules["roster.js"]=(()=>{
+// Small sumi-e figures. The broken brim and the open folds in the hakama
+// leave the colour of the paper visible even at phone scale.
+function inkMove(key,blade){
+  const paint=(d,c='currentColor')=>d.split('|').map(p=>'<path style="fill:'+c+';stroke:none" d="'+p+'"/>').join('')
+  const red=d=>paint(d,'#bd3727')
+  const hat=(x,y,r)=>'<g transform="translate('+x+' '+y+') rotate('+r+')">'+paint(
+    'M-7 .4Q-4-1-1-4L-1-5 1-5 1-4Q4-2 7 .4Q1-1-7 .4Z|M-3.3 1.4Q0 .6 3.4 1.3L2.6 4.3 1 5.3-2.2 4.8Z')+'</g>'
+  let mark=''
+  switch((blade?'b':'c')+key){
+    case 'bQ': // Descending cut
+      mark=red('M17 5Q38 3 43 33Q37 14 22 9L26 9Z|M25 5Q38 8 42 21Q36 11 25 5Z|M42 25L45 31 44 26Z')+
+        paint('M14 16L19 17 24 20 28 17 30 20 23 25 20 23 20 26 12 24Z|M15 17Q9 21 5 18Q8 23 14 22L9 25 16 22Z|M12 25L20 27 30 28 33 37 37 39 30 40 27 33 19 34 21 30 14 36 7 37 9 34 5 35Z|M22 14L23 12 31 19 33 17 34 18 30 23 29 22 30 21Z|M32 19Q38 26 43 36Q35 28 30 21Z')+
+        hat(14,12,12)
+      break
+    case 'bE': // Backhand
+      mark=red('M6 13Q5 26 29 31L24 31 32 33Q5 33 6 13Z|M5 22Q8 31 20 34Q7 33 5 22Z|M3 19L5 25 3 23Z')+
+        paint('M26 16L32 15 34 24 26 26 26 22 20 26 16 23 18 20 21 21Z|M31 17Q38 21 42 16Q40 22 34 21L39 24 31 21Z|M25 27L34 25Q35 31 41 35L34 36 29 32 31 37 22 34 17 36 16 41 10 40 13 38 14 32Z|M24 28L23 30 14 21 12 23 11 22 16 17 17 18 16 20Z|M16 20L14 22Q9 17 6 10Q11 14 16 20Z')+
+        hat(29,11,-10)
+      break
+    case 'bR': // Lunge
+      mark=red('M23 24L45 20 38 23 41 23Z|M28 15L38 13 42 15Z|M3 28L14 24 11 28Z')+
+        paint('M17 16L23 17 28 18 32 16 33 20 24 22 21 21 18 26 11 24Z|M18 17L10 19 6 17 8 22 15 21Z|M11 25L18 27 29 26 31 35 36 37 28 38 26 31 17 34 19 30 12 35 5 36 7 32Z|M26 18L32 17 32 15 34 15 34 21 32 21 32 20 26 20Z|M33 17L45 17Q42 19 33 19.5Z')+
+        hat(21,12,8)
+      break
+    case 'bZ': // Retreat
+      mark=red('M12 15L3 24 12 31 8 24Z|M15 20L9 24 16 27 13 24Z|M25 26L40 25 35 27Z')+
+        paint('M15 16L21 14 23 21 28 22 29 26 22 25 21 28 15 26Z|M17 17L13 12 8 13 12 15 16 21Z|M15 27L22 29 30 28 35 35 40 35 35 39 27 34 22 36 21 32 18 41 11 40 15 38 12 34Z|M22 28L29 21 27 19 28 18 34 23 32 24 31 23 24 30Z|M29 21Q36 16 39 9Q39 16 31 23Z')+
+        hat(17,11,-16)
+      break
+    case 'bC': // Catch on the upright blade
+      mark=red('M32 17L36 8 36 15 44 13 38 18 45 21 36 20 38 27 33 22Z|M40 11L43 8 41 13Z|M40 25L44 27 43 25Z')+
+        paint('M14 18L20 19 23 23 29 21 30 25 23 28 20 26 19 28 11 26Z|M14 19L7 22 5 19 6 25 14 23Z|M11 27L20 29 28 27 31 37 35 39 28 40 25 33 18 36 19 32 13 38 7 37 10 34 6 35Z|M27 32L28 21 25 20 25 18 33 19 33 21 30 21 30 32Z|M28 19Q29 9 33 4L31 19Z')+
+        hat(17,14,9)
+      break
+    case 'bX': // Three lines of attack
+      mark=red('M29 19Q33 12 39 9L32 19Z|M29 27L39 36Q32 34 29 27Z|M43 19L46 22 43 25Z')+
+        paint('M15 15L21 15 22 20 27 21 27 25 21 24 14 24 12 20Z|M15 18L9 23 14 25 16 22 14 21 17 19Z|M13 25L22 25 29 32 30 39 34 41 27 41 23 35 19 33 19 29 15 36 12 36 11 40 8 38 10 35 7 35Z|M20 22L27 22 27 19 29 19 29 27 27 27 27 24 20 24Z|M28 22L42 21Q39 24 28 24.5Z')+
+        hat(18,10,0)
+      break
+    case 'bF': // Withdraw a feigned cut
+      mark=red('M24 5C43 5 46 25 33 27L36 31 27 26 36 19 34 24C42 19 36 9 24 5Z|M35 6Q43 10 44 18L41 12Z')+
+        paint('M18 17L24 16 28 22 23 26 17 25 14 21 15 17 18 19 21 22Z|M18 20L13 18 11 21 6 22 10 24 15 23Z|M16 26L23 27 30 30 28 36 32 39 26 39 25 34 20 33 20 30 16 41 10 39 13 37 10 35Z|M23 25L13 15 15 13 14 12 8 17 10 18 11 17 21 27Z|M11 17Q8 14 6 9L14 15Z')+
+        hat(22,12,4)
+      break
+    case 'cQ': // Three quick strokes
+      mark=red('M18 8Q28 9 31 20Q25 13 18 8Z|M23 5Q35 6 39 23Q33 11 26 9L29 9Z|M33 6Q43 10 45 23Q39 11 33 6Z')+
+        paint('M13 19L19 19 23 23 28 21 30 25 23 28 20 26 18 29 10 27Z|M14 21L7 19 4 22 9 22 12 25Z|M10 28L18 30 28 28 31 37 36 39 29 40 25 34 18 36 20 32 12 38 5 36 9 33 6 33Z|M23 27L30 21 28 19 30 18 35 23 33 24 32 23 25 29Z|M30 21L41 12Q38 18 32 23Z')+
+        hat(15,14,3)
+      break
+    case 'cE': // Rising blow
+      mark=red('M20 43Q38 34 37 15L33 18 38 8 44 18 40 16Q43 36 20 43Z|M31 41Q42 35 44 23Q44 34 31 41Z')+
+        paint('M14 20L20 18 25 16 28 11 31 14 28 21 21 24 22 27 14 29Z|M16 22L10 25 4 23 8 28 15 26Z|M14 30L22 28 29 23 33 30 30 34 27 29 23 34 19 34 20 32 15 40 9 37 12 36Z|M32 20L27 11 24 13 23 11 30 7 31 9 29 10 34 19Z|M27 11L21 3Q27 5 29 10Z')+
+        hat(16,14,-16)
+      break
+    case 'cR': // Sidestep around guard
+      mark=red('M9 10C-2 23 18 28 38 29L35 25 45 30 35 35 38 32C10 33-5 20 9 10Z|M4 26Q8 33 22 35Q8 35 4 26Z')+
+        paint('M19 18L25 17 30 19 33 17 36 20 30 24 24 22 20 28 12 26Z|M19 19L11 21 8 19 10 24 17 23Z|M12 27L20 29 27 26 32 37 36 39 29 41 24 33 18 35 20 32 15 40 9 39 12 37 9 35Z|M27 23L34 16 32 14 34 13 39 18 37 19 36 18 29 25Z|M34 16L39 8Q40 13 36 18Z')+
+        hat(23,13,13)
+      break
+    case 'cZ': // Sprint
+      mark=red('M3 21L22 19 18 22Z|M1 26L18 24 14 27Z|M5 31L13 29 11 31Z|M33 25L44 23 40 26Z')+
+        paint('M24 19L30 20 35 22 40 18 43 19 37 26 29 25 23 29 16 26Z|M26 19L20 17 14 21 16 23 21 21 23 24Z|M15 27L23 30 31 28 35 36 39 37 33 40 28 34 21 36 22 33 15 35 6 34 10 32 8 31Z|M19 24L12 18 10 20 9 19 13 14 15 15 14 17 21 22Z|M13 18L5 12Q10 12 15 16Z')+
+        hat(29,15,17)
+      break
+    case 'cC': // Brace
+      mark=red('M21 4Q40 5 43 23Q41 38 24 44Q36 36 38 23Q37 11 21 4Z|M33 7L42 13 45 20Q41 12 33 7Z|M40 33L44 25 43 31Z')+
+        paint('M14 20L21 21 25 18 28 20 24 26 21 28 12 26Z|M15 20L8 22 6 19 6 25 14 24Z|M12 27L21 29 26 27 29 35 33 38 26 39 23 34 18 36 19 32 13 39 7 37 10 34 6 34Z|M18 28L27 17 24 15 26 13 32 19 31 21 29 19 20 30Z|M28 18L33 9Q34 14 30 19Z|M18 22L25 20 29 24 26 27Z')+
+        hat(17,16,10)
+      break
+    case 'cX': // Spinning cut
+      mark=red('M7 17Q10 10 17 11L13 13 16 13Z|M30 11Q39 12 42 18L32 14 35 14Z')+
+        paint('M20 18L27 17 34 20 39 19 37 23 32 24 27 22 26 27 18 25Z|M21 18L13 21 10 19 9 23 14 25 20 23Z|M18 26L27 28 34 35 38 36 36 39 26 37 22 32 23 38 19 42 13 40 16 38 14 36 10 36Z|M17 24L10 20 12 18 10 17 7 23 9 24 10 22 16 26Z|M10 20L3 15Q4 19 9 22Z')+
+        hat(23,13,-4)+red('M8 22C-1 35 45 25 42 20L40 18C58 29-8 39 8 22Z|M8 31Q25 35 44 26Q29 36 8 31Z')
+      break
+    case 'cF': // Overhead finisher
+      mark=red('M27 4Q43 10 39 30L37 22 36 27Q36 12 27 4Z|M37 33L30 28 35 29 32 19 38 28 44 24 40 31 44 33 39 34 40 39Z')+
+        paint('M16 20L21 21 24 18 23 12 27 11 30 20 23 26 22 29 14 27Z|M18 23L12 20 9 22 6 21 9 26 16 24Z|M14 28L22 30 30 27 32 37 36 39 29 41 26 34 20 36 20 32 15 39 8 38 12 35 9 35Z|M31 10L21 8 22 5 20 5 18 12 20 12 21 11 31 13Z|M20 9L9 9Q14 5 21 6Z')+
+        hat(15,16,7)
+      break
+    default:return ''
+  }
+  return '<svg class="inkMove" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 48 48">'+mark+'</svg>'
+}
 const {FIGHTERS,teamsFor,localDuel,readCheckpoint,bladeReach}=modules["simulation.js"];
 const {SCHOOLS}=modules["techniques.js"];
 const {schoolIcon,personalIcon}=modules["symbols.js"];
@@ -57276,7 +57761,7 @@ const {roleTitle}=modules["arts.js"];
 const {ARENAS}=modules["terrain.js"];
 const {STEEL}=modules["brawl.js"];
 
-const combatTypes={blade:'Фехтование',classic:'Классика'}
+const formatTitles={duel:'Дуэль с ИИ',versus:'Вдвоём',hardcore:'Серия из 11'}
 const bladeMoves={
   Q:['Рубка','Быстрый прямой удар. Цель зависит от стойки.','M4 3l7 3 14 17-2 2L6 10ZM17 26l10-10M24 24l5 5M15 4q12 2 14 13'],
   E:['Обратный','Удар с другой стороны. Широкая дуга ловит шаг вбок.','M28 3l-7 3L7 23l2 2 17-15ZM15 26 5 16M8 24l-5 5M17 4Q5 6 3 17'],
@@ -57290,10 +57775,10 @@ const bladeLessons=[
   ['Работа ног','Следи за дистанцией. Двигайся вбок против выпада. Перепрыгни низкий удар или отступи за пределы досягаемости.'],
   ['Ранения','Касание руки на предельной дистанции замедляет удары. Ранение ноги мешает бежать и прыгать. Чистое попадание в голову или корпус завершает поединок.'],
   ['Звон стали','Встречные удары на одной высоте сталкиваются. Два быстрых удара по блоку пробивают защиту. После отбива сразу контратакуй.'],
-  ['Хардкор','Победи 11 бойцов подряд. После победы ранения проходят, а следующий противник сразу прыгает на дальний край арены.']
+  ['Серия из 11','Победи 11 бойцов подряд. После победы ранения проходят, а следующий противник сразу прыгает на дальний край арены.']
 ]
 
-const formats={duel:'Против ИИ',campaign:'Кампания',hardcore:'Хардкор',versus:'Вдвоём',relay:'Эстафета 2×2',trial:'Путь меча'}
+const formats={duel:'Против ИИ',campaign:'Кампания',hardcore:'Хардкор',fencing:'Фехтование',versus:'Вдвоём',relay:'Эстафета 2×2',trial:'Путь меча'}
 const slots=['hero','mate','rival','other']
 const ids=Object.keys(FIGHTERS)
 const stats=[['speed','Бег'],['force','Сила'],['range','Выстрел'],['leap','Прыжок']]
@@ -57324,6 +57809,7 @@ function swapFighter(draft,key,id){
 class Roster {
   constructor(ui,icon,titles){
     this.ui=ui
+    this.icon=icon
     const box=this.box=document.createElement('dialog')
     box.id='roster'
     box.setAttribute('aria-labelledby','selectTitle')
@@ -57334,6 +57820,7 @@ class Roster {
       <div id="variants" role="group" aria-label="Режим боя">${Object.entries(modes).map(([id,v])=>'<button data-mode="'+id+'">'+v+'</button>').join('')}</div>
       <button class="dismiss" aria-label="Отменить выбор">×</button>
     </div>
+    <div id="fenceChoices" role="group" aria-label="Вариант фехтования" hidden>${Object.entries(formatTitles).map(([v,n])=>'<button data-fence="'+v+'">'+n+'</button>').join('')}</div>
     <div id="slots" role="group" aria-label="Кого выбрать">
       ${slots.map(key=>'<button data-slot="'+key+'"><i class="portrait"></i><span><small></small><b></b></span></button>').join('')}
       <div id="hardRule" hidden><b>1 HP</b><span>11 соперников подряд<small>Одна арена. Без возрождений.</small></span></div>
@@ -57349,7 +57836,6 @@ class Roster {
       </div>
     </div>
     <div id="draftRules">
-      <select aria-label="Стиль боя" data-field="combat">${selectOptions(combatTypes)}</select>
       <select aria-label="Выбрать арену" data-field="stage">${selectOptions(Object.fromEntries(ARENAS.map(a=>[a.id,a.title])))}</select>
       <select aria-label="Противник в эстафете" data-field="opponent">${selectOptions({cpu:'Против ИИ',local:'Вдвоём'})}</select>
       <select aria-label="Сложность ИИ" data-field="difficulty">${selectOptions(titles)}</select>
@@ -57360,33 +57846,33 @@ class Roster {
     const details=this.details=document.createElement('dialog')
     details.id='artInfo'
     details.setAttribute('aria-labelledby','artName')
-    details.innerHTML='<small></small><h3 id="artName"></h3><section id="basics"></section><div class="art-X"><b></b><p></p></div><div class="art-F"><b></b><p></p></div><button class="action">К выбору бойца</button>'
+    details.innerHTML='<small></small><h3 id="artName"></h3><section class="descriptions"><section id="basics"></section><div class="art-X"><b></b><p></p></div><div class="art-F"><b></b><p></p></div></section><button class="action">К выбору бойца</button>'
     ui.root.append(details)
     details.querySelector('button').onclick=()=>details.close()
     details.onkeydown=e=>e.stopPropagation()
     box.querySelector('#specials').onclick=()=>{
       const f=FIGHTERS[this.temp[this.slot]]
       details.style.setProperty('--accent',f.accent)
-      if(this.temp.combat==='blade'){
+      if(this.temp.type==='fencing'){
         nameBy(details,'small','Фехтование · '+STEEL[f.id].weapon)
         nameBy(details,'h3',f.name+' · '+f.title)
-        details.querySelector('#basics').innerHTML=['X','Q','E','R','C','F','Z'].map(k=>'<div><b>'+k+'   '+bladeMoves[k][0]+'</b><p>'+bladeMoves[k][1]+'</p></div>').join('')
+          details.querySelector('#basics').innerHTML=['X','Q','E','R','C','F','Z'].map(k=>'<div>'+inkMove(k,true)+'<b>'+k+'   '+bladeMoves[k][0]+'</b><p>'+bladeMoves[k][1]+'</p></div>').join('')
         for(const [key,[title,text]] of [['X',bladeLessons[1]],['F',bladeLessons[2]]]){
           nameBy(details,'.art-'+key+' b',title)
           nameBy(details,'.art-'+key+' p',text)
         }
-        details.showModal();details.scrollTop=0;return
+        details.showModal();details.querySelector('.descriptions').scrollTop=0;return
       }
       nameBy(details,'small',roleTitle(f))
       nameBy(details,'h3',f.name+' · '+f.title)
-      details.querySelector('#basics').innerHTML=Object.entries(SCHOOLS[f.id]).map(([k,t])=>'<div><b style="color:#'+t.color.toString(16).padStart(6,'0')+'">'+k+'   '+t.name+'   ·   вблизи '+t.close.toLowerCase()+'</b><p>'+t.note+'</p></div>').join('')
-      details.scrollTop=0
+      details.querySelector('#basics').innerHTML=Object.entries(SCHOOLS[f.id]).map(([k,t])=>'<div><svg class="magicGlyph" viewBox="0 0 32 32" aria-hidden="true"><path d="'+schoolIcon(t,k)+'"/></svg><b>'+k+'   '+t.name+'   ·   вблизи '+t.close.toLowerCase()+'</b><p>'+t.note+'</p></div>').join('')
+      details.querySelector('.descriptions').scrollTop=0
       nameBy(details,'.art-X b','X   '+f.x+'   ·   23 энергии')
       nameBy(details,'.art-X p','Рассеивает снаряды рядом с бойцом. '+f.pulse)
       nameBy(details,'.art-F b','F   '+f.f+'   ·   60 энергии')
       nameBy(details,'.art-F p',f.special)
       details.showModal()
-      details.scrollTop=0
+      details.querySelector('.descriptions').scrollTop=0
     }
     const $=this.$=sel=>box.querySelector(sel)
     this.faces=[...box.querySelectorAll('#faces button')]
@@ -57403,6 +57889,11 @@ class Roster {
     this.modes=[...box.querySelectorAll('#variants button')]
     for(const el of this.modes)el.onclick=()=>{
       this.temp.type=el.dataset.mode
+      this.show()
+    }
+    this.fenceChoices=[...box.querySelectorAll('[data-fence]')]
+    for(const el of this.fenceChoices)el.onclick=()=>{
+      this.temp.fencingType=el.dataset.fence
       this.show()
     }
     this.fields=[...box.querySelectorAll('[data-field]')]
@@ -57449,6 +57940,7 @@ class Roster {
   select(id){swapFighter(this.temp,this.slot,id);this.show()}
   finish(play){
     const t=this.temp,ui=this.ui,type=t.type
+    t.combat='classic'
     if(type==='practice')t.type=ui.config.type
     const stage=t.stage!==ui.config.stage
     Object.assign(ui.config,t)
@@ -57460,10 +57952,13 @@ class Roster {
     else ui.$('#start').focus({preventScroll:true})
   }
   show(){
-    const t=this.temp,$=this.$,relay=t.type==='relay',trial=t.type==='trial',practice=t.type==='practice',local=localDuel(t)
-    const hard=t.type==='hardcore',road=t.type==='campaign',saved=road?readCheckpoint(t):0
-    const blade=t.combat==='blade'
+    const t=this.temp,$=this.$,relay=t.type==='relay',trial=t.type==='trial',practice=t.type==='practice'
+    const blade=t.type==='fencing',local=localDuel(t)||blade&&t.fencingType==='versus'
+    const hard=t.type==='hardcore'||blade&&t.fencingType==='hardcore',road=t.type==='campaign',saved=road?readCheckpoint(t):0
     this.box.classList.toggle('bladeDraft',blade)
+    $('#fenceChoices').hidden=!blade
+    for(const el of this.fenceChoices)setPressed(el,el.dataset.fence===t.fencingType)
+    nameBy(this.box,'#selectTitle',blade?'Фехтование · выбор бойца':'Выбор бойца')
     if(hard){
       nameBy(this.box,'#hardRule b',blade?'11':'1 HP')
       $('#hardRule span').innerHTML=blade?'соперников подряд<small>Оружие и стойки · без магии</small>':'11 соперников подряд<small>Одна арена. Без возрождений.</small>'
@@ -57510,10 +58005,11 @@ class Roster {
       if(blade){
         node.title=k+' · '+bladeMoves[k][0]
         node.style.color='QER'.includes(k)?'#ffcf94':p.accent
-        node.querySelector('path').setAttribute('d',bladeMoves[k][2])
+        node.querySelector('svg').outerHTML=inkMove(k,true)
         continue
       }
       node.title=k+' · '+(tech?.name||(k==='X'?p.x:p.f))
+      node.querySelector('svg').outerHTML=this.icon(k)
       node.style.color=tech?'#'+tech.color.toString(16).padStart(6,'0'):p.accent
       node.querySelector('path').setAttribute('d',tech?schoolIcon(tech,k):personalIcon(p.id,k==='X'))
     }
@@ -57532,20 +58028,12 @@ class Roster {
     nameBy(this.box,'#readyLine p',trial?'Три дуэли. У обоих 240 HP. После победы выбери дистанцию.':relay?'По два бойца в команде. Победитель сохраняет здоровье.':practice?(p.role==='melee'?'Начни с рывка к цели. Попробуй серию Q → Q → E.':'Нажми Q три раза для сильного выстрела.'):local?'Вдвоём за одной клавиатурой. Игрок 2 двигается стрелками.':'У обоих 240 HP и 100 энергии. Сложность меняет только тактику ИИ.')
     if(hard)nameBy(this.box,'#readyLine p',blade?'Ранения рук и ног ослабляют бойца. Удар в голову или корпус решает бой. Правила — в меню «?».':'Первое попадание с уроном убивает. Выживи во всех 11 боях.')
     if(road)nameBy(this.box,'#readyLine p',saved?'Пройдено боёв — '+saved+' из 5. Продолжи от последних ворот.':'Пройди кедровый лес и мост. Победи хранителя храма. После боя здоровье восстановится.')
-    if(blade&&!hard){
-      const tip=road?saved?'Пройдено боёв — '+saved+' из 5. Продолжи от последних ворот.':'Пять поединков до храма. За воротами ранения проходят.':
-        trial?'Три дуэли. Выбери дистанцию перед следующим боем.':
-        relay?'По два бойца в команде. Победитель продолжит бой с новым противником.':
-        practice?'Начни с уроков фехтования или выбери спарринг. После решающего удара бойцы возвращаются на исходные позиции.':
-        local?'Игрок 2 двигается стрелками. U I O — удары, L — стойка, K — защита, M — финт.':
-        'X меняет стойку. Q и E наносят удары, R — выпад. Чистый удар в голову или корпус решает бой.'
-      nameBy(this.box,'#readyLine p',tip)
-    }
-    nameBy(this.box,'#enterRing span',road?saved?'Продолжить':'В путь':trial?'В путь':practice?'Начать':'В бой')
+    if(blade)nameBy(this.box,'#readyLine p',local?'Игрок 2 двигается стрелками. U I O — удары, L — стойка, K — защита, M — финт.':hard?'Выиграй 11 боёв подряд без пауз. После каждой победы ранения проходят.':'X меняет стойку. Q и E наносят удары, R — выпад. Чистый удар в голову или корпус решает бой.')
+    nameBy(this.box,'#enterRing span',blade&&hard?'Начать серию':road?saved?'Продолжить':'В путь':trial?'В путь':practice?'Начать':'В бой')
   }
 }
 
-return {formats,drafted,swapFighter,Roster,combatTypes,bladeMoves,bladeLessons}
+return {formats,formatTitles,drafted,swapFighter,Roster,bladeMoves,bladeLessons,inkMove}
 })();
 
 // ── challenge.js
@@ -57595,7 +58083,7 @@ function readChallenge(input){
 function inviteFor(options,score=null){
   const {hero,stage,difficulty,wins,duration}=options
   const rival=options.rival==='auto'?(hero==='kael'?'reigar':'kael'):options.rival
-  const prefix=options.combat==='classic'?'SA2-C':'SA2-B'
+  const prefix=options.combat==='blade'?'SA2-B':'SA2-C'
   let code=prefix+keyFor(fighter,hero)+keyFor(fighter,rival)+keyFor(arenas,stage)+keyFor(levels,difficulty)+wins+keyFor(clocks,duration)
   if(score)code+='-'+score.against+'-'+score.time.toString(36).toUpperCase()
   return readChallenge(code)
@@ -57648,7 +58136,8 @@ const {personalIcon,schoolIcon}=modules["symbols.js"];
 const {CUTS,STEEL}=modules["brawl.js"];
 const {SCHOOLS,titleFor}=modules["techniques.js"];
 const {roleTitle,atRange}=modules["arts.js"];
-const {Roster,formats,swapFighter,combatTypes,bladeMoves,bladeLessons}=modules["roster.js"];
+const {Roster,formats,swapFighter,bladeMoves,bladeLessons}=modules["roster.js"];
+const {formatTitles,inkMove}=modules["roster.js"];
 const {LESSONS,lessonsFor}=modules["lessons.js"];
 const {challengeSummary,goalSummary}=modules["challenge.js"];
 const touchDevice=matchMedia('(pointer:coarse),(any-pointer:coarse),(max-width:560px)')
@@ -57702,7 +58191,8 @@ const spells=SKILLS.map(k=>'<button class="skill" data-key="'+k.key+'" style="--
   '<div class="hint">'+k.description+'</div></button>').join('')
 const descriptions=()=>[
   ['Кампания','Иди вперёд по дороге до противника. Выиграй бой, чтобы открыть ворота и восстановить здоровье. Прогресс хранится отдельно для каждого героя и уровня сложности. В храме уклоняйся от трёх ударов хранителя.'],
-  ['Хардкор','Победи 11 бойцов подряд. В «Фехтовании» важны стойки и ранения, в «Классике» есть магия и 1 HP. После нокаута продолжай двигаться — следующий соперник сразу запрыгнет на дальний край арены.'],
+  ['Хардкор','У всех 1 HP. Победи 11 бойцов подряд. После нокаута продолжай двигаться — следующий соперник сразу запрыгнет на дальний край арены.'],
+  ['Фехтование','Дуэль с ИИ, вдвоём или серия из 11 соперников без магии. X меняет стойку, Q и E наносят удары, R — выпад, C — блок и отбив, F — финт.'],
   ['Вдали', 'Q → Q → Q усиливает личную атаку бойца. Между нажатиями оставляй меньше 0,43 с. То же работает с E и R. Можно и зажать одну кнопку. Смешай Q, E и R для слияния.'],
   ['Сложность', 'В дуэли оба начинают с 240 HP. Правила затрат, заряда, урона и восстановления одинаковы. Сложный ИИ запоминает приёмы и лучше выбирает момент для защиты.'],
   ['Классы','Маги стреляют дальше и сильнее, но уступают в ближнем бою. Универсалы уверенно сражаются на средней дистанции. У бойцов ближнего боя сильнее удары и длиннее рывок Shift к цели. Снаряды и приём F ограничены радиусом.'],
@@ -57747,10 +58237,9 @@ function showFencingGuide(ui,f){
   ui.$('#personal').innerHTML='<p><strong>'+f.name+' · '+STEEL[f.id].weapon+' · Фехтование</strong></p>'+
     keys.map(k=>'<p><strong>'+displayKey(k)+' · '+bladeMoves[k][0]+'</strong> '+bladeMoves[k][1]+'</p>').join('')
   const extra=[
-    ['Кампания','Иди по дороге и открывай ворота победами. Точки сохранения зависят от героя, стиля боя и сложности. В конце ждёт хранитель храма.'],
-    ['Уроки','В тренировке есть 10 упражнений. Следи за подсвеченной кнопкой. Сброс вернёт тебя на исходную позицию.'],
+    ['Оружие','Обратный удар E клинком по корпусу может отсечь руку, а удар сверху — голову. Нажми R для прямого выпада.'],
     ['Второй игрок','Стрелки для движения, U и I для ударов, O для выпада, J для шага, K для блока, L для стойки, M для финта. Правый Shift — прыжок.'],
-    ['Классика','Чтобы вернуть магию, смени стиль боя при выборе бойца.']
+    ['Магия','В других режимах у каждого бойца есть магия и родное оружие.']
   ]
   ui.$('#tips').innerHTML='<div id="combos">'+[...bladeLessons,...extra].map(([title,text])=>'<p><strong>'+title+'</strong> '+text+'</p>').join('')+'</div>'
 }
@@ -57804,8 +58293,7 @@ class GameUI {
       </header>
       <section id="intro">
         <div class="eyebrow"><em></em> Турнир кланов</div>
-        <h1>SAMURAI<span>ARENA</span><i aria-hidden="true"></i></h1>
-        <div class="subtitle">Арена самураев</div>
+        <h1>Арена <span>самураев</span><i aria-hidden="true"></i></h1>
         <div class="options">
           <button id="format" aria-label="Режим дуэли"><span></span>${icon('detail')}</button>
           <button id="level" aria-label="Сложность соперника"><span></span>${icon('detail')}</button>
@@ -57814,6 +58302,7 @@ class GameUI {
         <div id="routes">
           <button id="campaign" title="Пройди через лес и мост к храму">${icon('torii')}<span>Кампания</span></button>
           <button id="hardcore" title="Одна жизнь. Победи всех 11 соперников подряд.">${icon('crossed')}<span>Хардкор</span> <small></small></button>
+          <button id="fencing" title="Стойки, парирование и ранения">${icon('Q')}<span>Фехтование</span><small>Без магии</small></button>
         </div>
         <div id="warmup"><button id="practice">${icon('star')} Тренировка</button><button id="learn" title="Открыть первый урок (V)">Уроки ${icon('detail')}</button><button id="friend" title="Вызов другу или игра по коду">${icon('link')} Вызов</button></div>
       </section>
@@ -57881,7 +58370,7 @@ class GameUI {
           <div id="rulesList">
             ${rulesRow('Управление','ruleControls',{auto:'Авто',touch:'Сенсорное',keyboard:'Клавиатура'})}
             ${rulesRow('Режим','ruleType',formats)}
-            ${rulesRow('Стиль боя','ruleCombat',combatTypes)}
+            ${rulesRow('Фехтование','ruleFencingType',formatTitles)}
             ${rulesRow('Арена','ruleStage',Object.fromEntries(ARENAS.map(a=>[a.id,a.title])))}
             ${rulesRow('Твой боец','ruleHero',Object.fromEntries(Object.values(FIGHTERS).map(f=>[f.id,f.name])))}
             ${rulesRow('Соперник','ruleRival',{auto:'Авто',...Object.fromEntries(Object.values(FIGHTERS).map(f=>[f.id,f.name]))})}
@@ -57893,7 +58382,7 @@ class GameUI {
           <button class="action" id="apply">Готово ${icon('next')}</button>
         </aside>
       </div>
-      <div id="loading">${icon('rune')}<strong>SAMURAI ARENA</strong><div><i></i></div><small>Загрузка арены</small></div>`
+      <div id="loading">${icon('rune')}<strong>Арена самураев</strong><div><i></i></div><small>Загрузка арены</small></div>`
     document.body.append(root)
     document.querySelector('#opening')?.remove()
     const $=this.$=sel=>root.querySelector(sel)
@@ -57921,7 +58410,7 @@ class GameUI {
       actions.onConfig(key,value)
     }
     const cycle=(key,values,step=1)=>change(key,values[(values.indexOf(config[key])+step+values.length)%values.length])
-    for(const id of ['Hero','Rival','Stage','Type','Combat','Wins','Duration','Difficulty','Controls']){
+    for(const id of ['Hero','Rival','Stage','Type','FencingType','Wins','Duration','Difficulty','Controls']){
       const k=id[0].toLowerCase()+id.slice(1)
       $('#rule'+id).onchange=e=>change(k,['wins','duration'].includes(k)?Number(e.target.value):e.target.value)
     }
@@ -57930,6 +58419,7 @@ class GameUI {
     const hero=step=>cycle('hero',Object.keys(FIGHTERS),step)
     const events={
       campaign:()=>this.roster.open(config.type==='campaign'?'duel':'campaign'),
+      fencing:()=>this.roster.open(config.type==='fencing'?'duel':'fencing'),
       hardcore:()=>this.roster.open(config.type==='hardcore'?'duel':'hardcore'),
       prev:()=>hero(-1),next:()=>hero(1),level:()=>cycle('difficulty',Object.keys(titles)),format:()=>cycle('type',Object.keys(formats)),
       stage:()=>cycle('stage',ARENAS.map(a=>a.id)),choose:()=>this.roster.open(),start:()=>this.roster.open(),practice:()=>this.roster.open('practice'),learn:()=>actions.onStart('practice',null,0),
@@ -57963,27 +58453,30 @@ class GameUI {
   }
   showSettings(){
     this.inputStyle()
-    const $=this.$,c=this.config,v=localDuel(c),relay=c.type==='relay',p=FIGHTERS[c.hero],a=ARENAS.find(o=>o.id===c.stage)
+    const $=this.$,c=this.config,v=localDuel(c)||c.type==='fencing'&&c.fencingType==='versus',relay=c.type==='relay',p=FIGHTERS[c.hero],a=ARENAS.find(o=>o.id===c.stage)
     set($('#stage b'),a.title)
     const path=c.type==='trial',hard=c.type==='hardcore',road=c.type==='campaign'
-    const blade=c.combat==='blade'
+    const blade=c.type==='fencing',series=blade&&c.fencingType==='hardcore'
     set($('#campaign span'),road?'Дуэль':'Кампания')
     set($('#hardcore span'),hard?'Дуэль':'Хардкор')
+    set($('#fencing span'),blade?'Обычная дуэль':'Фехтование')
+    set($('#fencing small'),blade?'С магией':'Без магии')
+    $('#fencing').title=blade?'Дуэль с ИИ и магией':'Стойки, парирование и ранения'
     $('#campaign').title=road?'Дуэль против ИИ':'Пройти через лес и мост к храму'
     $('#hardcore').title=hard?'Дуэль против ИИ':'Одна жизнь. Победи всех 11 соперников подряд.'
     $('#hardcore small').hidden=hard||c.combat!=='classic'
     set($('#hardcore small'),'1 HP')
-    if(!hard)$('#hardcore').title='11 соперников подряд · '+combatTypes[c.combat]
+    if(!hard)$('#hardcore').title='11 соперников подряд · 1 HP'
     $('#routes').classList.toggle('ordinary',hard)
     if(road)set($('#stage b'),'Дорога к храму')
     $('#stage').disabled=road
     set($('#format span'),formats[c.type])
-    set($('#start span'),road?(readCheckpoint(c)?'Продолжить путь':'Начать поход'):hard?blade?'Начать забег':'Начать забег · 1 HP':path?'Начать путь':relay?'Собрать команды':'Начать дуэль')
-    for(const id of ['Hero','Rival','Stage','Type','Combat','Wins','Duration','Difficulty','Controls']){
+    set($('#start span'),road?(readCheckpoint(c)?'Продолжить путь':'Начать поход'):blade?series?'Начать серию':v?'Играть вдвоём':'Начать дуэль':hard?'Начать забег · 1 HP':path?'Начать путь':relay?'Собрать команды':'Начать дуэль')
+    for(const id of ['Hero','Rival','Stage','Type','FencingType','Wins','Duration','Difficulty','Controls']){
       const key=id[0].toLowerCase()+id.slice(1)
       const el=$('#rule'+id)
       el.value=String(c[key])
-      el.closest('label').hidden=(path||hard||road)&&['Rival','Wins','Duration'].includes(id)||v&&id==='Difficulty'||relay&&id==='Wins'||road&&id==='Stage'
+      el.closest('label').hidden=id==='FencingType'&&!blade||(path||hard||road||series)&&['Rival','Wins','Duration'].includes(id)||v&&id==='Difficulty'||relay&&id==='Wins'||road&&id==='Stage'
     }
     for(const op of $('#ruleRival').options)op.disabled=op.value===c.hero
     set($('#characterInfo'),p.name+' · '+roleTitle(p)+'. '+p.style+'.')
@@ -57991,7 +58484,7 @@ class GameUI {
     if(hard)set($('#modetext'),'У всех 1 HP. Победи 11 соперников подряд. Без таймера и возрождений. Разрушенные укрытия не восстанавливаются.')
     if(blade){
       set($('#characterInfo'),p.name+' · '+STEEL[p.id].weapon+' · Без магии')
-      set($('#modetext'),(hard?'11 соперников подряд. ':path?'Три дуэли на разных аренах. ':relay?'Два бойца в команде. ':v?'Игрок 2 использует стрелки и U I O J K L M. ':'')+'Ранения руки и ноги ослабляют бойца до конца поединка. Чистый удар в голову или корпус решает бой.')
+      set($('#modetext'),(series?'11 соперников подряд. ':v?'Игрок 2 использует стрелки и U I O J K L M. ':'')+'Ранения руки и ноги ослабляют бойца до конца поединка. Чистый удар в голову или корпус решает бой.')
     }
     if(road)set($('#modetext'),'Иди через Кедровый тракт и Мост духов к Храму рассвета. У каждых ворот игра запоминает пройденные бои.')
     set($('#level span'),titles[c.difficulty]+' ИИ')
@@ -58015,7 +58508,7 @@ class GameUI {
     pressed($('#audio'),c.sound)
     pressed($('#music'),c.music)
     this.root.style.setProperty('--hero',p.accent)
-    set($('.tipfoot'),road?'Три локации · пять боёв':hard?(blade?'Фехтование':'1 HP')+' · 11 соперников подряд':relay?'Два бойца в команде':v?'Игрок 2 · стрелки и правый Shift':path?'Три дуэли · выбор дистанции':['','До одной победы','До двух побед','До трёх побед'][c.wins])
+    set($('.tipfoot'),blade?formatTitles[c.fencingType]+' · без магии':road?'Три локации · пять боёв':hard?(blade?'Фехтование':'1 HP')+' · 11 соперников подряд':relay?'Два бойца в команде':v?'Игрок 2 · стрелки и правый Shift':path?'Три дуэли · выбор дистанции':['','До одной победы','До двух побед','До трёх побед'][c.wins])
   }
   get setupOpen(){return !this.$('#setup').hidden}
   setup(open){
@@ -58029,7 +58522,7 @@ class GameUI {
     if(open){
       const f=this.root.dataset.mode==='menu'?FIGHTERS[this.config.hero]:this.current||FIGHTERS[this.config.hero]
       this.$('#personal').innerHTML='<p><strong>'+f.name+' · '+roleTitle(f)+'</strong></p>'+schoolGuide(f)+'<p><strong>X · '+f.x+'</strong> '+f.pulse+'</p><p><strong>F · '+f.f+'</strong> '+f.special+'</p>'
-      if(this.root.dataset.mode==='menu'?this.config.combat==='blade':this.fencing)showFencingGuide(this,f)
+      if(this.root.dataset.mode==='menu'?this.config.type==='fencing':this.fencing)showFencingGuide(this,f)
       else this.$('#tips').innerHTML='<p>Оба бойца всегда в кадре. '+inputInfo()+'</p>'+help()
       this.restore=this.root.dataset.mode==='playing'||this.root.dataset.mode==='round'
       if(this.restore)this.actions.onPause()
@@ -58076,7 +58569,7 @@ class GameUI {
         set($('#stats'),s.practice?'Тренировка · '+stamp(s.totalTime):'Время '+stamp(s.totalTime)+'   ·   Попадания '+s.hits+'   ·   Серия '+s.longest)
         if(local&&!s.practice)set($('#stats'),'P1 / P2   ·   Попадания '+s.hits+' / '+s.rivalHits+'   ·   Серии '+s.longest+' / '+s.rivalLongest)
         $('#replay').hidden=paused||s.practice
-        $('#sendDuel').hidden=paused||s.options.type!=='duel'
+        $('#sendDuel').hidden=paused||blade||s.options.type!=='duel'
         const target=$('#versusGoal')
         target.hidden=!s.options.challenge||s.options.type!=='duel'
         if(!target.hidden)set(target,paused?'Цель · '+goalSummary(s.options.challenge):challengeSummary(s))
@@ -58107,8 +58600,8 @@ class GameUI {
         }
         if(hard){
           const lost=!paused&&mode==='defeat'
-          set($('#caption'),(blade?'Фехтование':'Хардкор')+'  ·  '+titles[s.options.difficulty]+' ИИ')
-          set($('#end h2'),paused?'Пауза':lost?'Поражение':'Хардкор пройден')
+          set($('#caption'),(blade?'Фехтование · серия':'Хардкор')+'  ·  '+titles[s.options.difficulty]+' ИИ')
+          set($('#end h2'),paused?'Пауза':lost?'Поражение':blade?'Серия пройдена':'Хардкор пройден')
           const result=lost?(!e.hp?'Двойной нокаут':'Соперник — '+e.spec.name):'Время в бою '+stamp(s.totalTime)
           set($('#stats'),'Побеждено '+s.wins[0]+' из '+s.target+'   ·   '+result)
         }
@@ -58131,10 +58624,10 @@ class GameUI {
       for(const {skill,el} of this.controls){
         const cut=CUTS[skill.key]
         if(blade||'ZC'.includes(skill.key)){
-          const [name,desc,path]=blade?bladeMoves[skill.key]:[skill.name,skill.description]
+          const [name,desc]=blade?bladeMoves[skill.key]:[skill.name,skill.description]
           el.setAttribute('aria-label',displayKey(skill.key)+' · '+name+' · '+desc)
           set(el.querySelector('.hint'),desc)
-          if(path)el.querySelector('.symbol svg path').setAttribute('d',path)
+          el.querySelector('.symbol svg').outerHTML=inkMove(skill.key,blade)
           el.style.setProperty('--element',blade&&'QER'.includes(skill.key)?'#ffda99':hex(skill.color))
           continue
         }
@@ -58144,7 +58637,7 @@ class GameUI {
           el.setAttribute('aria-label',skill.key+' · '+hand.label+' · '+hand.description)
           set(el.querySelector('.hint'),hand.description)
           el.style.setProperty('--element','#ffd395')
-          el.querySelector('.symbol svg path').setAttribute('d',hand.icon)
+          el.querySelector('.symbol svg').outerHTML=inkMove(skill.key,false)
           continue
         }
         const tech=SCHOOLS[p.id][skill.key]
@@ -58153,6 +58646,7 @@ class GameUI {
           el.setAttribute('aria-label',skill.key+' · '+tech.name+' · '+summary)
           set(el.querySelector('.hint'),summary)
           el.style.setProperty('--element',hex(tech.color))
+          el.querySelector('.symbol svg').outerHTML=icon(skill.key)
           el.querySelector('.symbol svg path').setAttribute('d',schoolIcon(tech,skill.key))
           continue
         }
@@ -58162,6 +58656,7 @@ class GameUI {
         el.setAttribute('aria-label',skill.key+' · '+title+' · '+summary)
         set(el.querySelector('.hint'),summary)
         el.style.setProperty('--element',wave?p.spec.accent:hex(p.spec.color))
+        el.querySelector('.symbol svg').outerHTML=icon(skill.key)
         el.querySelector('.symbol svg path').setAttribute('d',personalIcon(p.id,wave))
       }
     }
@@ -58236,7 +58731,7 @@ class GameUI {
     }
     set($('#clock time'),hard||route?s.wins[0]+'/'+s.target:!Number.isFinite(s.remaining)?'∞':Math.ceil(s.remaining))
     $('#clock').classList.toggle('urgent',s.remaining<11)
-    set($('#clock small'),route?'Кампания':hard?'Хардкор':training?'Практика':s.path?'Путь '+s.path.level+'/'+s.path.max:'Раунд '+s.round)
+    set($('#clock small'),route?'Кампания':hard?blade?'Серия':'Хардкор':training?'Практика':s.path?'Путь '+s.path.level+'/'+s.path.max:'Раунд '+s.round)
     const friend=s.options.type==='duel'&&s.options.challenge
     const cue=$('#bladeCue')
     cue.hidden=!blade||playback||mode!=='playing'||walking||!!s.lesson||s.inspect||!!friend
@@ -58260,7 +58755,7 @@ class GameUI {
       }else if(hard){
         const result=s.pendingEnd==='victory'?'Все 11 побеждены':s.finishReason
         set(ann,mode==='round'?result:blade?'Фехтование':(s.round===s.target?'Последний бой':'Бой '+s.round)+' · '+e.spec.name)
-      }else set(ann,s.teams&&mode!=='round'?p.spec.name+' · '+e.spec.name:mode==='round'?(s.roundEnd===-1?'Ничья':s.finishReason+' · '+fighters[s.roundEnd].spec.name):s.path?s.path.level+' · '+s.path.name:'Раунд '+s.round)
+      }else set(ann,s.teams&&mode!=='round'?p.spec.name+' · '+e.spec.name:mode==='round'?(s.roundEnd===-1?'Ничья':blade?s.finishReason:s.finishReason+' · '+fighters[s.roundEnd].spec.name):s.path?s.path.level+' · '+s.path.name:'Раунд '+s.round)
     }
     $('#training').hidden=!training
     $('#frameView').hidden=!(s.inspect&&training)
@@ -58371,7 +58866,7 @@ const seconds=10,limit=800
 const copy=o=>({...o})
 function pose(f,actors){
   const {ai,held,buffer,action,charge,cooldowns,...state}=f
-  return {...state,blade:f.blade&&copy(f.blade),action:action&&copy(action),charge:charge&&copy(charge),
+  return {...state,death:f.death&&copy(f.death),blade:f.blade&&copy(f.blade),action:action&&copy(action),charge:charge&&copy(charge),
     cooldowns:copy(cooldowns),motion:actors?.[f.id]?.motion?.()}
 }
 const mix=(a,b,t)=>a+(b-a)*t
@@ -58385,6 +58880,7 @@ function blendFighter(a,b,t){
   // A defeated fighter and the next arrival have different rigs.
   if(a.id!==b.id)return copy(a)
   const out=blendPosition(a,b,t)
+  if(a.death&&b.death)out.death={...a.death,age:mix(a.death.age,b.death.age,t)}
   out.yaw=turn(a.yaw,b.yaw,t)
   for(const key of ['ground','vx','vy','vz','landing','hitFlash','castFlash','roll','flipTime','jumpTime','driveTime','readySteel']){
     if(key==='flipTime'&&(a.grounded||b.grounded||b.launch))continue
@@ -58488,6 +58984,7 @@ const again=symbol('M5 10A8 8 0 1 1 6 17M5 4v6h6')
 const stamp=t=>t.toFixed(1).replace('.',',')
 const set=(el,v)=>{if(el.textContent!==v)el.textContent=v}
 function describeImpact(e){
+  if(e.bladeHit&&e.fatal)return e.sever==='head'?'Рубящий удар в шею':e.sever==='arm'?'Обратный удар по плечу и корпусу':e.bladeHit==='thrust'?'Выпад прошёл сквозь защиту':e.bladeHit==='blunt'?'Решающий удар тяжёлым оружием':'Рубящий удар в корпус'
   if(e.zone)return {arm:'Рука ранена. Замах стал медленнее.',leg:'Ранение ноги замедляет движение и ослабляет прыжок.',head:'Решающий удар в голову',body:'Решающий удар в корпус'}[e.zone]
   if(e.blade&&e.type==='break')return 'Второй удар подряд пробил блок'
   if(e.type==='parry')return e.melee?'Парирование открыло окно для ответа':'Снаряд сменил направление'
@@ -58608,7 +59105,7 @@ class ReplayView {
   }
   draw(at,rebuild){
     const tape=this.tape,now=tape.sample(at)
-    const prev=rebuild?Math.max(-1e-5,at-.78):this.position
+    const prev=rebuild?Math.max(-1e-5,at-(now.player.blade?5.2:.78)):this.position
     this.hooks.render(now,prev,at,tape.between(prev,at),rebuild)
     this.position=at
     this.range.value=Math.round(10000*at/tape.duration)
@@ -58762,7 +59259,7 @@ class ChallengeView {
     const [left,right]=this.box.querySelectorAll('.fighters b')
     for(const [el,id] of [[left,r.hero],[right,r.rival]]){
       el.textContent=FIGHTERS[id].name
-      el.style.color=FIGHTERS[id].accent
+      el.style.color=el===left?'#225248':'#97291c'
     }
     const arena=ARENAS.find(a=>a.id===r.stage)
     $('#conditions strong').textContent=combatTitle(r.combat)+(r.combat==='classic'?' · с магией':' · без магии')
@@ -60845,7 +61342,7 @@ class ArenaCamera {
     c.fov=35
     c.position.set(p.x+sin(a)*r,1.39+.024*sin(time*.8),p.z+cos(a)*r)
     c.lookAt(p.x,aspect<1.17?.93:1.04,p.z)
-    c.setViewOffset(aspect*1000,1000,-aspect*(aspect<1.17?230:198),aspect<1.17?15:0,aspect*1000,1000)
+    c.setViewOffset(aspect*1000,1000,-aspect*(aspect<.94?193:aspect<1.17?230:198),aspect<.94?172:aspect<1.17?15:0,aspect*1000,1000)
     this.snap=true
   }
   update(s,dt,reduced=false) {
@@ -60854,7 +61351,7 @@ class ArenaCamera {
     // Reveal the distant edge progressively while the hit is still visible.
     // The player's real position participates in every camera fit.
     if(s.fallen&&s.incoming){
-      const t=smoothstep(s.incoming.age,0,.39),old=s.fallen
+      const t=s.fallen.death?smoothstep(s.incoming.age,.23,.74):smoothstep(s.incoming.age,0,.39),old=s.fallen
       e={x:lerp(old.x,e.x,t),z:lerp(old.z,e.z,t),y:lerp(old.y,e.y,t),ground:lerp(old.ground,e.ground,t)}
     }
     if(c.view?.enabled)c.clearViewOffset()
@@ -63577,8 +64074,13 @@ function mantle(parent,p,mat){
   m.frustumCulled=false
   const g=m.geometry
   const cut=p.shape==='bull',torn=p.shape==='wolf',wing=p.shape==='owl'
-  return (time,run,drift,fall,lean)=>{
+  const inverse=new T.Matrix4()
+  return (time,run,drift,fall,lean,drape)=>{
     const pos=g.attributes.position
+    if(drape){
+      parent.updateWorldMatrix(true,false)
+      inverse.copy(parent.matrixWorld).invert()
+    }
     for(let j=0;j<=h;j++){
       const t=j/h,ft=t*t,phase=time*2.9-t*7.2
       for(let i=0;i<=w;i++){
@@ -63590,7 +64092,14 @@ function mantle(parent,p,mat){
         const x=u*(.237+t*(cut?.18:.232))*Math.min(1,(p.who?.cloak??1)*1.6)+ft*(-.26*drift+.04+.068*curl)
         const y=.562-t*(base-.22*run-.23*lean-.52*fall)*(p.who?.cloak??1)+.067*ft*curl
         const z=-.162-.113*t+u*u*.086-ripple-ft*(.176+.47*run+.098*curl+.51*lean)
-        pos.setXYZ(k,x,y,z)
+        if(drape){
+          // Keep the collar sewn to the shoulders. Let the loose hem fall
+          // in world space even when the spine is parallel to the floor.
+          const m=parent.matrixWorld.elements,n=inverse.elements
+          const gap=x*m[1]+y*m[5]+z*m[9]+m[13]-drape.floor
+          const drop=min(gap,gap*drape.weight*T.MathUtils.smoothstep(t,.29,.94))
+          pos.setXYZ(k,x-drop*n[4],y-drop*n[5],z-drop*n[6])
+        }else pos.setXYZ(k,x,y,z)
       }
     }
     pos.needsUpdate=true;g.computeVertexNormals()
@@ -63770,6 +64279,225 @@ function occlusion(hips,material,color){
   })
   return visible=>{for(const m of silhouettes)m.visible=visible}
 }
+// Pose the existing rig, including its helmet, sleeves and paired weapons.
+// Trajectories are evaluated at the age of the hit, even on a backwards seek.
+// An airborne joint remains parented and is solved in its parent's local space.
+function makeFall(root,hips,spine,head,arms,legs,weapon,shadow,cfg){
+  const q=new T.Quaternion(),r=q.clone(),inv=q.clone(),e=new T.Euler()
+  const goal=v(),knee=v(),pole=v(),p=v(),up=v(0,1,0),origin=v()
+  const mount=[head,...arms.map(a=>a.base)]
+  const rest=mount.map(node=>node.position.clone())
+  const direct=node=>node.children.filter(child=>child.isMesh)
+  const helmet=direct(head),torso=direct(spine).filter(m=>m.frustumCulled)
+  const braids=[]
+  head.traverse(node=>{
+    if(node!==head&&node.isGroup&&node.parent.isGroup&&node.parent!==head)
+      braids.push([node.parent,node])
+  })
+  const sleeves=arms.map(a=>[...direct(a.base),...direct(a.mid),...direct(a.end)])
+  const tools=arms.map(a=>a.s<0?weapon:a.offhand)
+  const blades=tools.map(tool=>tool&&direct(tool))
+  const patches=[]
+  const hem=['crescent','staff','trident','hook'].includes(cfg.weapon)?.218:
+    ['twin','foil'].includes(cfg.weapon)?.117:.164
+  const drape={floor:0,weight:0}
+  let active=false
+  function reset(){
+    if(!active)return
+    active=false
+    for(let i=0;i<mount.length;i++)mount[i].position.copy(rest[i])
+    for(const patch of patches)if(patch)patch.visible=false
+    shadow.position.x=shadow.position.z=0
+  }
+  // Use the actual brim, pauldron or edge as the support point. A single
+  // bounding sphere leaves thin swords and broad hats hovering above stone.
+  function bottom(meshes){
+    let low=Infinity
+    for(const mesh of meshes){
+      mesh.updateWorldMatrix(true,false)
+      const m=mesh.matrixWorld.elements,a=mesh.geometry.attributes.position.array
+      for(let i=0;i<a.length;i+=3){
+        const height=a[i]*m[1]+a[i+1]*m[5]+a[i+2]*m[9]+m[13]
+        if(height<low)low=height
+      }
+    }
+    return low
+  }
+  function pose(f,d,arena,scale){
+    active=true
+    const time=d.age,side=d.side===1?1:-1,thrust=d.kind==='thrust',blunt=d.kind==='blunt'
+    const facing=d.facing??f.yaw,angle=d.yaw??facing+PI
+    const floor=f.ground??f.y,terrain=(x,z)=>arena?ground(arena,x,z):floor
+    const phase=(a,b)=>smoothstep(time,a,b)
+    const w=phase(0,.224),shock=phase(0,.176)*(1-phase(.195,.48))
+    const first=phase(blunt?.14:.24,blunt?.49:.61)
+    const both=phase(blunt?.4:.52,blunt?.73:.88)
+    const crash=blunt?1.14:thrust?1.33:1.235
+    const fold=phase(crash-.46,crash)
+    const bounce=sin(PI*phase(crash,crash+.172))
+    const angleFall=side*(blunt?1.32:thrust?.14:.65)
+    const bearing=angleFall*phase(.42,crash)
+    const lean=fold-.058*bounce
+    const flinch=thrust?.41:blunt?-.47:-.28
+    const settle=.024*sin(PI*phase(.6,.765))
+    const height=.831-.277*first-.117*both+settle-.058*lean
+    hips.position.lerp(p.set(side*(.082*shock+.087*(first-both)+.117*fold),height,
+      -.064*shock-.057*first+.094*fold),w)
+    hips.quaternion.slerp(q.identity(),w)
+    const hunch=.12+flinch*shock+first*(thrust?.43:.22)+.102*both
+    const pitch=lerp(hunch,1.817,lean)
+    const turn=side*((thrust?.106:.59)*shock+.163*first)-bearing*(blunt?.15:.23)
+    const bank=-side*((blunt?.46:.26)*shock+.128*(first-both))
+    function bend(tilt){
+      q.setFromEuler(e.set(tilt,bearing,bank,'YXZ')).multiply(r.setFromAxisAngle(up,turn))
+      spine.quaternion.slerp(q,w)
+    }
+    bend(pitch)
+    head.quaternion.slerp(q.setFromEuler(e.set(
+      .053-(d.zone==='head'?.56:.19)*shock+.382*first-.552*lean,
+      side*(.27*shock+.34*fold),-side*(.18*shock+.128*first),'YXZ')),w)
+    if(head.userData.expression)head.userData.expression.value.set(phase(.062,.35),shock,.58*shock+.153*first)
+    // At impact, adjust the inclination around the pelvis to the ground
+    // underneath the face. The two knees retain their own support points.
+    if(fold>.36){
+      head.getWorldPosition(p)
+      const floorY=clamp(terrain(p.x,p.z),floor-.14,floor+.21)
+      let a=pitch
+      for(let i=0;i<2;i++){
+        const low=min(bottom(torso),d.sever==='head'?Infinity:bottom(helmet))
+        const gap=(low-floorY-.009)/scale
+        if(gap>0&&fold<.89)break
+        a+=clamp(gap*(gap>0?smoothstep(fold,.89,1):1),-.18,.16)/.73
+        bend(a)
+      }
+    }
+    // Solve the folded shin from two fixed lengths. The rear knee touches
+    // first while the front sole still carries weight, then the toes unfold.
+    inv.copy(hips.quaternion).invert()
+    for(const leg of legs){
+      const s=leg.s,drop=s<0?first:both
+      const lower=s<0?phase(.14,.55):phase(.47,.85)
+      const lift=4*lower*(1-lower)
+      const dx=s*(.088+.061*both+.051*fold*(side===s))
+      const dy=-min(leg.len1-.009,hips.position.y+leg.base.position.y-hem)
+      const reach=Math.sqrt(max(.00001,leg.len1**2-dy*dy))
+      knee.set(dx*reach/.42,dy,reach*Math.sqrt(1-(dx/.42)**2))
+      const footY=max(.098+.151*lift,.214*sin(2.63*lower)+.098*cos(2.63*lower))
+      const ankle=footY-hips.position.y-leg.base.position.y
+      const swing=s*(.062+.033*fold)
+      const shin=Math.sqrt(max(.00001,leg.len2**2-swing*swing-(ankle-knee.y)**2))
+      goal.set(knee.x+swing,ankle,knee.z-shin).add(leg.base.position)
+      p.set(s*.215,footY,s<0?-.228:.283).sub(hips.position).lerp(goal,lower)
+      goal.copy(leg.target).sub(hips.position).applyQuaternion(inv).lerp(p,w)
+      pole.copy(leg.bend).lerp(p.set(.37*s,0,1).lerp(knee,drop).normalize(),w)
+      q.copy(leg.angle).premultiply(inv).slerp(r.setFromEuler(e.set(2.63*lower,s*.21,0,'YXZ')),w)
+      aimChain(leg,goal,pole,q)
+      leg.patch.position.lerp(p.copy(leg.base.position).add(knee).add(hips.position)
+        .multiplyScalar(scale).setY(floor-f.y+.019),drop)
+    }
+    for(const [i,arm] of arms.entries()){
+      const s=arm.s
+      // Withdraw the hands towards a puncture. A cut sends them outward,
+      // then the leading palm braces briefly before the elbows give way.
+      goal.copy(arm.end.position).applyQuaternion(arm.mid.quaternion).add(arm.mid.position)
+        .applyQuaternion(arm.base.quaternion).add(arm.base.position)
+      p.set(s*(thrust?.082:.323+.238*shock),thrust?.266:.152+.243*shock,thrust?.248:.152)
+      const brace=phase(thrust?.745:.49,crash-.036)
+      const lead=.264+.153*(side===s)
+      const across=s*(.273+.054*fold)
+      inv.copy(spine.quaternion).invert()
+      knee.copy(arm.base.position).applyQuaternion(spine.quaternion)
+      knee.x+=cos(bearing)*across+sin(bearing)*lead
+      knee.z+=cos(bearing)*lead-sin(bearing)*across
+      knee.y=.078-hips.position.y+.085*(1-fold)
+      p.lerp(knee.applyQuaternion(inv),brace)
+      goal.lerp(p,w)
+      pole.copy(arm.mid.position).applyQuaternion(arm.base.quaternion).normalize()
+        .lerp(p.set(s*.88,.04+.24*fold,-.63).applyQuaternion(inv),w)
+      q.copy(arm.base.quaternion).multiply(arm.mid.quaternion).multiply(arm.end.quaternion)
+      r.setFromEuler(e.set(PI/2,bearing+s*.412,.07*s,'YXZ')).premultiply(inv)
+      q.slerp(r,w)
+      aimChain(arm,goal,pole,q)
+      if(d.sever==='arm'&&s===side){
+        arm.mid.quaternion.slerp(q.setFromAxisAngle(p.set(0,0,1),s*.39),phase(0,.31))
+        arm.end.quaternion.slerp(q.identity(),phase(0,.32))
+        fly(arm.base,sleeves[i],s,'arm',0,0)
+      }else if(fold>.33){
+        // A wide kimono cuff can support the arm before the palm lands.
+        const lift=(floor+.006-bottom(sleeves[i]))/scale
+        if(lift>0){
+          goal.add(p.set(0,lift*1.1,0).applyQuaternion(inv))
+          aimChain(arm,goal,pole,q)
+        }
+      }
+    }
+    if(d.sever==='head')fly(head,helmet,side,'head',0,0)
+    if(braids.length&&time>.54){
+      // Fold loose ties along the ground without letting their trailing
+      // vertices lift the entire helmet. Each hinge keeps its link length.
+      const loose=d.sever==='head'?phase(.54,.91):fold
+      for(const [joint,end] of braids){
+        joint.getWorldQuaternion(inv)
+        const from=joint.getWorldPosition(p)
+        const span=end.position.length()*scale*head.scale.y
+        goal.copy(end.position).normalize().applyQuaternion(inv)
+        const flat=hypot(goal.x,goal.z)
+        if(!span||flat<.0001)continue
+        const limit=clamp((terrain(from.x,from.z)+.037-from.y)/span,-.96,.96)
+        const y=max(limit,goal.y-.76*loose)
+        if(y===goal.y)continue
+        const ratio=Math.sqrt(max(0,1-y*y))/flat
+        pole.set(goal.x*ratio,y,goal.z*ratio).applyQuaternion(inv.invert())
+        joint.quaternion.multiply(q.setFromUnitVectors(goal.applyQuaternion(inv),pole))
+      }
+    }
+    for(const [i,tool] of tools.entries())if(tool){
+      const release=d.sever==='arm'&&arms[i].s===side?.038:thrust?.157:.104
+      fly(tool,blades[i],arms[i].s,'weapon',release,i+1)
+    }
+    function fly(node,meshes,s,part,release,patchIndex){
+      const skull=part==='head',tool=part==='weapon'
+      const take=phase(release,release+(skull?.1:.17))
+      if(!take)return
+      const flight=skull?.72:tool?.486:.616
+      const t=max(0,time-release),u=min(1,t/flight),after=max(0,t-flight)
+      const roll=smoothstep(after,0,tool?.24:.39)
+      const travel=u+(tool?.14:.235)*(1-(1-roll)**2)
+      const hop=(skull?.097:tool?.038:.066)*sin(PI*smoothstep(after,0,.196))
+        +.022*sin(PI*smoothstep(after,.196,.317))
+      const lateral=s*(skull?1.03*travel:tool?.381+.863*travel:.227+.667*travel)
+      const ahead=skull?.108+.161*travel:tool?.364-.543*travel:.026-.252*travel
+      const impulse=(skull?.89:tool?.32:.93)*travel
+      const x=(d.x??f.x)+(cos(facing)*lateral+sin(facing)*ahead)*scale+sin(angle)*impulse
+      const z=(d.z??f.z)+(cos(facing)*ahead-sin(facing)*lateral)*scale+cos(angle)*impulse
+      const y0=(d.y??f.y)+scale*(skull?1.55:tool?1.118:1.317)
+      const y1=terrain(x,z)
+      const lift=4*u*(1-u)*(skull?.344:tool?.129:.253)
+      const yaw=facing+s*(skull?3.29*travel:tool?.286+1.153*travel:1.064*travel)
+      const pitch=skull?2.36*travel:tool?.82+.751*travel-.105*roll:-PI*.5*travel+.37*roll
+      const twist=skull?s*2.88*travel:tool?s*PI*u:s*(.62*sin(PI*u)+.22*roll)
+      q.setFromEuler(e.set(pitch,yaw,twist,'YXZ'))
+      node.parent.getWorldQuaternion(inv).invert()
+      node.quaternion.slerp(q.premultiply(inv),take)
+      origin.copy(node.position)
+      node.position.copy(node.parent.worldToLocal(p.set(x,0,z)))
+      const clearance=.008-bottom(meshes)
+      const y=max(y1+clearance,lerp(y0,y1+clearance,u*u)+lift)+hop
+      node.position.copy(origin).lerp(node.parent.worldToLocal(p.set(x,y,z)),take)
+      const patch=patches[patchIndex]??=decal(root,0x100b08,tool?.66:.87,tool?1.63:.76,.64)
+      patch.visible=true
+      patch.position.copy(root.worldToLocal(p.set(x,y1+.019,z)))
+      patch.material.opacity=.67*take/(1+abs(y-y1-clearance)*5)
+      patch.rotation.z=yaw-root.rotation.y
+    }
+    shadow.position.x=sin(bearing)*.297*fold
+    shadow.position.z=cos(bearing)*.297*fold
+    shadow.scale.set(1+.36*fold,1+.48*fold,1)
+    drape.floor=floor+.019;drape.weight=fold
+    return drape
+  }
+  return {pose,reset}
+}
 function mage(scene,id,maps){
   const cfg=looks[id]
   const root=joint(scene),body=joint(root),hips=joint(body,0,.936,0)
@@ -63791,6 +64519,7 @@ function mage(scene,id,maps){
   const wake=bladeWake(root,weapon,cfg.weapon,cfg.light)
   const secondWake=arms[1].offhand?bladeWake(root,arms[1].offhand,cfg.weapon,cfg.light,true):null
   const shadow=decal(root,0x0b0805,1.97,1.52,.88)
+  const defeat=makeFall(root,hips,spine,head,arms,legs,weapon,shadow,cfg)
   const ring=part(root,circle,windowMat(cfg.light,.75));ring.rotation.x=-PI/2
   for(const leg of legs)leg.patch=decal(root,0x0e0a09,.61,.812,.84)
   const short=['saber','axe','hammer','foil','hook','twin','fan'].includes(cfg.weapon)
@@ -63807,6 +64536,8 @@ function mage(scene,id,maps){
     motion:()=>[stride,run,guard,flash,fall,boost,leap,win,raise,windSpell,angleY,magic.power||0,...motion.snapshot(),...steps.snapshot(),
       ...(lastF?.blade?[line.high,line.low,line.arm,line.leg,line.shock]:[])],
     update(f,time,dt,arena,camera){
+    defeat.reset()
+    const death=f.blade&&!f.hp&&f.death
     const reset=f!==lastF
     lastF=f
     const menu=!f.id,air=!f.grounded
@@ -63838,7 +64569,7 @@ function mage(scene,id,maps){
     flash=response(flash,f.hitFlash?min(1,f.hitFlash*10):0,34)
     boost=response(boost,f.dash?1:0,21)
     leap=response(leap,air&&!f.launch?1:0)
-    fall=response(fall,f.down?min(1,f.down*5):f.launch?.67:0,12)
+    fall=response(fall,death?0:f.down?min(1,f.down*5):f.launch?.67:0,12)
     raise=response(raise,f.charge||f.airQueue||f.castFlash>.1?1:0,18)
     windSpell=response(windSpell,f.castFlash?min(1,f.castFlash*7):0,27)
     if(f.motion){
@@ -63864,7 +64595,7 @@ function mage(scene,id,maps){
     const acted=action?clamp(action.t/action.wind,0,1.001):0
     const cycle=action?clamp((action.t-action.wind)/(action.total-action.wind),0,1):0
     const relax=1-smoothstep(cycle,.09,1)
-    const stancePose=menu?null:steelPose(f,time,run,guard,line)
+    const stancePose=menu?null:steelPose(death?{...f,hp:1,launch:false,down:0}:f,time,run,guard,line)
     if(stancePose)stancePose.w*=1-smoothstep(win,0,.72)
     const prep=stancePose?.a?stancePose.wind:smoothstep(acted,0,.49)*(1-smoothstep(acted,.49,.94))
     const hit=stancePose?.a?stancePose.impact:action?smoothstep(acted,.54,1)*relax:0
@@ -63954,13 +64685,13 @@ function mage(scene,id,maps){
     }
     // Keep soles on the shared terrain heightfield while leaving an edge or climbing stairs.
     const deltaY=(f.ground||0)-f.y+.028
-    ring.visible=!menu&&!f.down;ring.position.y=deltaY
+    ring.visible=!menu&&!f.down&&!death;ring.position.y=deltaY
     ring.material.opacity=air?.36:.68
     shadow.position.y=deltaY-.003
     shadow.material.opacity=.92/(1+abs(deltaY))
     shadow.scale.set(1+.27*fall,1+.84*fall,1)
     const heading=root.rotation.y,c=cos(heading),sn=sin(heading)
-    const stable=!air&&!f.down&&!f.roll&&fall<.05
+    const stable=!air&&(!f.down||!!death)&&!f.roll&&fall<.05
     const free=stable&&!action&&!gesture&&!f.dash&&!f.driveTime&&!f.stun
     const approach=air?smoothstep(f.y-(f.ground||0),0,.76):0
     const spread=run*(1-boost)*(1-fall)*(1-leap)*(1-.81*attack)
@@ -64163,7 +64894,8 @@ function mage(scene,id,maps){
         if(secondWake)secondWake(time,weaponAction&&action.hand===-1?0:active*.88,reset&&!f.motion,weaponAction)
       }
     }
-    cape(time,run,side+inertia.sway,fall,max(boost,.34*raise,.65*inertia.trail,.94*tuck))
+    const drape=death?defeat.pose(f,death,arena,scale):null
+    cape(time,run,side+inertia.sway,fall,max(boost,.34*raise,.65*inertia.trail,.94*tuck),drape)
     magic(f,time,dt,reset)
     mat.userData.struck.value=flash
     mat.userData.heat.value=raise*.46+boost*.54+guard*.2+attack+.22*win
@@ -64888,6 +65620,7 @@ const {glow,decal}=modules["glow.js"];
 const {schoolShape,iceWall,clanBurst}=modules["elements.js"];
 const {Bonfire}=modules["fire.js"];
 const {SCHOOLS}=modules["techniques.js"];
+const {ARENAS,ground,terrainAt}=modules["terrain.js"];
 const {sin,cos,hypot,min,max,pow,sqrt,random}=Math
 const {lerp}=T.MathUtils
 const shard=new T.OctahedronGeometry(1,0),ball=new T.IcosahedronGeometry(1,2)
@@ -64981,6 +65714,201 @@ class Sparks{
     if(i)c.instanceColor.needsUpdate=true
   }
   reset(){this.all.length=0;this.cloud.count=0}
+}
+// Fencing impacts share one dynamic mesh. Reconstruct each flight from the hit,
+// so stepping through a replay gives the same splatter as seeking to that frame.
+const gravity=18,bursts=6,maxDrops=32,markSides=11
+const red=new T.Color(0xcd1027),brightRed=new T.Color(0xff3440)
+const darkRed=new T.Color(0x750919),crimson=new T.Color(0x980c20)
+function impactFloor(level,x,z){
+  // Fighters move up a continuous ramp. The visible staircase has flat treads.
+  for(const d of level.decks){
+    const b=d.ramp,u=(x-b.x)*b.dx+(z-b.z)*b.dz,v=(z-b.z)*b.dx-(x-b.x)*b.dz
+    if(u>=0&&u<b.run&&Math.abs(v)<b.width*.5){
+      const n=Math.ceil(d.h/.155)
+      return (Math.floor(u*n/b.run)+.69)*d.h/n+.011
+    }
+  }
+  return ground(level,x,z)
+}
+function landing(q,level,y0){
+  // Find the first crossing of a terrace, step or floor, including when a
+  // single replay update spans the whole flight. A wall stops a drop but
+  // does not leave a floating horizontal stain on the side of the wall.
+  const floor=t=>level?impactFloor(level,q.x+q.dx*t,q.z+q.dz*t):y0
+  const height=t=>q.y+(q.dy-gravity*t*.5)*t
+  const end=(q.dy+sqrt(q.dy*q.dy+2*gravity*max(0,q.y-(level?0:y0))))/gravity+.001
+  let lo=0,hi=end
+  if(level)for(let t=.032;t<end;t+=.032){
+    if(height(t)<=floor(t)){hi=t;break}
+    lo=t
+  }
+  for(let i=0;i<10;i++){
+    const t=(lo+hi)*.5
+    if(height(t)>floor(t))lo=t
+    else hi=t
+  }
+  q.flight=hi;q.px=q.x+q.dx*hi;q.pz=q.z+q.dz*hi
+  const y=floor(hi)
+  q.py=y+.015
+  q.mark=y-height(hi)<.04&&(!level||hypot(q.px,q.pz)<level.radius+.22)
+}
+class Wounds{
+  constructor(scene){
+    // At most eleven triangles per particle (eight in flight) and two
+    // tapered brush strokes of twelve segments per impact.
+    const n=3*bursts*(maxDrops*markSides+48)
+    const geo=new T.BufferGeometry()
+    this.pos=new T.BufferAttribute(new Float32Array(3*n),3).setUsage(T.DynamicDrawUsage)
+    this.tint=new T.BufferAttribute(new Float32Array(4*n),4).setUsage(T.DynamicDrawUsage)
+    geo.setAttribute('position',this.pos);geo.setAttribute('color',this.tint)
+    const mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,side:T.DoubleSide,
+      toneMapped:false,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2})
+    mat.forceSinglePass=true
+    this.mesh=new T.Mesh(geo,mat)
+    this.mesh.name='Blade impacts'
+    this.mesh.frustumCulled=false;this.mesh.renderOrder=5
+    this.points=Array.from({length:6},()=>v())
+    this.hits=[];this.reset();scene.add(this.mesh)
+  }
+  reset(){
+    this.hits.length=0;this.mesh.visible=false;this.mesh.geometry.setDrawRange(0,0)
+  }
+  spawn(e,high){
+    if(this.hits.length===bursts)this.hits.shift()
+    this.hits.push({e,age:0,high})
+  }
+  start(hit,s){
+    const {e,high}=hit
+    const base=ARENAS.find(a=>a.id===s.options?.stage)
+    const level=base&&terrainAt(base,s.props)
+    const side=e.side||1,aim=e.yaw,thrust=e.bladeHit==='thrust',blunt=e.bladeHit==='blunt'
+    // Local randomness does not advance either the CPU player's random stream
+    // or other particle systems when reviewing a recorded hit.
+    let seed=(e.x*78991^e.z*91009^e.y*33431^aim*93499^side*1973)>>>0
+    const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+    const count=Math.floor((blunt?15:e.sever?maxDrops:e.fatal?26:19)*(high?1:.66))
+    const force=e.sever?1.12:e.fatal?1:.86
+    hit.drops=[]
+    for(let i=0;i<count;i++){
+      const drip=i%5===0,back=i%4===1
+      let a,speed,vy
+      if(drip){
+        a=aim+(rand()-.5)*2.6;speed=.24+.84*rand();vy=-.25-1.6*rand()
+      }else if(blunt){
+        a=aim+rand()*TAU;speed=1.28+rand()*1.88;vy=.45+rand()*2.55
+      }else if(thrust){
+        a=aim+(back?PI:0)+(rand()-.5)*(back?1.24:.56)
+        speed=(back?1.35:2.55)+2.46*rand();vy=(rand()-.27)*2.5
+      }else{
+        a=aim+side*(back?-.95:1.26)+(rand()-.5)*1.24
+        speed=1.34+rand()*2.97;vy=(rand()-.29)*3.94
+      }
+      const along=blunt?-.18:thrust&&!back&&!drip?.44:rand()*.16
+      const q={x:e.x+sin(aim)*along,y:e.y+(rand()-.5)*.09,z:e.z+cos(aim)*along,
+        dx:sin(a)*speed*force,dz:cos(a)*speed*force,dy:vy*force,
+        delay:drip?.042*i/5:.048*rand(),width:force*(drip?.046+.015*rand():.019+rand()*.024),
+        red:i%3?red:brightRed,life:3.26+rand()*1.54}
+      landing(q,level,e.ground??0)
+      if(q.mark){
+        // Store an irregular directional footprint once, not a circle sprite.
+        const w=q.width*(drip?3.27:1.54),length=w*(1+speed*.28)
+        q.outline=new Float32Array(markSides*2)
+        for(let j=0;j<markSides;j++){
+          const angle=TAU*j/markSides,r=.71+rand()*.53
+          const l=cos(angle)*length*r,c=sin(angle)*w*r
+          let x=sin(a)*l+cos(a)*c,z=cos(a)*l-sin(a)*c
+          if(level)for(let k=0;k<4&&Math.abs(impactFloor(level,q.px+x,q.pz+z)-q.py)>.065;k++){
+            x*=.5;z*=.5
+          }
+          q.outline[2*j]=x;q.outline[2*j+1]=z
+        }
+      }
+      hit.drops.push(q)
+    }
+  }
+  vertex(p,c,a){
+    this.pos.setXYZ(this.n,p.x,p.y,p.z)
+    this.tint.setXYZW(this.n++,c.r,c.g,c.b,a)
+  }
+  mark(q,t,age){
+    const [center,a,b]=this.points
+    const r=.48+.52*min(1,sqrt(t*13)),alpha=.93*T.MathUtils.smoothstep(q.life-age,0,1.22)
+    center.set(q.px,q.py,q.pz)
+    for(let j=0;j<=markSides;j++){
+      const k=(j%markSides)*2
+      b.set(q.px+q.outline[k]*r,q.py,q.pz+q.outline[k+1]*r)
+      if(j){this.vertex(center,crimson,alpha);this.vertex(a,darkRed,alpha);this.vertex(b,darkRed,alpha)}
+      a.copy(b)
+    }
+  }
+  drop(q,t){
+    const [front,tail,a,b,c,d]=this.points
+    const vy=q.dy-gravity*t,w=q.width
+    const x=q.x+q.dx*t,y=q.y+(q.dy-gravity*t*.5)*t,z=q.z+q.dz*t
+    const speed=hypot(q.dx,q.dz),nx=q.dx/speed,nz=q.dz/speed
+    const k=min(.046,t+.01)*(.86+.14*w/.04)
+    front.set(x+q.dx*.008,y+vy*.008,z+q.dz*.008)
+    tail.set(x-q.dx*k,y-vy*k,z-q.dz*k)
+    a.set(x+nz*w,y,z-nx*w);c.set(x-nz*w,y,z+nx*w)
+    const width=w/hypot(vy,speed)
+    b.set(x-nx*vy*width,y+speed*width,z-nz*vy*width)
+    d.set(x+nx*vy*width,y-speed*width,z+nz*vy*width)
+    for(let j=0;j<4;j++){
+      const left=this.points[2+j],right=this.points[2+(j+1)%4]
+      const color=j<2?q.red:crimson
+      this.vertex(front,q.red,1);this.vertex(left,color,1);this.vertex(right,color,1)
+      this.vertex(tail,darkRed,.48);this.vertex(left,color,.98);this.vertex(right,color,.98)
+    }
+  }
+  trace(e,t){
+    if(e.bladeHit==='blunt')return
+    const thrust=e.bladeHit==='thrust',u=t/(thrust?.185:.23)
+    if(u>=1)return
+    const [a,b,c,d]=this.points
+    const side=e.side||1,dx=sin(e.yaw),dz=cos(e.yaw)
+    const power=(e.sever?1.1:e.fatal?1:.81)*(1-u*u)
+    for(let pass=0;pass<2;pass++){
+      const color=pass?brightRed:crimson,alpha=power*(pass?.84:.99)
+      for(let j=0;j<=12;j++){
+        const p=j/12,taper=sin(PI*p)
+        const across=thrust?side*(pass?.048:-.024):side*(p*1.95-.85+u*.72)
+        const along=thrust?p*(1.17+u*1.2)-.18+u*.3:.35*across*across-.08
+        const x=e.x+dx*along+dz*across,z=e.z+dz*along-dx*across
+        const y=e.y+(thrust?.06*p:(p-.5)*(e.zone==='head'?.24:.74)*side+.12*taper)+(pass?.047:0)-u*u*.16
+        const w=(pass?.024:.085)*taper*power
+        c.set(x,y+w,z);d.set(x,y-w,z)
+        if(j){
+          this.vertex(a,color,alpha);this.vertex(b,color,alpha);this.vertex(c,color,alpha)
+          this.vertex(c,color,alpha);this.vertex(b,color,alpha);this.vertex(d,color,alpha)
+        }
+        a.copy(c);b.copy(d)
+      }
+    }
+  }
+  update(s,dt){
+    if(!this.hits.length)return
+    this.n=0
+    let keep=0
+    for(const hit of this.hits){
+      hit.age+=dt
+      if(hit.age>=4.8)continue
+      this.hits[keep++]=hit
+      if(!hit.drops)this.start(hit,s)
+      for(const q of hit.drops){
+        const t=hit.age-q.delay
+        if(t<0||hit.age>=q.life)continue
+        if(t<q.flight)this.drop(q,t)
+        else if(q.mark)this.mark(q,t-q.flight,hit.age)
+      }
+      this.trace(hit.e,hit.age)
+    }
+    this.hits.length=keep
+    this.mesh.geometry.setDrawRange(0,this.n);this.mesh.visible=!!this.n
+    if(this.n)for(const attr of [this.pos,this.tint]){
+      attr.clearUpdateRanges();attr.addUpdateRange(0,this.n*attr.itemSize);attr.needsUpdate=true
+    }
+  }
 }
 // Profile geometry remains readable from above and from the side.
 // Meshes are shared by projectiles. Each flight owns its materials.
@@ -65228,14 +66156,17 @@ class Effects {
     this.group=joint(scene)
     this.live=new Map();this.ice=new Map();this.animations=[]
     this.sparks=new Sparks(scene)
+    this.scene=scene;this.wounds=null;this.high=true
     this.fire=maps.embers?new Bonfire(scene,maps,this.sparks):null
     this.lamps={player:newLamp(scene),enemy:newLamp(scene)}
   }
   setQuality(high){
+    this.high=high
     if(this.fire)this.fire.high=high
     for(const {light} of Object.values(this.lamps))light.visible=high
   }
   reset(){
+    this.wounds?.reset()
     for(const lamp of Object.values(this.lamps)){lamp.pulse=null;lamp.light.intensity=0}
     for(const obj of [...this.group.children])drop(obj)
     this.live.clear();this.ice.clear();this.animations=[];this.sparks.reset();this.fire?.reset()
@@ -65252,6 +66183,11 @@ class Effects {
     })
   }
   event(e){
+    if(e.type==='damage'&&e.zone&&e.bladeHit){
+      if(!this.wounds)this.wounds=new Wounds(this.scene)
+      this.wounds.spawn(e,this.high)
+      return
+    }
     this.fire?.event(e)
     const {x,y,z,color,type}=e
     const power=({meteor:32,wave:21,parry:11,damage:e.launch?14:7,clash:9,break:9})[type]
@@ -65301,6 +66237,15 @@ class Effects {
         hoop.rotation.x=.25+t*.45;hit.rotation.y=1-t*.58
         hoop.material.opacity=hit.material.opacity=.93*(1-t)
       })
+    }else if(type==='fall'&&e.bladeFall){
+      // Knees hit the ground with a low, soft puff instead of a combat flash.
+      const dust=glow(this.group,0xbaa890,1,.28)
+      this.animate(dust,.38,t=>{
+        const r=sqrt(t)
+        dust.position.set(x,y+.13*r,z)
+        dust.scale.set(.74+1.65*r,.22+.61*r,1)
+        dust.material.opacity=.28*(1-t)*(1-t)
+      })
     }else if(type==='land'||type==='fall'||type==='jump'){
       const obj=joint(this.group,x,y,z)
       const puff=decal(obj,type==='jump'&&e.tier?color:0xe9d2a7,2.4,2.27,.45)
@@ -65335,6 +66280,7 @@ class Effects {
     }
   }
   update(s,dt,actors){
+    this.wounds?.update(s,dt)
     for(const f of [s.player,s.enemy])illuminate(this.lamps[f.owner],s,f,dt,actors?.[f.id]?.palm)
     this.animations=this.animations.filter(a=>{
       a.t+=dt
@@ -65531,7 +66477,16 @@ class Sound {
         }
         break
       }
-      case 'damage':play(298,59,.27,2.05,.72);play(2690,206,.16,.74);break
+      case 'damage':
+        if(e.bladeHit==='thrust'){
+          play(4680,330,.092,.8,1.35);play(341,65,.19,1.68,.78,.02)
+          play(1800,251,.18,.42,1.8,.12)
+        }else if(e.bladeHit==='cut'){
+          play(1330,5920,.068,.62,1.6);play(6220,340,.21,.78,.9,.025)
+          play(365,73,.18,1.54,.8,.034)
+          if(e.sever)play(894,82,.31,.89,1.1,.07)
+        }else{play(298,59,.27,2.05,.72);play(2690,206,.16,.74)}
+        break
       case 'parry':
         play(1700,7010,.225,.84,3.8);play(7300,2100,.43,.63,7,.082)
         play(480,132,.18,1.34);break
@@ -65647,7 +66602,8 @@ try{
   const prefs=JSON.parse(localStorage.getItem('spirit-duel-prefs')||'{}')
   for(const [key,allowed] of Object.entries({quality:['auto','high','low'],difficulty:['calm','normal','expert'],sound:[true,false],music:[true,false],stage:ARENAS.map(a=>a.id),hero:Object.keys(FIGHTERS),rival:['auto',...Object.keys(FIGHTERS)],mate:['auto',...Object.keys(FIGHTERS)],other:['auto',...Object.keys(FIGHTERS)],opponent:['cpu','local'],controls:['auto','touch','keyboard'],duration:[0,60,75,120],wins:[1,2,3]}))
     if(allowed.includes(prefs[key]))config[key]=prefs[key]
-  if(['classic','blade'].includes(prefs.combat))config.combat=prefs.combat
+  // 0.9 stored one global combat preference. Only the dedicated mode uses it now.
+  if(['duel','hardcore','versus'].includes(prefs.fencingType))config.fencingType=prefs.fencingType
 }catch{}
 if(config.hero===config.rival)config.rival='auto'
 if([config.hero,config.rival].includes(config.mate))config.mate='auto'
@@ -65686,6 +66642,9 @@ function resize(){
 }
 function start(type=config.type,boon=null,drill=undefined,invite=null,example=null){
   if(!ready)return
+  const fencing=type==='fencing'
+  if(fencing)type=config.fencingType
+  const combat=fencing?'blade':s.mode!=='menu'&&s.options.type===type?s.options.combat:'classic'
   const keep=type==='practice'&&s.practice&&s.mode!=='menu'
   const keepLesson=keep&&drill===undefined
   const unit=keepLesson?s.lesson?.index:drill
@@ -65704,7 +66663,7 @@ function start(type=config.type,boon=null,drill=undefined,invite=null,example=nu
     journey.begin(duel,boon)
   }else{
     const challenge=type==='duel'?(invite||(s.mode!=='menu'&&s.options.challenge)||null):null
-    journey=null;duel.start({...config,...(example||(keep?{hero:s.options.hero,stage:s.options.stage,combat:s.options.combat}:null)),...challenge?.rules,type,challenge,
+    journey=null;duel.start({...config,combat,...(example||(keep?{hero:s.options.hero,stage:s.options.stage,combat:s.options.combat}:null)),...challenge?.rules,type,challenge,
       checkpoint:type==='campaign'?readCheckpoint(config):0,
       rival:Number.isInteger(unit)?'auto':challenge?.rules.rival??config.rival})
     if(s.practice){
@@ -65770,7 +66729,7 @@ function dummy(value){
 const ui=new GameUI({
   onReplay:()=>review.open(),
   onPickLesson:index=>start('practice',null,index),
-  onChallenge:finished=>invitations.open(config,finished?s:null),
+  onChallenge:finished=>invitations.open({...config,combat:'classic'},finished?s:null),
   onStart:start,onRestart:()=>start(s.options.type),onPause:pause,onMenu:menu,onDummy:dummy,onBoon:boon,onSlow:slow,onLesson:lesson,onInspect:inspect,onPhoto:photo,
   onControl:inputs.onControl,onStick:inputs.onStick,
   onConfig:(key,val)=>{
